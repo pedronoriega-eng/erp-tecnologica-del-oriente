@@ -46,16 +46,17 @@ export function AppShell({
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between bg-[#0f172a] text-[#f8fafc] px-4 py-5">
       <div>
-        <div className="flex items-center gap-3 px-2 pb-6 border-b border-slate-800">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#f39200] text-[#0f172a] font-display font-bold text-lg">
-            TO
+        <div className="pb-5 border-b border-slate-800">
+          <div className="rounded-lg bg-white px-3 py-2 shadow-sm">
+            <img
+              src="/logo-to.png"
+              alt="Tecnológica del Oriente — Institución de Educación Superior"
+              className="h-9 w-auto object-contain"
+            />
           </div>
-          <div className="min-w-0">
-            <p className="font-display text-sm font-bold leading-tight text-white truncate">
-              Tecnológica del Oriente
-            </p>
-            <p className="text-[11px] text-slate-400 truncate">ERP Institucional · SIAC/SGI</p>
-          </div>
+          <p className="mt-2 px-1 text-[11px] text-slate-400 truncate">
+            ERP Institucional · SIAC / SGI / PDI
+          </p>
         </div>
 
         <nav className="mt-5 space-y-1" aria-label="Navegación principal">

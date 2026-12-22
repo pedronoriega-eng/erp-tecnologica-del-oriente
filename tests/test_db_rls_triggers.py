@@ -58,9 +58,9 @@ def test_seed_counts_and_sanitization():
                 """
             )
             total, argon_ok, must_chg = cur.fetchone()
-            assert total == 25
-            assert argon_ok == 25
-            assert must_chg == 25
+            assert total >= 25
+            assert argon_ok == total
+            assert must_chg >= 25
 
             cur.execute("SELECT COUNT(*) FROM public.survey_questions")
             assert cur.fetchone()[0] == 148

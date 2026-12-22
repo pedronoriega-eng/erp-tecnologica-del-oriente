@@ -39,16 +39,17 @@ export function LoginPage() {
       {/* Panel institucional izquierdo */}
       <section className="bg-[#0f172a] text-[#f8fafc] p-8 sm:p-12 flex flex-col justify-between">
         <div>
-          <div className="inline-flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#f39200] text-[#0f172a] font-display font-bold text-xl">
-              TO
+          <div className="inline-flex flex-col gap-2">
+            <div className="inline-flex items-center rounded-xl bg-white px-4 py-2.5 shadow-sm">
+              <img
+                src="/logo-to.png"
+                alt="Tecnológica del Oriente — Institución de Educación Superior"
+                className="h-11 w-auto object-contain"
+              />
             </div>
-            <div>
-              <p className="font-display text-lg font-bold text-white">
-                Corporación Escuela Tecnológica del Oriente
-              </p>
-              <p className="text-xs text-slate-400">NIT 890.206.758-5 · Código ICFES 5801</p>
-            </div>
+            <p className="text-xs text-slate-400">
+              Corporación Escuela Tecnológica del Oriente · NIT 890.206.758-5 · Código ICFES 5801
+            </p>
           </div>
 
           <div className="mt-12 max-w-lg">
@@ -115,7 +116,7 @@ export function LoginPage() {
                   autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="proceso@erp.tecnologicadeloriente.edu.co"
+                  placeholder="planeacion@tecnologicadeloriente.edu.co"
                   className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-3 text-sm text-[#0f172a] placeholder:text-slate-400 focus:border-[#f39200] focus:outline-none focus:ring-2 focus:ring-[#f39200]/25"
                 />
               </div>
