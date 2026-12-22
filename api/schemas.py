@@ -83,6 +83,19 @@ class TimetableSolveRequest(StrictModel):
     instructors: list[dict[str, Any]]
 
 
+class OfferProjectionRequest(StrictModel):
+    period_id: str
+    program_code: str = Field(min_length=2, max_length=40)
+    modality: Literal["presencial", "virtual"]
+    tuition_per_student_cop: int = Field(default=2_800_000, ge=500_000, le=50_000_000)
+    max_faculty_cost_ratio_pct: float = Field(default=35.0, ge=5.0, le=80.0)
+    max_group_size: int = Field(default=70, ge=1, le=70)
+    max_seconds: int = Field(default=15, ge=1, le=60)
+    courses: list[dict[str, Any]] = Field(min_length=1)
+    rooms: list[dict[str, Any]] = Field(min_length=1)
+    instructors: list[dict[str, Any]] = Field(min_length=1)
+
+
 class ConsentCreate(StrictModel):
     subject_ref_hash: str = Field(min_length=16, max_length=128)
     policy_version: str = Field(min_length=2, max_length=40)

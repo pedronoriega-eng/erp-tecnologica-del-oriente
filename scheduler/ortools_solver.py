@@ -155,6 +155,9 @@ class SectionInput:
     weekly_blocks: int = 1
     cohort_key: str = ""
     preferred_instructor_id: str | None = None
+    knowledge_area: str = ""
+    course_name: str = ""
+    credits: int = 3
 
 
 @dataclass
@@ -172,6 +175,36 @@ class InstructorInput:
     dedication: str  # TC | MT | catedra
     with_substantive_function: bool = True
     unavailable_slots: list[int] = field(default_factory=list)
+    specialty_area: str = ""
+    academic_level: str = "Magister"  # Especialista | Magister | Doctor
+    real_sector_years: int = 3
+    academic_years: int = 2
+    hourly_cost_cop: int = 65000
+
+
+def compute_profile_match_score(sec: SectionInput, inst: InstructorInput) -> int:
+    """Puntaje 0..100 de afinidad entre perfil docente (sector real + academia) y asignatura."""
+    score = 0
+    sec_area = sec.knowledge_area.strip().lower()
+    inst_area = inst.specialty_area.strip().lower()
+    if not sec_area or not inst_area:
+        score += 30
+    elif sec_area == inst_area or sec_area in inst_area or inst_area in sec_area:
+        score += 40
+    else:
+        score += 10
+
+    lvl = inst.academic_level.strip().lower()
+    if "doc" in lvl:
+        score += 20
+    elif "mag" in lvl or "mae" in lvl:
+        score += 17
+    else:
+        score += 12
+
+    score += min(20, max(0, inst.real_sector_years) * 3)
+    score += min(20, max(0, inst.academic_years) * 3)
+    return min(100, score)
 
 
 def solve_timetable(
@@ -196,6 +229,9 @@ def solve_timetable(
             weekly_blocks=max(1, int(s.get("weekly_blocks", 1))),
             cohort_key=str(s.get("cohort_key", "")),
             preferred_instructor_id=str(s["preferred_instructor_id"]) if s.get("preferred_instructor_id") else None,
+            knowledge_area=str(s.get("knowledge_area", "")),
+            course_name=str(s.get("course_name", s.get("course_code", s["section_id"]))),
+            credits=max(1, int(s.get("credits", 3))),
         )
         for s in sections
     ]
@@ -215,6 +251,11 @@ def solve_timetable(
             dedication=str(i.get("dedication", "MT")),
             with_substantive_function=bool(i.get("with_substantive_function", True)),
             unavailable_slots=[int(x) for x in i.get("unavailable_slots", [])],
+            specialty_area=str(i.get("specialty_area", "")),
+            academic_level=str(i.get("academic_level", "Magister")),
+            real_sector_years=int(i.get("real_sector_years", 3)),
+            academic_years=int(i.get("academic_years", 2)),
+            hourly_cost_cop=int(i.get("hourly_cost_cop", 65000)),
         )
         for i in instructors
     ]
@@ -349,13 +390,18 @@ def solve_timetable(
         model.Add(max_load >= lv)
 
     waste_terms = []
-    for (u_idx, r_idx, _i, _t), v in x.items():
+    affinity_penalty_terms = []
+    for (u_idx, r_idx, i_idx, _t), v in x.items():
         sec = sec_objs[units[u_idx][0]]
         waste = max(0, room_objs[r_idx].capacity - sec.expected_enrollment)
         if waste:
             waste_terms.append(waste * v)
+        match_score = compute_profile_match_score(sec, inst_objs[i_idx])
+        mismatch_penalty = 100 - match_score
+        if mismatch_penalty:
+            affinity_penalty_terms.append(mismatch_penalty * 2 * v)
 
-    model.Minimize(max_load * 100 + sum(waste_terms))
+    model.Minimize(max_load * 100 + sum(waste_terms) + sum(affinity_penalty_terms))
 
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = float(max(1, min(max_seconds, 60)))
@@ -382,13 +428,18 @@ def solve_timetable(
                 assignments.append({
                     "section_id": sec.section_id,
                     "course_code": sec.course_code,
+                    "course_name": sec.course_name,
                     "program_code": sec.program_code,
                     "modality": sec.modality,
                     "block_number": block_no + 1,
                     "room_id": rm.room_id,
                     "room_code": rm.code,
+                    "room_capacity": rm.capacity,
+                    "room_occupancy_pct": round((sec.expected_enrollment / max(1, rm.capacity)) * 100, 1),
                     "instructor_id": inst.instructor_id,
                     "instructor_name": inst.name,
+                    "instructor_dedication": inst.dedication,
+                    "profile_match_score": compute_profile_match_score(sec, inst),
                     "day_of_week": day,
                     "slot_start": start_t,
                     "slot_end": end_t,
@@ -403,4 +454,160 @@ def solve_timetable(
         "solve_duration_ms": elapsed_ms,
         "violations": [] if assignments else ["El problema es infactible con las aulas, franjas y topes docentes actuales."],
         "assignments": assignments,
+    }
+
+
+def project_academic_offer(
+    program_code: str,
+    modality: str,
+    courses: list[dict[str, Any]],
+    rooms: list[dict[str, Any]],
+    instructors: list[dict[str, Any]],
+    tuition_per_student_cop: int = 2_800_000,
+    max_faculty_cost_ratio_pct: float = 35.0,
+    max_group_size: int = 70,
+    max_seconds: int = 15,
+) -> dict[str, Any]:
+    """Proyecta automáticamente grupos, salones, asignación docente por perfil y balance financiero."""
+    import math
+
+    mod = modality.lower().strip()
+    eligible_rooms = [
+        r for r in rooms
+        if (mod == "virtual" and str(r.get("room_type", "")).lower() == "sala_virtual")
+        or (mod == "presencial" and str(r.get("room_type", "aula")).lower() != "sala_virtual")
+    ]
+    if not eligible_rooms:
+        return {
+            "status": "infactible",
+            "hard_conflicts": 1,
+            "solve_duration_ms": 0,
+            "violations": [f"No hay salones/salas habilitados para la modalidad {mod}."],
+            "projected_sections": [],
+            "assignments": [],
+            "instructor_summary": [],
+            "financial_summary": {},
+        }
+
+    max_room_cap = min(max_group_size, max(int(r["capacity"]) for r in eligible_rooms))
+
+    # 1) Auto-división de grupos respetando aforo presencial y tope de 70 estudiantes
+    projected_sections: list[dict[str, Any]] = []
+    total_unique_students_est = 0
+    for c in courses:
+        demand = max(1, int(c.get("projected_students", 1)))
+        total_unique_students_est = max(total_unique_students_est, demand)
+        credits = max(1, int(c.get("credits", 3)))
+        # Presencial 1:2 => bloques de 2h proporcionales a créditos (ej. 3 cr -> 2 bloques = 4h/sem en 8 sem)
+        weekly_blocks = max(1, min(3, math.ceil(credits / 2))) if mod == "presencial" else 1
+        num_groups = math.ceil(demand / max_room_cap)
+        base_size = demand // num_groups
+        rem = demand % num_groups
+        for g in range(num_groups):
+            grp_size = base_size + (1 if g < rem else 0)
+            sec_id = f"{c['course_code']}-G{g + 1}"
+            projected_sections.append({
+                "section_id": sec_id,
+                "course_code": c["course_code"],
+                "course_name": c.get("course_name", c["course_code"]),
+                "program_code": program_code,
+                "modality": mod,
+                "expected_enrollment": grp_size,
+                "weekly_blocks": weekly_blocks,
+                "cohort_key": str(c.get("semester", f"{program_code}-S1")),
+                "knowledge_area": str(c.get("knowledge_area", "")),
+                "credits": credits,
+            })
+
+    # 2) Optimizar con OR-Tools CP-SAT
+    solved = solve_timetable(
+        sections=projected_sections,
+        rooms=eligible_rooms,
+        instructors=instructors,
+        max_seconds=max_seconds,
+        max_group_size=max_group_size,
+    )
+
+    # 3) Consolidar carga por docente (docencia / investigación / extensión) y costos financieros (16 semanas)
+    inst_map = {str(i["instructor_id"]): i for i in instructors}
+    inst_acc: dict[str, dict[str, Any]] = {}
+    seen_sections_per_inst: dict[str, set[str]] = {}
+
+    for a in solved.get("assignments", []):
+        iid = a["instructor_id"]
+        meta = inst_map.get(iid, {})
+        if iid not in inst_acc:
+            ded = str(meta.get("dedication", "MT")).upper()
+            ded = ded if ded in ("TC", "MT") else "catedra"
+            rule = WORKLOAD_RULES[ded]
+            with_sub = bool(meta.get("with_substantive_function", True))
+            contract_h = rule["weekly_contract_hours"]
+            inst_acc[iid] = {
+                "instructor_id": iid,
+                "name": meta.get("name", iid),
+                "dedication": ded,
+                "specialty_area": meta.get("specialty_area", "General"),
+                "academic_level": meta.get("academic_level", "Magister"),
+                "real_sector_years": int(meta.get("real_sector_years", 3)),
+                "academic_years": int(meta.get("academic_years", 2)),
+                "groups_assigned": 0,
+                "direct_hours_week": 0,
+                "research_hours_week": round(contract_h * 0.25, 1) if with_sub and ded != "catedra" else 0.0,
+                "extension_hours_week": round(contract_h * 0.10, 1) if with_sub and ded != "catedra" else 0.0,
+                "students_block": 0,
+                "avg_profile_match": [],
+                "hourly_cost_cop": int(meta.get("hourly_cost_cop", 65000)),
+                "semester_cost_cop": 0,
+            }
+            seen_sections_per_inst[iid] = set()
+
+        inst_acc[iid]["direct_hours_week"] += 2  # cada bloque = 2 h/sem
+        inst_acc[iid]["avg_profile_match"].append(a["profile_match_score"])
+        if a["section_id"] not in seen_sections_per_inst[iid]:
+            seen_sections_per_inst[iid].add(a["section_id"])
+            inst_acc[iid]["groups_assigned"] += 1
+            inst_acc[iid]["students_block"] += a["expected_enrollment"]
+
+    total_faculty_cost = 0
+    instructor_summary: list[dict[str, Any]] = []
+    for item in inst_acc.values():
+        scores = item.pop("avg_profile_match")
+        item["avg_profile_match"] = round(sum(scores) / max(1, len(scores)), 1)
+        # Costo semestral proporcional a las horas asignadas + funciones sustantivas en 16 semanas
+        total_weekly_billed = item["direct_hours_week"] + item["research_hours_week"] + item["extension_hours_week"]
+        sem_cost = int(total_weekly_billed * 16 * item["hourly_cost_cop"])
+        item["semester_cost_cop"] = sem_cost
+        total_faculty_cost += sem_cost
+        instructor_summary.append(item)
+
+    projected_revenue = total_unique_students_est * tuition_per_student_cop
+    cost_ratio = round((total_faculty_cost / max(1, projected_revenue)) * 100, 2)
+    avg_occ = round(
+        sum(a["room_occupancy_pct"] for a in solved.get("assignments", []))
+        / max(1, len(solved.get("assignments", []))),
+        1,
+    )
+    fin_semaphore = "verde" if cost_ratio <= max_faculty_cost_ratio_pct else (
+        "amarillo" if cost_ratio <= max_faculty_cost_ratio_pct + 10 else "rojo"
+    )
+
+    return {
+        **solved,
+        "projected_sections": projected_sections,
+        "instructor_summary": instructor_summary,
+        "financial_summary": {
+            "estimated_cohort_students": total_unique_students_est,
+            "projected_revenue_cop": projected_revenue,
+            "projected_faculty_cost_cop": total_faculty_cost,
+            "net_academic_margin_cop": projected_revenue - total_faculty_cost,
+            "faculty_cost_ratio_pct": cost_ratio,
+            "max_faculty_cost_ratio_pct": max_faculty_cost_ratio_pct,
+            "avg_room_occupancy_pct": avg_occ,
+            "financial_semaphore": fin_semaphore,
+            "recommendation": (
+                "Oferta financieramente equilibrada y ajustada a aforo y perfiles docentes."
+                if fin_semaphore == "verde"
+                else "El costo docente supera el techo financiero: considere consolidar grupos, ajustar franjas o combinar perfiles MT/Cátedra."
+            ),
+        },
     }

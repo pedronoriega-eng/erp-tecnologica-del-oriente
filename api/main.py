@@ -42,6 +42,7 @@ from api.schemas import (
     ImprovementPlanCreate,
     LoginRequest,
     MeasurementCreate,
+    OfferProjectionRequest,
     PdiActivityCreate,
     PdiActivityPatch,
     PdiPillarCreate,
@@ -61,7 +62,7 @@ from api.security import (
     sha256_text,
     verify_password,
 )
-from scheduler.ortools_solver import solve_timetable
+from scheduler.ortools_solver import project_academic_offer, solve_timetable
 
 logger = logging.getLogger("erp_to.api")
 logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -817,6 +818,66 @@ def run_timetable_solver(
                 log_audit_event(
                     cur, user["id"], user["role_code"], "TIMETABLE_SOLVE", "timetable_runs", run_id,
                     {"status": result["status"], "hard_conflicts": result["hard_conflicts"], "assignments": len(result["assignments"])},
+                )
+            conn.commit()
+    except Exception as exc:
+        _handle_rls_error(exc)
+
+    return {"run_id": run_id, **result}
+
+
+@app.post("/api/v1/timetable/project")
+def project_offer_endpoint(
+    payload: OfferProjectionRequest,
+    user: dict[str, Any] = Depends(
+        require_roles("admin", "vicerrectoria_academica", "coordinacion_programa", "planeacion_pdi")
+    ),
+):
+    """Proyecta automáticamente grupos, salones presenciales/virtuales, docentes por perfil y balance financiero."""
+    result = project_academic_offer(
+        program_code=payload.program_code,
+        modality=payload.modality,
+        courses=payload.courses,
+        rooms=payload.rooms,
+        instructors=payload.instructors,
+        tuition_per_student_cop=payload.tuition_per_student_cop,
+        max_faculty_cost_ratio_pct=payload.max_faculty_cost_ratio_pct,
+        max_group_size=payload.max_group_size,
+        max_seconds=payload.max_seconds,
+    )
+    run_id = None
+    try:
+        with get_rls_conn(user["id"]) as conn:
+            with conn.cursor() as cur:
+                if user["role_code"] in ("admin", "vicerrectoria_academica"):
+                    cur.execute(
+                        """
+                        INSERT INTO public.timetable_runs
+                            (period_id, requested_by, solver_engine, status, objective_value,
+                             hard_conflicts, solve_duration_ms, parameters_json)
+                        VALUES (%s,%s,'ortools-cp-sat',%s,%s,%s,%s,%s::jsonb)
+                        RETURNING id::text AS id
+                        """,
+                        (
+                            payload.period_id, user["id"], result["status"], result.get("objective_value"),
+                            result["hard_conflicts"], result["solve_duration_ms"],
+                            json.dumps({
+                                "program_code": payload.program_code,
+                                "modality": payload.modality,
+                                "financial_summary": result.get("financial_summary", {}),
+                            }),
+                        ),
+                    )
+                    run_id = cur.fetchone()["id"]
+                log_audit_event(
+                    cur, user["id"], user["role_code"], "OFFER_PROJECTION", "timetable_runs", run_id,
+                    {
+                        "program_code": payload.program_code,
+                        "modality": payload.modality,
+                        "status": result["status"],
+                        "projected_groups": len(result.get("projected_sections", [])),
+                        "cost_ratio_pct": result.get("financial_summary", {}).get("faculty_cost_ratio_pct"),
+                    },
                 )
             conn.commit()
     except Exception as exc:
