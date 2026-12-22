@@ -100,13 +100,9 @@ export function DashboardPage() {
     const streamUrl = `${API_BASE}/api/v1/dashboard/stream?token=${encodeURIComponent(token)}`
     const source = new EventSource(streamUrl)
 
-    source.onopen = () => {
-      setStreamState('live')
-    }
-
-    source.onmessage = (event) => {
+    const handleIncoming = (rawData: string) => {
       try {
-        const parsed = JSON.parse(event.data) as { type?: string; timestamp?: string }
+        const parsed = JSON.parse(rawData) as { type?: string; timestamp?: string }
         if (parsed.type === 'connected') {
           setStreamState('live')
           return
@@ -126,6 +122,16 @@ export function DashboardPage() {
         // Ignorar keepalive o payloads no JSON
       }
     }
+
+    source.onopen = () => {
+      setStreamState('live')
+    }
+
+    source.addEventListener('connected', (e) => handleIncoming((e as MessageEvent).data))
+    source.addEventListener('kpi_snapshot_updated', (e) => handleIncoming((e as MessageEvent).data))
+    source.addEventListener('evidence_submitted', (e) => handleIncoming((e as MessageEvent).data))
+    source.addEventListener('enrollments_updated', (e) => handleIncoming((e as MessageEvent).data))
+    source.onmessage = (event) => handleIncoming(event.data)
 
     source.onerror = () => {
       setStreamState('offline')

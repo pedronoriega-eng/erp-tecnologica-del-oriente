@@ -83,6 +83,13 @@
       "failed_attempt_summary": "El script `scripts/run_local_ci.ps1` falló en Windows PowerShell 5.1 por caracteres acentuados en UTF-8 sin BOM.",
       "error_root_cause": "PowerShell 5.1 interpreta archivos sin BOM usando ANSI (Windows-1252), corrompiendo comillas adyacentes a tildes.",
       "corrective_strategy": "Mantener textos ASCII seguros dentro de scripts `.ps1` y validar la sintaxis con `[System.Management.Automation.Language.Parser]::ParseFile`."
+    },
+    {
+      "id": "EP-009",
+      "stage": "FASE_5_1",
+      "failed_attempt_summary": "La primera corrida E2E en navegador no recibió el banner SSE en vivo tras subir la evidencia.",
+      "error_root_cause": "Dos causas: (1) `RealtimeEventBus.publish` invocaba `asyncio.Queue.put_nowait` desde un worker thread síncrono sin `loop.call_soon_threadsafe`; (2) `EventSource.onmessage` en el navegador ignora eventos SSE con línea `event: <nombre>` si no hay `addEventListener` explícito.",
+      "corrective_strategy": "Almacenar `(loop, queue)` en `RealtimeEventBus.subscribe()` despachando con `loop.call_soon_threadsafe`, y suscribir en React mediante `source.addEventListener` por cada tipo de evento."
     }
   ],
   "attempt_history": [
@@ -129,10 +136,18 @@
     {
       "stage": "FASE_4_ACT_4_3",
       "tier": "LOW",
-      "commit": "feat(fase-4.3)",
+      "commit": "e114735",
       "score": 0.96,
       "status": "approved",
       "evidence": "Frontend React 19 + TypeScript estricto + Vite + Tailwind CSS v4 + Recharts en web/ (Login, Cambio de clave + Habeas Data, Dashboard en Tiempo Real vía SSE, Portal de Carga SHA-256, Oferta OR-Tools, Matriz SIAC/SGI/PDI, Matrículas masivas y Auditoría/ARCO). CI local completo en verde: 15/15 pytest + tsc/vite build en 3.40s (LOCAL_CI_EXIT=0)."
+    },
+    {
+      "stage": "FASE_5_KNOWLEDGE",
+      "tier": "LOW",
+      "commit": "final",
+      "score": 0.98,
+      "status": "approved",
+      "evidence": "Prueba E2E real en Chromium Playwright verificada (login -> cambio clave -> subida PDF SHA-256 -> actualización inmediata SSE en Dashboard sin recargar). CI local completo 16/16 pytest en 19.34s + tsc/vite build en 6.96s (LOCAL_CI_EXIT=0). Auditoría final docs/FINAL_AUDIT.md completada."
     }
   ]
 }

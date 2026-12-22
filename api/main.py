@@ -459,7 +459,8 @@ async def dashboard_stream(
     from api.security import decode_access_token
     decode_access_token(raw_token)
 
-    queue = realtime_bus.subscribe()
+    entry = realtime_bus.subscribe()
+    _loop, queue = entry
 
     async def event_gen():
         try:
@@ -473,7 +474,7 @@ async def dashboard_stream(
                 except asyncio.TimeoutError:
                     yield ": keepalive\n\n"
         finally:
-            realtime_bus.unsubscribe(queue)
+            realtime_bus.unsubscribe(entry)
 
     return StreamingResponse(event_gen(), media_type="text/event-stream")
 
