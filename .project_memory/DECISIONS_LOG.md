@@ -25,3 +25,16 @@ Solo se agregan nuevas entradas; no editar decisiones cerradas.
 - **Fecha:** 2026-12-21 (Cierre Fase 1)
 - **Decisión:** El módulo SGI referenciará **ISO 9001:2026**, **ISO 14001:2026** e **ISO 45001:2018** (con nota de transición ISO 45001:2027 en DIS), corrigiendo las citas a "2025" presentes en los documentos locales. Se excluye contenido personal hallado en `SIG-PE-MA-01` y se exige saneamiento de referencias a "química" en el banco de preguntas antes de sembrar en BD.
 
+## ADR-006: Arquitectura desacoplada 100% gratuita para arranque y ruta 2030
+- **Fecha:** 2026-12-21 (Fase 2 · Act 2.2)
+- **Decisión:** Frontend React 19 + TS + Vite + Tailwind (Cloudflare Pages/Vercel Free), Backend FastAPI + Pydantic v2 + OR-Tools CP-SAT (Render/Koyeb Free o Docker), MCP FastMCP (solo lectura/simulación sin PII), BD/Realtime/Storage en **Supabase Free** con RLS forzado, triggers PL/pgSQL hacia `kpi_snapshots` y `audit_logs` SHA-256 append-only. Se documenta la ruta de escalamiento obligatoria antes de superar 5.000 estudiantes (2027) y hacia 300.000 (2030).
+
+## ADR-007: Modelo RBAC de 9 roles y 25 cuentas iniciales (incl. 16 por programa)
+- **Fecha:** 2026-12-21 (Fase 2 · Act 2.3)
+- **Decisión:** Se crean 9 cuentas de procesos transversales/dirección (incluyendo `coordinacion.general`) más **16 cuentas individuales de coordinación por cada programa académico vigente** aisladas mediante `user_program_scopes` en PostgreSQL RLS. Contraseñas generadas aleatoriamente en Fase 4 (solo hashes Argon2id en BD, `must_change_password = true`, cero texto plano en Git).
+
+## ADR-008: Catálogo unificado de 48 KPIs con marcas de conciliación
+- **Fecha:** 2026-12-21 (Fase 2 · Act 2.3)
+- **Decisión:** `docs/KPI_CATALOG.json` consolida 26 KPIs SGI, 16 KPIs SIAC y 6 KPIs estratégicos PDI 2027–2030 (48 KPIs en total), marcando explícitamente los 4 conflictos documentales (`DISC-01` a `DISC-04`) para no inventar líneas base ni ocultar discrepancias.
+
+
