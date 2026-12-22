@@ -1,0 +1,10 @@
+_research/
+Acreditación_Alta Calidad/
+.env
+*.env
+.venv/
+node_modules/
+__pycache__/
+*.pyc
+credentials_*.md
+secrets/

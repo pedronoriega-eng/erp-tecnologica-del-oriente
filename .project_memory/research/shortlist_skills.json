@@ -1,0 +1,627 @@
+{
+  "stats": {
+    "heilcheng": {
+      "license": "MIT",
+      "skill_md_count": 0,
+      "readme_links_count": 483,
+      "readme_links_included": true
+    },
+    "sickn33": {
+      "license": "MIT",
+      "skill_md_count": 12323,
+      "readme_links_count": 730,
+      "readme_links_included": false
+    }
+  },
+  "unique_skill_md_count": 3900,
+  "shortlist_count": 45,
+  "shortlist_skills": [
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "supabase-postgres-best-practices",
+      "description": "Use the Supabase agent-skills reference files for Postgres query plans, indexes, connection pooling and row-level security reviews.",
+      "path": "_research/skills/sickn33/skills/supabase-postgres-best-practices/SKILL.md",
+      "license": "MIT",
+      "domain": "db_supabase_rls"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "stripe-supabase-billing-guard",
+      "description": "Review and harden Stripe webhooks, Postgres/Supabase billing migrations, RLS, SECURITY DEFINER RPCs, and streaming LLM credit holds against leaks and replay drift.",
+      "path": "_research/skills/sickn33/skills/stripe-supabase-billing-guard/SKILL.md",
+      "license": "MIT",
+      "domain": "db_supabase_rls"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "supabase-production",
+      "description": "A Supabase query, RPC or migration, ''db push'', ''supabase link'', RLS or grants, a Supabase error: server-only keys, deny-all RLS, migrations via the CLI.",
+      "path": "_research/skills/sickn33/skills/supabase-production/SKILL.md",
+      "license": "MIT",
+      "domain": "db_supabase_rls"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "postgres-best-practices",
+      "description": "Postgres performance optimization and best practices from Supabase. Use this skill when writing, reviewing, or optimizing Postgres queries, schema designs, or database configurations.",
+      "path": "_research/skills/sickn33/skills/postgres-best-practices/SKILL.md",
+      "license": "MIT",
+      "domain": "db_supabase_rls"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "supabase",
+      "description": "Use when doing ANY task involving Supabase.",
+      "path": "_research/skills/sickn33/skills/supabase/SKILL.md",
+      "license": "MIT",
+      "domain": "db_supabase_rls"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "postgresql",
+      "description": "Design a PostgreSQL-specific schema. Covers best-practices, data types, indexing, constraints, performance patterns, and advanced features",
+      "path": "_research/skills/sickn33/skills/postgresql/SKILL.md",
+      "license": "MIT",
+      "domain": "db_supabase_rls"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "api-security",
+      "description": "Authorized security assessment of REST, GraphQL, WebSocket, and SOAP APIs: discovery, authentication and authorization flaws (BOLA/IDOR, JWT/OAuth), rate-limit testing, and a structured multi-phase methodology.",
+      "path": "_research/skills/sickn33/skills/api-security/SKILL.md",
+      "license": "MIT",
+      "domain": "security_auth_rbac"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "database-security",
+      "description": "Authorized database security assessment across PostgreSQL, MySQL, MSSQL, MongoDB, and Redis: exposure, authorization gaps, UDF/command execution paths, and misconfiguration review.",
+      "path": "_research/skills/sickn33/skills/database-security/SKILL.md",
+      "license": "MIT",
+      "domain": "security_auth_rbac"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "api-security-testing",
+      "description": "API security testing workflow for REST and GraphQL APIs covering authentication, authorization, rate limiting, input validation, and security best practices.",
+      "path": "_research/skills/sickn33/skills/api-security-testing/SKILL.md",
+      "license": "MIT",
+      "domain": "security_auth_rbac"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "broken-authentication",
+      "description": "Identify and exploit authentication and session management vulnerabilities in web applications. Broken authentication consistently ranks in the OWASP Top 10 and can lead to account takeover, identity theft, and unauthorized access to sensitive systems.",
+      "path": "_research/skills/sickn33/skills/broken-authentication/SKILL.md",
+      "license": "MIT",
+      "domain": "security_auth_rbac"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "marketplace-rbac-audit",
+      "description": "Audit multi-role marketplace authorization across roles, resource ownership, tenant boundaries, and order-state transitions; use when access rules need evidence, not UI assumptions.",
+      "path": "_research/skills/sickn33/skills/marketplace-rbac-audit/SKILL.md",
+      "license": "CC-BY-4.0",
+      "domain": "security_auth_rbac"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "api-security-best-practices",
+      "description": "Implement secure API design patterns including authentication, authorization, input validation, rate limiting, and protection against common API vulnerabilities",
+      "path": "_research/skills/sickn33/skills/api-security-best-practices/SKILL.md",
+      "license": "CC-BY-4.0",
+      "domain": "security_auth_rbac"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "fastapi-pro",
+      "description": "Build high-performance async APIs with FastAPI, SQLAlchemy 2.0, and Pydantic V2. Master microservices, WebSockets, and modern Python async patterns.",
+      "path": "_research/skills/sickn33/skills/fastapi-pro/SKILL.md",
+      "license": "MIT",
+      "domain": "backend_fastapi"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "python-fastapi-development",
+      "description": "Python FastAPI backend development with async patterns, SQLAlchemy, Pydantic, authentication, and production API patterns.",
+      "path": "_research/skills/sickn33/skills/python-fastapi-development/SKILL.md",
+      "license": "MIT",
+      "domain": "backend_fastapi"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "pydantic-ai",
+      "description": "Build production-ready AI agents with PydanticAI — type-safe tool use, structured outputs, dependency injection, and multi-model support.",
+      "path": "_research/skills/sickn33/skills/pydantic-ai/SKILL.md",
+      "license": "MIT",
+      "domain": "backend_fastapi"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "fastapi-router-py",
+      "description": "Create FastAPI routers following established patterns with proper authentication, response models, and HTTP status codes.",
+      "path": "_research/skills/sickn33/skills/fastapi-router-py/SKILL.md",
+      "license": "MIT",
+      "domain": "backend_fastapi"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "fastapi-templates",
+      "description": "Create production-ready FastAPI projects with async patterns, dependency injection, and comprehensive error handling. Use when building new FastAPI applications or setting up backend API projects.",
+      "path": "_research/skills/sickn33/skills/fastapi-templates/SKILL.md",
+      "license": "MIT",
+      "domain": "backend_fastapi"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "mcp-builder-ms",
+      "description": "Use this skill when building MCP servers to integrate external APIs or services, whether in Python (FastMCP) or Node/TypeScript (MCP SDK).",
+      "path": "_research/skills/sickn33/skills/mcp-builder-ms/SKILL.md",
+      "license": "MIT",
+      "domain": "mcp_builder"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "mcp-builder",
+      "description": "Create MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. The quality of an MCP server is measured by how well it enables LLMs to accomplish real-world tasks.",
+      "path": "_research/skills/sickn33/skills/mcp-builder/SKILL.md",
+      "license": "Apache-2.0",
+      "domain": "mcp_builder"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "mcp-tool-developer",
+      "description": "Build Model Context Protocol (MCP) servers and tools from scratch. Full-stack MCP development with TypeScript/Python, testing, deployment, and registry publishing.",
+      "path": "_research/skills/sickn33/skills/mcp-tool-developer/SKILL.md",
+      "license": "CC-BY-4.0",
+      "domain": "mcp_builder"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "mcp-server",
+      "description": "Before adding a remote MCP server or tool to a web product, adding OAuth to it, or listing it in a directory: ship it right the first time, tests included.",
+      "path": "_research/skills/sickn33/skills/mcp-server/SKILL.md",
+      "license": "MIT",
+      "domain": "mcp_builder"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "mcp-server-security",
+      "description": "Secure Model Context Protocol (MCP) servers with transport encryption, tool authorization, input validation, and audit logging for safe AI agent integrations.",
+      "path": "_research/skills/sickn33/skills/mcp-server-security/SKILL.md",
+      "license": "MIT",
+      "domain": "mcp_builder"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "n8n-mcp-tools-expert",
+      "description": "Expert guide for using n8n-mcp MCP tools effectively. Use when searching for nodes, validating configurations, accessing templates, managing workflows, or using any n8n-mcp tool. Provides tool selection guidance, parameter formats, and common patterns.",
+      "path": "_research/skills/sickn33/skills/n8n-mcp-tools-expert/SKILL.md",
+      "license": "MIT",
+      "domain": "mcp_builder"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "tailwind-design-system",
+      "description": "Build production-ready design systems with Tailwind CSS, including design tokens, component variants, responsive patterns, and accessibility.",
+      "path": "_research/skills/sickn33/skills/tailwind-design-system/SKILL.md",
+      "license": "MIT",
+      "domain": "frontend_react_ts_vite_stitch"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "stitch-loop",
+      "description": "Teaches agents to iteratively build websites using Stitch with an autonomous baton-passing loop pattern",
+      "path": "_research/skills/sickn33/skills/stitch-loop/SKILL.md",
+      "license": "Apache-2.0",
+      "domain": "frontend_react_ts_vite_stitch"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "dei-dashboard",
+      "description": "Diversity, equity and inclusion dashboard: metric by department and period, value against target, group size and minimum-threshold flag. Use for DEI reporting.",
+      "path": "_research/skills/sickn33/skills/dei-dashboard/SKILL.md",
+      "license": "CC-BY-4.0",
+      "domain": "frontend_react_ts_vite_stitch"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "react-patterns",
+      "description": "Modern React patterns and principles. Hooks, composition, performance, TypeScript best practices.",
+      "path": "_research/skills/sickn33/skills/react-patterns/SKILL.md",
+      "license": "MIT",
+      "domain": "frontend_react_ts_vite_stitch"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "sre-dashboards",
+      "description": "Design and operationalize SRE dashboards that surface reliability, latency, error, saturation, and capacity signals across services.",
+      "path": "_research/skills/sickn33/skills/sre-dashboards/SKILL.md",
+      "license": "MIT",
+      "domain": "frontend_react_ts_vite_stitch"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "stitch-ui-design",
+      "description": "Expert guidance for crafting effective prompts in Google Stitch, the AI-powered UI design tool by Google Labs. This skill helps create precise, actionable prompts that generate high-quality UI designs for web and mobile applications.",
+      "path": "_research/skills/sickn33/skills/stitch-ui-design/SKILL.md",
+      "license": "MIT",
+      "domain": "frontend_react_ts_vite_stitch"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "tailwind-patterns",
+      "description": "Tailwind CSS v4 principles. CSS-first configuration, container queries, modern patterns, design token architecture.",
+      "path": "_research/skills/sickn33/skills/tailwind-patterns/SKILL.md",
+      "license": "MIT",
+      "domain": "frontend_react_ts_vite_stitch"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "e2e-testing",
+      "description": "End-to-end testing workflow with Playwright for browser automation, visual regression, cross-browser testing, and CI/CD integration.",
+      "path": "_research/skills/sickn33/skills/e2e-testing/SKILL.md",
+      "license": "MIT",
+      "domain": "qa_playwright_pytest"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "awt-e2e-testing",
+      "description": "Specify and verify a browser scenario for a configured AI Watch Tester or Playwright runner.",
+      "path": "_research/skills/sickn33/skills/awt-e2e-testing/SKILL.md",
+      "license": "CC-BY-4.0",
+      "domain": "qa_playwright_pytest"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "pytest-skill",
+      "description": "Generates production-grade pytest tests in Python with fixtures, parametrize, markers, mocking, and conftest patterns. Use when user mentions \\\"pytest\\\", \\\"conftest\\\", \\\"@pytest.fixture\\\", \\\"@pytest.mark\\\", \\\"Python test\\\".",
+      "path": "_research/skills/sickn33/skills/pytest-skill/SKILL.md",
+      "license": "MIT",
+      "domain": "qa_playwright_pytest"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "go-playwright",
+      "description": "Expert capability for robust, stealthy, and efficient browser automation using Playwright Go.",
+      "path": "_research/skills/sickn33/skills/go-playwright/SKILL.md",
+      "license": "MIT",
+      "domain": "qa_playwright_pytest"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "playwright-java",
+      "description": "Scaffold, write, debug, and enhance enterprise-grade Playwright E2E tests in Java using Page Object Model, JUnit 5, Allure reporting, and parallel execution.",
+      "path": "_research/skills/sickn33/skills/playwright-java/SKILL.md",
+      "license": "MIT",
+      "domain": "qa_playwright_pytest"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "cicd-automation-workflow-automate",
+      "description": "You are a workflow automation expert specializing in creating efficient CI/CD pipelines, GitHub Actions workflows, and automated development processes. Design and implement automation that reduces manual work, improves consistency, and accelerates delivery while maintaining quality and security.",
+      "path": "_research/skills/sickn33/skills/cicd-automation-workflow-automate/SKILL.md",
+      "license": "MIT",
+      "domain": "ci_github_docker"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "hunt-cicd",
+      "description": "Hunt CI/CD pipeline vulnerabilities",
+      "path": "_research/skills/sickn33/skills/hunt-cicd/SKILL.md",
+      "license": "MIT",
+      "domain": "ci_github_docker"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "docker-expert",
+      "description": "You are an advanced Docker containerization expert with comprehensive, practical knowledge of container optimization, security hardening, multi-stage builds, orchestration patterns, and production deployment strategies based on current industry best practices.",
+      "path": "_research/skills/sickn33/skills/docker-expert/SKILL.md",
+      "license": "MIT",
+      "domain": "ci_github_docker"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "docker-compose",
+      "description": "Define and run multi-container Docker applications using Docker Compose.",
+      "path": "_research/skills/sickn33/skills/docker-compose/SKILL.md",
+      "license": "MIT",
+      "domain": "ci_github_docker"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "github-actions",
+      "description": "Build, test, and deploy applications using GitHub Actions workflows.",
+      "path": "_research/skills/sickn33/skills/github-actions/SKILL.md",
+      "license": "MIT",
+      "domain": "ci_github_docker"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "architecture",
+      "description": "Architectural decision-making framework. Requirements analysis, trade-off evaluation, ADR documentation. Use when making architecture decisions or analyzing system design.",
+      "path": "_research/skills/sickn33/skills/architecture/SKILL.md",
+      "license": "MIT",
+      "domain": "arch_privacy_iso"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "brooks-audit",
+      "description": "Architecture audit that maps module dependencies, checks layering integrity, and flags structural decay across a codebase, drawing on twelve classic engineering books.",
+      "path": "_research/skills/sickn33/skills/brooks-audit/SKILL.md",
+      "license": "MIT",
+      "domain": "arch_privacy_iso"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "site-architecture",
+      "description": "Plan or restructure website hierarchy, navigation, URL patterns, breadcrumbs, and internal linking. Use when mapping pages, sections, and site structure, but not for XML sitemap auditing or schema markup.",
+      "path": "_research/skills/sickn33/skills/site-architecture/SKILL.md",
+      "license": "MIT",
+      "domain": "arch_privacy_iso"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "shopify-jan1-audit",
+      "description": "Audit a Shopify app repo for the January 2027 network access and token deadlines, webhook version and GDPR topics. Use when asked if an app is ready or could be delisted.",
+      "path": "_research/skills/sickn33/skills/shopify-jan1-audit/SKILL.md",
+      "license": "CC-BY-4.0",
+      "domain": "arch_privacy_iso"
+    },
+    {
+      "source_repo": "sickn33",
+      "kind": "skill_md",
+      "name": "indexing-issue-auditor",
+      "description": "High-level technical SEO and site architecture auditor. Invoke to scan local or live environments for indexing, crawl budget, and structural errors.",
+      "path": "_research/skills/sickn33/skills/indexing-issue-auditor/SKILL.md",
+      "license": "CC-BY-4.0",
+      "domain": "arch_privacy_iso"
+    }
+  ],
+  "heilcheng_relevant_links": [
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "anthropics/web-artifacts-builder",
+      "description": "Build complex claude.ai HTML artifacts with React and Tailwind",
+      "category": "Skills by Anthropic",
+      "url": "https://github.com/anthropics/skills/tree/main/skills/web-artifacts-builder",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "anthropics/mcp-builder",
+      "description": "Create MCP servers to integrate external APIs and services",
+      "category": "Skills by Anthropic",
+      "url": "https://github.com/anthropics/skills/tree/main/skills/mcp-builder",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "anthropics/webapp-testing",
+      "description": "Test local web applications using Playwright",
+      "category": "Skills by Anthropic",
+      "url": "https://github.com/anthropics/skills/tree/main/skills/webapp-testing",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "openai/develop-web-game",
+      "description": "Build and test web games iteratively using Playwright",
+      "category": "Skills by OpenAI (Codex)",
+      "url": "https://github.com/openai/skills",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "openai/playwright",
+      "description": "Automate real browser interactions for navigation and forms",
+      "category": "Skills by OpenAI (Codex)",
+      "url": "https://github.com/openai/skills/tree/main/skills/.curated/playwright",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "openai/figma",
+      "description": "Use the Figma MCP server to fetch design context",
+      "category": "Skills by OpenAI (Codex)",
+      "url": "https://github.com/openai/skills/tree/main/skills/.curated/figma",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "cloudflare/agents-sdk",
+      "description": "Build stateful AI agents with scheduling, RPC, and MCP servers",
+      "category": "Skills by Cloudflare",
+      "url": "https://github.com/cloudflare/skills/tree/main/skills/agents-sdk",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "cloudflare/building-mcp-server-on-cloudflare",
+      "description": "Build remote MCP servers with tools and OAuth",
+      "category": "Skills by Cloudflare",
+      "url": "https://github.com/cloudflare/skills",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "netlify/netlify-db",
+      "description": "Managed Postgres with deploy preview branching",
+      "category": "Skills by Netlify",
+      "url": "https://github.com/netlify/context-and-tools/tree/main/skills/netlify-database",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "neondatabase/neon-postgres",
+      "description": "Best practices for Neon Serverless Postgres",
+      "category": "Skills by Neon",
+      "url": "https://github.com/neondatabase/agent-skills/tree/main/skills/neon-postgres",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "neondatabase/claimable-postgres",
+      "description": "Claimable Postgres database provisioning with Neon",
+      "category": "Skills by Neon",
+      "url": "https://github.com/neondatabase/mcp-server-neon/tree/main/.agents/skills/claimable-postgres",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "neondatabase/neon-postgres-egress-optimizer",
+      "description": "Optimize Neon Postgres egress and data transfer",
+      "category": "Skills by Neon",
+      "url": "https://github.com/neondatabase/agent-skills/tree/main/skills/neon-postgres-egress-optimizer",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "supabase/postgres-best-practices",
+      "description": "PostgreSQL best practices for Supabase",
+      "category": "Skills by Supabase",
+      "url": "https://github.com/supabase/agent-skills/tree/main/skills/supabase-postgres-best-practices",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "WordPress/wp-plugin-development",
+      "description": "Plugin architecture, hooks, settings API, security",
+      "category": "Skills by WordPress",
+      "url": "https://github.com/WordPress/agent-skills/tree/trunk/skills/wp-plugin-development",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "figma/figma-generate-library",
+      "description": "Build or update a design system library in Figma from a codebase",
+      "category": "Skills by Figma",
+      "url": "https://github.com/figma/mcp-server-guide/tree/main/skills/figma-generate-library",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "figma/figma-use",
+      "description": "Run Figma Plugin API scripts for canvas writes and inspections",
+      "category": "Skills by Figma",
+      "url": "https://github.com/figma/mcp-server-guide/tree/main/skills/figma-use",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "google-labs-code/design-md",
+      "description": "Create and manage DESIGN.md files",
+      "category": "Skills by Google Labs (Stitch)",
+      "url": "https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-utilities/skills/design-md",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "google-labs-code/enhance-prompt",
+      "description": "Improve prompts with design specs and UI/UX vocabulary",
+      "category": "Skills by Google Labs (Stitch)",
+      "url": "https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-utilities/skills/enhance-prompt",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "google-labs-code/react-components",
+      "description": "Stitch to React components conversion",
+      "category": "Skills by Google Labs (Stitch)",
+      "url": "https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-build/skills/react-components",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    },
+    {
+      "source_repo": "heilcheng",
+      "kind": "readme_link",
+      "name": "google-labs-code/shadcn-ui",
+      "description": "Build UI components with shadcn/ui",
+      "category": "Skills by Google Labs (Stitch)",
+      "url": "https://github.com/google-labs-code/stitch-skills/tree/main/plugins/stitch-build/skills/shadcn-ui",
+      "path": "_research/skills/heilcheng/README.md",
+      "license": "MIT"
+    }
+  ]
+}

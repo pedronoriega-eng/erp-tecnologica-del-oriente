@@ -1,0 +1,5877 @@
+{
+  "openeducat": {
+    "modules_count": 14,
+    "entities_count": 70,
+    "modulos": [
+      {
+        "module": "openeducat_activity",
+        "name": "OpenEduCat Activity",
+        "depends": [
+          "openeducat_core"
+        ],
+        "summary": "Manage Activities",
+        "path": "_research/erp/openeducat_erp/openeducat_activity/__manifest__.py"
+      },
+      {
+        "module": "openeducat_admission",
+        "name": "OpenEduCat Admission",
+        "depends": [
+          "openeducat_core",
+          "openeducat_fees"
+        ],
+        "summary": "Manage Admissions",
+        "path": "_research/erp/openeducat_erp/openeducat_admission/__manifest__.py"
+      },
+      {
+        "module": "openeducat_assignment",
+        "name": "OpenEduCat Assignment",
+        "depends": [
+          "base_automation",
+          "openeducat_core"
+        ],
+        "summary": "Manage Assgiments",
+        "path": "_research/erp/openeducat_erp/openeducat_assignment/__manifest__.py"
+      },
+      {
+        "module": "openeducat_attendance",
+        "name": "OpenEduCat Attendance",
+        "depends": [
+          "openeducat_timetable"
+        ],
+        "summary": "Manage Attendances",
+        "path": "_research/erp/openeducat_erp/openeducat_attendance/__manifest__.py"
+      },
+      {
+        "module": "openeducat_classroom",
+        "name": "OpenEduCat Classroom",
+        "depends": [
+          "openeducat_core",
+          "openeducat_facility",
+          "product"
+        ],
+        "summary": "Manage Classroom",
+        "path": "_research/erp/openeducat_erp/openeducat_classroom/__manifest__.py"
+      },
+      {
+        "module": "openeducat_core",
+        "name": "OpenEduCat Core",
+        "depends": [
+          "board",
+          "hr",
+          "web",
+          "website",
+          "contacts"
+        ],
+        "summary": "Manage Students, Faculties and Education Institute",
+        "path": "_research/erp/openeducat_erp/openeducat_core/__manifest__.py"
+      },
+      {
+        "module": "openeducat_erp",
+        "name": "OpenEduCat ERP",
+        "depends": [
+          "openeducat_admission",
+          "openeducat_assignment",
+          "openeducat_attendance",
+          "openeducat_library",
+          "openeducat_parent",
+          "openeducat_exam"
+        ],
+        "summary": "Manage Students, Faculties and Education Institute",
+        "path": "_research/erp/openeducat_erp/openeducat_erp/__manifest__.py"
+      },
+      {
+        "module": "openeducat_exam",
+        "name": "OpenEduCat Exam",
+        "depends": [
+          "openeducat_classroom"
+        ],
+        "summary": "Manage Exam",
+        "path": "_research/erp/openeducat_erp/openeducat_exam/__manifest__.py"
+      },
+      {
+        "module": "openeducat_facility",
+        "name": "OpenEduCat Facility",
+        "depends": [
+          "openeducat_core"
+        ],
+        "summary": "Manage Facility",
+        "path": "_research/erp/openeducat_erp/openeducat_facility/__manifest__.py"
+      },
+      {
+        "module": "openeducat_fees",
+        "name": "OpenEduCat Fees",
+        "depends": [
+          "openeducat_core",
+          "account"
+        ],
+        "summary": "Manage Fees",
+        "path": "_research/erp/openeducat_erp/openeducat_fees/__manifest__.py"
+      },
+      {
+        "module": "openeducat_library",
+        "name": "OpenEduCat Library",
+        "depends": [
+          "account",
+          "base_automation",
+          "openeducat_activity",
+          "openeducat_parent"
+        ],
+        "summary": "Manage Library",
+        "path": "_research/erp/openeducat_erp/openeducat_library/__manifest__.py"
+      },
+      {
+        "module": "openeducat_parent",
+        "name": "OpenEduCat Parent",
+        "depends": [
+          "openeducat_core"
+        ],
+        "summary": "Manage Parent",
+        "path": "_research/erp/openeducat_erp/openeducat_parent/__manifest__.py"
+      },
+      {
+        "module": "openeducat_timetable",
+        "name": "OpenEduCat Timetable",
+        "depends": [
+          "openeducat_classroom"
+        ],
+        "summary": "Manage TimeTables",
+        "path": "_research/erp/openeducat_erp/openeducat_timetable/__manifest__.py"
+      },
+      {
+        "module": "theme_web_openeducat",
+        "name": "OpenEduCat Theme",
+        "depends": [
+          "website",
+          "theme_default"
+        ],
+        "summary": "OpenEduCat Theme",
+        "path": "_research/erp/openeducat_erp/theme_web_openeducat/__manifest__.py"
+      }
+    ],
+    "entidades": [
+      {
+        "module": "openeducat_activity",
+        "model_name": "op.activity",
+        "inherits": [
+          "mail.thread",
+          "mail.activity.mixin"
+        ],
+        "fields_count": 6,
+        "fields": [
+          {
+            "name": "student_id",
+            "type": "Many2one",
+            "comodel": "op.student"
+          },
+          {
+            "name": "faculty_id",
+            "type": "Many2one",
+            "comodel": "op.faculty"
+          },
+          {
+            "name": "type_id",
+            "type": "Many2one",
+            "comodel": "op.activity.type"
+          },
+          {
+            "name": "description",
+            "type": "Text"
+          },
+          {
+            "name": "date",
+            "type": "Date"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_activity/models/activity.py"
+      },
+      {
+        "module": "openeducat_activity",
+        "model_name": "op.activity.type",
+        "inherits": [],
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_activity/models/activity_type.py"
+      },
+      {
+        "module": "openeducat_activity",
+        "model_name": null,
+        "inherits": [
+          "op.student"
+        ],
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "activity_log",
+            "type": "One2many",
+            "comodel": "op.activity"
+          },
+          {
+            "name": "activity_count",
+            "type": "Integer"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_activity/models/student.py"
+      },
+      {
+        "module": "openeducat_admission",
+        "model_name": "op.admission",
+        "inherits": [
+          "mail.thread",
+          "mail.activity.mixin"
+        ],
+        "fields_count": 44,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "first_name",
+            "type": "Char"
+          },
+          {
+            "name": "middle_name",
+            "type": "Char"
+          },
+          {
+            "name": "last_name",
+            "type": "Char"
+          },
+          {
+            "name": "title",
+            "type": "Many2one"
+          },
+          {
+            "name": "application_number",
+            "type": "Char"
+          },
+          {
+            "name": "admission_date",
+            "type": "Date"
+          },
+          {
+            "name": "application_date",
+            "type": "Datetime"
+          },
+          {
+            "name": "birth_date",
+            "type": "Date"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "street",
+            "type": "Char"
+          },
+          {
+            "name": "street2",
+            "type": "Char"
+          },
+          {
+            "name": "phone",
+            "type": "Char"
+          },
+          {
+            "name": "mobile",
+            "type": "Char"
+          },
+          {
+            "name": "email",
+            "type": "Char"
+          },
+          {
+            "name": "city",
+            "type": "Char"
+          },
+          {
+            "name": "zip",
+            "type": "Char"
+          },
+          {
+            "name": "state_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "country_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "fees",
+            "type": "Float"
+          },
+          {
+            "name": "image",
+            "type": "Image"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "due_date",
+            "type": "Date"
+          },
+          {
+            "name": "prev_institute_id",
+            "type": "Char"
+          },
+          {
+            "name": "prev_course_id",
+            "type": "Char"
+          },
+          {
+            "name": "prev_result",
+            "type": "Char"
+          },
+          {
+            "name": "family_business",
+            "type": "Char"
+          },
+          {
+            "name": "family_income",
+            "type": "Float"
+          },
+          {
+            "name": "gender",
+            "type": "Selection"
+          },
+          {
+            "name": "student_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "nbr",
+            "type": "Integer"
+          },
+          {
+            "name": "register_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "partner_id",
+            "type": "Many2one",
+            "comodel": "res.partner"
+          },
+          {
+            "name": "is_student",
+            "type": "Boolean"
+          },
+          {
+            "name": "fees_term_id",
+            "type": "Many2one",
+            "comodel": "op.fees.terms"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "discount",
+            "type": "Float"
+          },
+          {
+            "name": "fees_start_date",
+            "type": "Date"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_admission/models/admission.py"
+      },
+      {
+        "module": "openeducat_admission",
+        "model_name": "op.admission.register",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 25,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "start_date",
+            "type": "Date"
+          },
+          {
+            "name": "end_date",
+            "type": "Date"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "min_count",
+            "type": "Integer"
+          },
+          {
+            "name": "max_count",
+            "type": "Integer"
+          },
+          {
+            "name": "product_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "admission_ids",
+            "type": "One2many"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "academic_term_id",
+            "type": "Many2one",
+            "comodel": "op.academic.term"
+          },
+          {
+            "name": "minimum_age_criteria",
+            "type": "Integer"
+          },
+          {
+            "name": "application_count",
+            "type": "Integer"
+          },
+          {
+            "name": "is_favorite",
+            "type": "Boolean"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one",
+            "comodel": "res.company"
+          },
+          {
+            "name": "draft_count",
+            "type": "Integer"
+          },
+          {
+            "name": "confirm_count",
+            "type": "Integer"
+          },
+          {
+            "name": "done_count",
+            "type": "Integer"
+          },
+          {
+            "name": "online_count",
+            "type": "Integer"
+          },
+          {
+            "name": "admission_base",
+            "type": "Selection"
+          },
+          {
+            "name": "admission_fees_line_ids",
+            "type": "One2many",
+            "comodel": "op.admission.fees.line"
+          },
+          {
+            "name": "program_id",
+            "type": "Many2one",
+            "comodel": "op.program"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one",
+            "comodel": "op.course"
+          },
+          {
+            "name": "course_fees_product_id",
+            "type": "Many2one",
+            "comodel": "product.product"
+          },
+          {
+            "name": "register_id",
+            "type": "Many2one",
+            "comodel": "op.admission.register"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_admission/models/admission_register.py"
+      },
+      {
+        "module": "openeducat_assignment",
+        "model_name": "grading.assignment",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 19,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one",
+            "comodel": "op.course"
+          },
+          {
+            "name": "subject_id",
+            "type": "Many2one",
+            "comodel": "op.subject"
+          },
+          {
+            "name": "issued_date",
+            "type": "Datetime"
+          },
+          {
+            "name": "assignment_type",
+            "type": "Many2one",
+            "comodel": "grading.assignment.type"
+          },
+          {
+            "name": "faculty_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "point",
+            "type": "Float"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one",
+            "comodel": "op.batch"
+          },
+          {
+            "name": "marks",
+            "type": "Float"
+          },
+          {
+            "name": "description",
+            "type": "Text"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "submission_date",
+            "type": "Datetime"
+          },
+          {
+            "name": "allocation_ids",
+            "type": "Many2many",
+            "comodel": "op.student"
+          },
+          {
+            "name": "assignment_sub_line",
+            "type": "One2many",
+            "comodel": "op.assignment.sub.line"
+          },
+          {
+            "name": "reviewer",
+            "type": "Many2one",
+            "comodel": "op.faculty"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "grading_assignment_id",
+            "type": "Many2one",
+            "comodel": "grading.assignment"
+          },
+          {
+            "name": "assignment_sub_line_count",
+            "type": "Integer"
+          },
+          {
+            "name": "courses_subjects",
+            "type": "Many2many",
+            "comodel": "op.subject"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_assignment/models/assignment.py"
+      },
+      {
+        "module": "openeducat_assignment",
+        "model_name": "op.assignment.sub.line",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 12,
+        "fields": [
+          {
+            "name": "assignment_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "student_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "description",
+            "type": "Text"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "submission_date",
+            "type": "Datetime"
+          },
+          {
+            "name": "marks",
+            "type": "Float"
+          },
+          {
+            "name": "note",
+            "type": "Text"
+          },
+          {
+            "name": "user_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "faculty_user_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "user_boolean",
+            "type": "Boolean"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_assignment/models/assignment_sub_line.py"
+      },
+      {
+        "module": "openeducat_assignment",
+        "model_name": "grading.assignment.type",
+        "inherits": [],
+        "fields_count": 3,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          },
+          {
+            "name": "assign_type",
+            "type": "Selection"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_assignment/models/assignment_type.py"
+      },
+      {
+        "module": "openeducat_assignment",
+        "model_name": null,
+        "inherits": [
+          "op.student"
+        ],
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "allocation_ids",
+            "type": "Many2many",
+            "comodel": "op.assignment"
+          },
+          {
+            "name": "assignment_count",
+            "type": "Integer"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_assignment/models/student.py"
+      },
+      {
+        "module": "openeducat_attendance",
+        "model_name": "op.attendance.line",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 14,
+        "fields": [
+          {
+            "name": "attendance_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "student_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "present",
+            "type": "Boolean"
+          },
+          {
+            "name": "excused",
+            "type": "Boolean"
+          },
+          {
+            "name": "absent",
+            "type": "Boolean"
+          },
+          {
+            "name": "late",
+            "type": "Boolean"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "remark",
+            "type": "Char"
+          },
+          {
+            "name": "attendance_date",
+            "type": "Date"
+          },
+          {
+            "name": "register_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "attendance_type_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_attendance/models/attendance_line.py"
+      },
+      {
+        "module": "openeducat_attendance",
+        "model_name": "op.attendance.register",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 6,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "subject_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_attendance/models/attendance_register.py"
+      },
+      {
+        "module": "openeducat_attendance",
+        "model_name": null,
+        "inherits": [
+          "op.session"
+        ],
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "attendance_sheet",
+            "type": "One2many",
+            "comodel": "op.attendance.sheet"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_attendance/models/attendance_session.py"
+      },
+      {
+        "module": "openeducat_attendance",
+        "model_name": "op.attendance.sheet",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 10,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "register_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "session_id",
+            "type": "Many2one",
+            "comodel": "op.session"
+          },
+          {
+            "name": "attendance_date",
+            "type": "Date"
+          },
+          {
+            "name": "attendance_line",
+            "type": "One2many"
+          },
+          {
+            "name": "faculty_id",
+            "type": "Many2one",
+            "comodel": "op.faculty"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_attendance/models/attendance_sheet.py"
+      },
+      {
+        "module": "openeducat_attendance",
+        "model_name": "op.attendance.type",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 7,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "present",
+            "type": "Boolean"
+          },
+          {
+            "name": "excused",
+            "type": "Boolean"
+          },
+          {
+            "name": "absent",
+            "type": "Boolean"
+          },
+          {
+            "name": "late",
+            "type": "Boolean"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_attendance/models/attendance_type.py"
+      },
+      {
+        "module": "openeducat_attendance",
+        "model_name": null,
+        "inherits": [
+          "op.student"
+        ],
+        "fields_count": 0,
+        "fields": [],
+        "path": "_research/erp/openeducat_erp/openeducat_attendance/models/student.py"
+      },
+      {
+        "module": "openeducat_classroom",
+        "model_name": "op.asset",
+        "inherits": [],
+        "fields_count": 4,
+        "fields": [
+          {
+            "name": "asset_id",
+            "type": "Many2one",
+            "comodel": "op.classroom"
+          },
+          {
+            "name": "product_id",
+            "type": "Many2one",
+            "comodel": "product.product"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          },
+          {
+            "name": "product_uom_qty",
+            "type": "Float"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_classroom/models/asset.py"
+      },
+      {
+        "module": "openeducat_classroom",
+        "model_name": "op.classroom",
+        "inherits": [],
+        "fields_count": 8,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one",
+            "comodel": "op.course"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one",
+            "comodel": "op.batch"
+          },
+          {
+            "name": "capacity",
+            "type": "Integer"
+          },
+          {
+            "name": "facilities",
+            "type": "One2many",
+            "comodel": "op.facility.line"
+          },
+          {
+            "name": "asset_line",
+            "type": "One2many",
+            "comodel": "op.asset"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_classroom/models/classroom.py"
+      },
+      {
+        "module": "openeducat_classroom",
+        "model_name": null,
+        "inherits": [
+          "op.facility.line"
+        ],
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "classroom_id",
+            "type": "Many2one",
+            "comodel": "op.classroom"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_classroom/models/facility_line.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": "op.batch",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 6,
+        "fields": [
+          {
+            "name": "code",
+            "type": "Char"
+          },
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "start_date",
+            "type": "Date"
+          },
+          {
+            "name": "end_date",
+            "type": "Date"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one",
+            "comodel": "op.course"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/batch.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": "op.category",
+        "inherits": [],
+        "fields_count": 3,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/category.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": "op.course",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 10,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          },
+          {
+            "name": "parent_id",
+            "type": "Many2one",
+            "comodel": "op.course"
+          },
+          {
+            "name": "evaluation_type",
+            "type": "Selection"
+          },
+          {
+            "name": "subject_ids",
+            "type": "Many2many",
+            "comodel": "op.subject"
+          },
+          {
+            "name": "max_unit_load",
+            "type": "Float"
+          },
+          {
+            "name": "min_unit_load",
+            "type": "Float"
+          },
+          {
+            "name": "department_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "program_id",
+            "type": "Many2one",
+            "comodel": "op.program"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/course.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": "op.department",
+        "inherits": [],
+        "fields_count": 3,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          },
+          {
+            "name": "parent_id",
+            "type": "Many2one",
+            "comodel": "op.department"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/department.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": "op.faculty",
+        "inherits": [
+          "mail.thread",
+          "mail.activity.mixin"
+        ],
+        "fields_count": 22,
+        "fields": [
+          {
+            "name": "partner_id",
+            "type": "Many2one",
+            "comodel": "res.partner"
+          },
+          {
+            "name": "first_name",
+            "type": "Char"
+          },
+          {
+            "name": "middle_name",
+            "type": "Char"
+          },
+          {
+            "name": "last_name",
+            "type": "Char"
+          },
+          {
+            "name": "birth_date",
+            "type": "Date"
+          },
+          {
+            "name": "blood_group",
+            "type": "Selection"
+          },
+          {
+            "name": "gender",
+            "type": "Selection"
+          },
+          {
+            "name": "nationality",
+            "type": "Many2one",
+            "comodel": "res.country"
+          },
+          {
+            "name": "emergency_contact",
+            "type": "Many2one"
+          },
+          {
+            "name": "visa_info",
+            "type": "Char"
+          },
+          {
+            "name": "id_number",
+            "type": "Char"
+          },
+          {
+            "name": "login",
+            "type": "Char"
+          },
+          {
+            "name": "last_login",
+            "type": "Datetime"
+          },
+          {
+            "name": "faculty_subject_ids",
+            "type": "Many2many",
+            "comodel": "op.subject"
+          },
+          {
+            "name": "emp_id",
+            "type": "Many2one",
+            "comodel": "hr.employee"
+          },
+          {
+            "name": "main_department_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "allowed_department_ids",
+            "type": "Many2many"
+          },
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "email",
+            "type": "Char"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "shortcut",
+            "type": "Char"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/faculty.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": null,
+        "inherits": [
+          "hr.employee"
+        ],
+        "fields_count": 0,
+        "fields": [],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/hr.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": "op.academic.term",
+        "inherits": [],
+        "fields_count": 6,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "term_start_date",
+            "type": "Date"
+          },
+          {
+            "name": "term_end_date",
+            "type": "Date"
+          },
+          {
+            "name": "academic_year_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "parent_term",
+            "type": "Many2one",
+            "comodel": "op.academic.term"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/op_academic_term.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": "op.academic.year",
+        "inherits": [],
+        "fields_count": 7,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "start_date",
+            "type": "Date"
+          },
+          {
+            "name": "end_date",
+            "type": "Date"
+          },
+          {
+            "name": "term_structure",
+            "type": "Selection"
+          },
+          {
+            "name": "academic_term_ids",
+            "type": "One2many",
+            "comodel": "op.academic.term"
+          },
+          {
+            "name": "create_boolean",
+            "type": "Boolean"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/op_academic_year.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": "op.program",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 9,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          },
+          {
+            "name": "max_unit_load",
+            "type": "Float"
+          },
+          {
+            "name": "min_unit_load",
+            "type": "Float"
+          },
+          {
+            "name": "department_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "image_1920",
+            "type": "Image"
+          },
+          {
+            "name": "program_level_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "name",
+            "type": "Char"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/program.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": null,
+        "inherits": [
+          "res.company"
+        ],
+        "fields_count": 9,
+        "fields": [
+          {
+            "name": "signature",
+            "type": "Binary"
+          },
+          {
+            "name": "accreditation",
+            "type": "Text"
+          },
+          {
+            "name": "approval_authority",
+            "type": "Text"
+          },
+          {
+            "name": "student_line",
+            "type": "Many2one",
+            "comodel": "op.student"
+          },
+          {
+            "name": "user_line",
+            "type": "One2many",
+            "comodel": "op.student"
+          },
+          {
+            "name": "child_ids",
+            "type": "Many2many"
+          },
+          {
+            "name": "dept_id",
+            "type": "Many2one",
+            "comodel": "op.department"
+          },
+          {
+            "name": "department_ids",
+            "type": "Many2many",
+            "comodel": "op.department"
+          },
+          {
+            "name": "department_count",
+            "type": "Integer"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/res_company.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": null,
+        "inherits": [
+          "res.config.settings"
+        ],
+        "fields_count": 101,
+        "fields": [
+          {
+            "name": "module_openeducat_activity",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_facility",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_parent",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_assignment",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_classroom",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_fees",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_admission",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_timetable",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_exam",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_library",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_attendance",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_quiz",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_discipline",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_health_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_achievement_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_activity_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_admission_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_alumni_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_alumni_blog_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_alumni_event_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_alumni_job_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_job_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_assignment_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_assignment_rubrics",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_attendance_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_student_attendance_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_bigbluebutton",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_campus_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_classroom_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_exam_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_facility_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_fees_plan",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_fees_parent_bridge",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_library_barcode",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_library_enterprise",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_lms",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_lms_blog",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_lms_forum",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_lms_gamification",
+            "type": "Boolean"
+          },
+          {
+            "name": "module_openeducat_lms_sale",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/res_config_setting.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": "op.student.course",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 27,
+        "fields": [
+          {
+            "name": "student_id",
+            "type": "Many2one",
+            "comodel": "op.student"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one",
+            "comodel": "op.course"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one",
+            "comodel": "op.batch"
+          },
+          {
+            "name": "roll_number",
+            "type": "Char"
+          },
+          {
+            "name": "subject_ids",
+            "type": "Many2many",
+            "comodel": "op.subject"
+          },
+          {
+            "name": "academic_years_id",
+            "type": "Many2one",
+            "comodel": "op.academic.year"
+          },
+          {
+            "name": "academic_term_id",
+            "type": "Many2one",
+            "comodel": "op.academic.term"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "first_name",
+            "type": "Char"
+          },
+          {
+            "name": "middle_name",
+            "type": "Char"
+          },
+          {
+            "name": "last_name",
+            "type": "Char"
+          },
+          {
+            "name": "birth_date",
+            "type": "Date"
+          },
+          {
+            "name": "blood_group",
+            "type": "Selection"
+          },
+          {
+            "name": "gender",
+            "type": "Selection"
+          },
+          {
+            "name": "nationality",
+            "type": "Many2one",
+            "comodel": "res.country"
+          },
+          {
+            "name": "emergency_contact",
+            "type": "Many2one",
+            "comodel": "res.partner"
+          },
+          {
+            "name": "visa_info",
+            "type": "Char"
+          },
+          {
+            "name": "id_number",
+            "type": "Char"
+          },
+          {
+            "name": "partner_id",
+            "type": "Many2one",
+            "comodel": "res.partner"
+          },
+          {
+            "name": "user_id",
+            "type": "Many2one",
+            "comodel": "res.users"
+          },
+          {
+            "name": "gr_no",
+            "type": "Char"
+          },
+          {
+            "name": "category_id",
+            "type": "Many2one",
+            "comodel": "op.category"
+          },
+          {
+            "name": "course_detail_ids",
+            "type": "One2many",
+            "comodel": "op.student.course"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "certificate_number",
+            "type": "Char"
+          },
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "email",
+            "type": "Char"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/student.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": null,
+        "inherits": [
+          "res.partner"
+        ],
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "is_parent",
+            "type": "Boolean"
+          },
+          {
+            "name": "is_student",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/student_portal.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": "op.subject",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 7,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          },
+          {
+            "name": "grade_weightage",
+            "type": "Float"
+          },
+          {
+            "name": "type",
+            "type": "Selection"
+          },
+          {
+            "name": "subject_type",
+            "type": "Selection"
+          },
+          {
+            "name": "department_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/subject.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": "op.subject.registration",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 12,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "student_id",
+            "type": "Many2one",
+            "comodel": "op.student"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one",
+            "comodel": "op.course"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one",
+            "comodel": "op.batch"
+          },
+          {
+            "name": "compulsory_subject_ids",
+            "type": "Many2many"
+          },
+          {
+            "name": "elective_subject_ids",
+            "type": "Many2many"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "max_unit_load",
+            "type": "Float"
+          },
+          {
+            "name": "min_unit_load",
+            "type": "Float"
+          },
+          {
+            "name": "is_read",
+            "type": "Boolean"
+          },
+          {
+            "name": "is_read_by_parent",
+            "type": "Boolean"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/subject_registration.py"
+      },
+      {
+        "module": "openeducat_core",
+        "model_name": null,
+        "inherits": [
+          "publisher_warranty.contract"
+        ],
+        "fields_count": 0,
+        "fields": [],
+        "path": "_research/erp/openeducat_erp/openeducat_core/models/update.py"
+      },
+      {
+        "module": "openeducat_exam",
+        "model_name": "op.exam",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 17,
+        "fields": [
+          {
+            "name": "session_id",
+            "type": "Many2one",
+            "comodel": "op.exam.session"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "subject_id",
+            "type": "Many2one",
+            "comodel": "op.subject"
+          },
+          {
+            "name": "exam_code",
+            "type": "Char"
+          },
+          {
+            "name": "attendees_line",
+            "type": "One2many"
+          },
+          {
+            "name": "start_time",
+            "type": "Datetime"
+          },
+          {
+            "name": "end_time",
+            "type": "Datetime"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "note",
+            "type": "Text"
+          },
+          {
+            "name": "responsible_id",
+            "type": "Many2many",
+            "comodel": "op.faculty"
+          },
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "total_marks",
+            "type": "Integer"
+          },
+          {
+            "name": "min_marks",
+            "type": "Integer"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "attendees_count",
+            "type": "Integer"
+          },
+          {
+            "name": "results_entered",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_exam/models/exam.py"
+      },
+      {
+        "module": "openeducat_exam",
+        "model_name": "op.exam.attendees",
+        "inherits": [],
+        "fields_count": 8,
+        "fields": [
+          {
+            "name": "student_id",
+            "type": "Many2one",
+            "comodel": "op.student"
+          },
+          {
+            "name": "status",
+            "type": "Selection"
+          },
+          {
+            "name": "marks",
+            "type": "Integer"
+          },
+          {
+            "name": "note",
+            "type": "Text"
+          },
+          {
+            "name": "exam_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one",
+            "comodel": "op.course"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one",
+            "comodel": "op.batch"
+          },
+          {
+            "name": "room_id",
+            "type": "Many2one",
+            "comodel": "op.exam.room"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_exam/models/exam_attendees.py"
+      },
+      {
+        "module": "openeducat_exam",
+        "model_name": "op.exam.room",
+        "inherits": [],
+        "fields_count": 3,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "classroom_id",
+            "type": "Many2one",
+            "comodel": "op.classroom"
+          },
+          {
+            "name": "capacity",
+            "type": "Integer"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_exam/models/exam_room.py"
+      },
+      {
+        "module": "openeducat_exam",
+        "model_name": "op.exam.session",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 13,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "exam_code",
+            "type": "Char"
+          },
+          {
+            "name": "start_date",
+            "type": "Date"
+          },
+          {
+            "name": "end_date",
+            "type": "Date"
+          },
+          {
+            "name": "exam_ids",
+            "type": "One2many"
+          },
+          {
+            "name": "exam_type",
+            "type": "Many2one"
+          },
+          {
+            "name": "evaluation_type",
+            "type": "Selection"
+          },
+          {
+            "name": "venue",
+            "type": "Many2one"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "exams_count",
+            "type": "Integer"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_exam/models/exam_session.py"
+      },
+      {
+        "module": "openeducat_exam",
+        "model_name": "op.exam.type",
+        "inherits": [],
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_exam/models/exam_type.py"
+      },
+      {
+        "module": "openeducat_exam",
+        "model_name": "op.grade.configuration",
+        "inherits": [],
+        "fields_count": 3,
+        "fields": [
+          {
+            "name": "min_per",
+            "type": "Integer"
+          },
+          {
+            "name": "max_per",
+            "type": "Integer"
+          },
+          {
+            "name": "result",
+            "type": "Char"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_exam/models/grade_configuration.py"
+      },
+      {
+        "module": "openeducat_exam",
+        "model_name": "op.marksheet.line",
+        "inherits": [],
+        "fields_count": 10,
+        "fields": [
+          {
+            "name": "marksheet_reg_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "evaluation_type",
+            "type": "Selection"
+          },
+          {
+            "name": "student_id",
+            "type": "Many2one",
+            "comodel": "op.student"
+          },
+          {
+            "name": "result_line",
+            "type": "One2many"
+          },
+          {
+            "name": "total_marks",
+            "type": "Integer"
+          },
+          {
+            "name": "percentage",
+            "type": "Float"
+          },
+          {
+            "name": "generated_date",
+            "type": "Date"
+          },
+          {
+            "name": "grade",
+            "type": "Char"
+          },
+          {
+            "name": "status",
+            "type": "Selection"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_exam/models/marksheet_line.py"
+      },
+      {
+        "module": "openeducat_exam",
+        "model_name": "op.marksheet.register",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 10,
+        "fields": [
+          {
+            "name": "exam_session_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "marksheet_line",
+            "type": "One2many"
+          },
+          {
+            "name": "generated_date",
+            "type": "Date"
+          },
+          {
+            "name": "generated_by",
+            "type": "Many2one"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "total_pass",
+            "type": "Integer"
+          },
+          {
+            "name": "total_failed",
+            "type": "Integer"
+          },
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "result_template_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_exam/models/marksheet_register.py"
+      },
+      {
+        "module": "openeducat_exam",
+        "model_name": null,
+        "inherits": [
+          "res.partner"
+        ],
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "is_venue",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_exam/models/res_partner.py"
+      },
+      {
+        "module": "openeducat_exam",
+        "model_name": "op.result.line",
+        "inherits": [],
+        "fields_count": 8,
+        "fields": [
+          {
+            "name": "marksheet_line_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "exam_id",
+            "type": "Many2one",
+            "comodel": "op.exam"
+          },
+          {
+            "name": "session_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "evaluation_type",
+            "type": "Selection"
+          },
+          {
+            "name": "marks",
+            "type": "Integer"
+          },
+          {
+            "name": "grade",
+            "type": "Char"
+          },
+          {
+            "name": "student_id",
+            "type": "Many2one",
+            "comodel": "op.student"
+          },
+          {
+            "name": "status",
+            "type": "Selection"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_exam/models/result_line.py"
+      },
+      {
+        "module": "openeducat_exam",
+        "model_name": "op.result.template",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 7,
+        "fields": [
+          {
+            "name": "exam_session_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "evaluation_type",
+            "type": "Selection"
+          },
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "result_date",
+            "type": "Date"
+          },
+          {
+            "name": "grade_ids",
+            "type": "Many2many"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_exam/models/result_template.py"
+      },
+      {
+        "module": "openeducat_facility",
+        "model_name": "op.facility",
+        "inherits": [],
+        "fields_count": 3,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_facility/models/facility.py"
+      },
+      {
+        "module": "openeducat_facility",
+        "model_name": "op.facility.line",
+        "inherits": [],
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "facility_id",
+            "type": "Many2one",
+            "comodel": "op.facility"
+          },
+          {
+            "name": "quantity",
+            "type": "Float"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_facility/models/facility_line.py"
+      },
+      {
+        "module": "openeducat_fees",
+        "model_name": null,
+        "inherits": [
+          "op.course"
+        ],
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "fees_term_id",
+            "type": "Many2one",
+            "comodel": "op.fees.terms"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_fees/models/course.py"
+      },
+      {
+        "module": "openeducat_fees",
+        "model_name": "op.fees.element",
+        "inherits": [],
+        "fields_count": 4,
+        "fields": [
+          {
+            "name": "sequence",
+            "type": "Integer"
+          },
+          {
+            "name": "product_id",
+            "type": "Many2one",
+            "comodel": "product.product"
+          },
+          {
+            "name": "value",
+            "type": "Float"
+          },
+          {
+            "name": "fees_terms_line_id",
+            "type": "Many2one",
+            "comodel": "op.fees.terms.line"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_fees/models/fees_element.py"
+      },
+      {
+        "module": "openeducat_fees",
+        "model_name": "op.fees.terms.line",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 17,
+        "fields": [
+          {
+            "name": "due_days",
+            "type": "Integer"
+          },
+          {
+            "name": "due_date",
+            "type": "Date"
+          },
+          {
+            "name": "value",
+            "type": "Float"
+          },
+          {
+            "name": "fees_element_line",
+            "type": "One2many",
+            "comodel": "op.fees.element"
+          },
+          {
+            "name": "fees_id",
+            "type": "Many2one",
+            "comodel": "op.fees.terms"
+          },
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "fees_terms",
+            "type": "Selection"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          },
+          {
+            "name": "note",
+            "type": "Text"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one",
+            "comodel": "res.company"
+          },
+          {
+            "name": "no_days",
+            "type": "Integer"
+          },
+          {
+            "name": "day_type",
+            "type": "Selection"
+          },
+          {
+            "name": "line_ids",
+            "type": "One2many",
+            "comodel": "op.fees.terms.line"
+          },
+          {
+            "name": "discount",
+            "type": "Float"
+          },
+          {
+            "name": "fees_term_id",
+            "type": "Many2one",
+            "comodel": "op.fees.terms"
+          },
+          {
+            "name": "fees_start_date",
+            "type": "Date"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_fees/models/fees_terms.py"
+      },
+      {
+        "module": "openeducat_fees",
+        "model_name": "op.student.fees.details",
+        "inherits": [
+          "op.student"
+        ],
+        "fields_count": 17,
+        "fields": [
+          {
+            "name": "fees_line_id",
+            "type": "Many2one",
+            "comodel": "op.fees.terms.line"
+          },
+          {
+            "name": "invoice_id",
+            "type": "Many2one",
+            "comodel": "account.move"
+          },
+          {
+            "name": "amount",
+            "type": "Monetary"
+          },
+          {
+            "name": "date",
+            "type": "Date"
+          },
+          {
+            "name": "product_id",
+            "type": "Many2one",
+            "comodel": "product.product"
+          },
+          {
+            "name": "student_id",
+            "type": "Many2one",
+            "comodel": "op.student"
+          },
+          {
+            "name": "fees_factor",
+            "type": "Float"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "invoice_state",
+            "type": "Selection"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "after_discount_amount",
+            "type": "Monetary"
+          },
+          {
+            "name": "discount",
+            "type": "Float"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one",
+            "comodel": "op.course"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one",
+            "comodel": "op.batch"
+          },
+          {
+            "name": "currency_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "fees_detail_ids",
+            "type": "One2many",
+            "comodel": "op.student.fees.details"
+          },
+          {
+            "name": "fees_details_count",
+            "type": "Integer"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_fees/models/student.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": null,
+        "inherits": [
+          "account.move"
+        ],
+        "fields_count": 0,
+        "fields": [],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/account_invoice.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": "op.author",
+        "inherits": [],
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "media_ids",
+            "type": "Many2many",
+            "comodel": "op.media"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/author.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": null,
+        "inherits": [
+          "op.faculty"
+        ],
+        "fields_count": 3,
+        "fields": [
+          {
+            "name": "library_card_id",
+            "type": "Many2one",
+            "comodel": "op.library.card"
+          },
+          {
+            "name": "media_movement_lines",
+            "type": "One2many"
+          },
+          {
+            "name": "media_movement_lines_count",
+            "type": "Integer"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/faculty.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": "op.library.card.type",
+        "inherits": [],
+        "fields_count": 12,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "allow_media",
+            "type": "Integer"
+          },
+          {
+            "name": "duration",
+            "type": "Integer"
+          },
+          {
+            "name": "penalty_amt_per_day",
+            "type": "Float"
+          },
+          {
+            "name": "partner_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "number",
+            "type": "Char"
+          },
+          {
+            "name": "library_card_type_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "issue_date",
+            "type": "Date"
+          },
+          {
+            "name": "type",
+            "type": "Selection"
+          },
+          {
+            "name": "student_id",
+            "type": "Many2one",
+            "comodel": "op.student"
+          },
+          {
+            "name": "faculty_id",
+            "type": "Many2one",
+            "comodel": "op.faculty"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/library.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": "op.media",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 15,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "isbn",
+            "type": "Char"
+          },
+          {
+            "name": "tags",
+            "type": "Many2many",
+            "comodel": "op.tag"
+          },
+          {
+            "name": "author_ids",
+            "type": "Many2many"
+          },
+          {
+            "name": "edition",
+            "type": "Char"
+          },
+          {
+            "name": "description",
+            "type": "Text"
+          },
+          {
+            "name": "publisher_ids",
+            "type": "Many2many"
+          },
+          {
+            "name": "course_ids",
+            "type": "Many2many",
+            "comodel": "op.course"
+          },
+          {
+            "name": "movement_line",
+            "type": "One2many",
+            "comodel": "op.media.movement"
+          },
+          {
+            "name": "subject_ids",
+            "type": "Many2many"
+          },
+          {
+            "name": "internal_code",
+            "type": "Char"
+          },
+          {
+            "name": "queue_ids",
+            "type": "One2many",
+            "comodel": "op.media.queue"
+          },
+          {
+            "name": "unit_ids",
+            "type": "One2many",
+            "comodel": "op.media.unit"
+          },
+          {
+            "name": "media_type_id",
+            "type": "Many2one",
+            "comodel": "op.media.type"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/media.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": "op.media.movement",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 18,
+        "fields": [
+          {
+            "name": "media_id",
+            "type": "Many2one",
+            "comodel": "op.media"
+          },
+          {
+            "name": "media_unit_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "type",
+            "type": "Selection"
+          },
+          {
+            "name": "student_id",
+            "type": "Many2one",
+            "comodel": "op.student"
+          },
+          {
+            "name": "faculty_id",
+            "type": "Many2one",
+            "comodel": "op.faculty"
+          },
+          {
+            "name": "library_card_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "issued_date",
+            "type": "Date"
+          },
+          {
+            "name": "return_date",
+            "type": "Date"
+          },
+          {
+            "name": "actual_return_date",
+            "type": "Date"
+          },
+          {
+            "name": "penalty",
+            "type": "Float"
+          },
+          {
+            "name": "partner_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "reserver_name",
+            "type": "Char"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "media_type_id",
+            "type": "Many2one",
+            "comodel": "media_id.media_type_id"
+          },
+          {
+            "name": "user_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "invoice_id",
+            "type": "Many2one",
+            "comodel": "account.move"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/media_movement.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": "op.media.purchase",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 12,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "request_no",
+            "type": "Char"
+          },
+          {
+            "name": "request_date",
+            "type": "Date"
+          },
+          {
+            "name": "author",
+            "type": "Char"
+          },
+          {
+            "name": "edition",
+            "type": "Char"
+          },
+          {
+            "name": "publisher",
+            "type": "Char"
+          },
+          {
+            "name": "course_ids",
+            "type": "Many2one"
+          },
+          {
+            "name": "subject_ids",
+            "type": "Many2one"
+          },
+          {
+            "name": "requested_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "media_type_id",
+            "type": "Many2one",
+            "comodel": "op.media.type"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/media_purchase.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": "op.media.queue",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 8,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "partner_id",
+            "type": "Many2one",
+            "comodel": "res.partner"
+          },
+          {
+            "name": "media_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "date_from",
+            "type": "Date"
+          },
+          {
+            "name": "date_to",
+            "type": "Date"
+          },
+          {
+            "name": "user_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/media_queue.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": "op.media.type",
+        "inherits": [],
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "code",
+            "type": "Char"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/media_type.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": "op.media.unit",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 7,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "media_id",
+            "type": "Many2one",
+            "comodel": "op.media"
+          },
+          {
+            "name": "barcode",
+            "type": "Char"
+          },
+          {
+            "name": "movement_lines",
+            "type": "One2many"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "media_type_id",
+            "type": "Many2one",
+            "comodel": "media_id.media_type_id"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/media_unit.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": "op.publisher",
+        "inherits": [],
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "media_ids",
+            "type": "Many2many",
+            "comodel": "op.media"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/publisher.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": null,
+        "inherits": [
+          "op.student"
+        ],
+        "fields_count": 3,
+        "fields": [
+          {
+            "name": "library_card_id",
+            "type": "Many2one",
+            "comodel": "op.library.card"
+          },
+          {
+            "name": "media_movement_lines",
+            "type": "One2many"
+          },
+          {
+            "name": "media_movement_lines_count",
+            "type": "Integer"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/student.py"
+      },
+      {
+        "module": "openeducat_library",
+        "model_name": "op.tag",
+        "inherits": [],
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_library/models/tag.py"
+      },
+      {
+        "module": "openeducat_parent",
+        "model_name": "op.parent",
+        "inherits": [
+          "op.student"
+        ],
+        "fields_count": 9,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Many2one",
+            "comodel": "res.partner"
+          },
+          {
+            "name": "user_id",
+            "type": "Many2one",
+            "comodel": "res.users"
+          },
+          {
+            "name": "student_ids",
+            "type": "Many2many",
+            "comodel": "op.student"
+          },
+          {
+            "name": "mobile",
+            "type": "Char"
+          },
+          {
+            "name": "email",
+            "type": "Char"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "relationship_id",
+            "type": "Many2one",
+            "comodel": "op.parent.relationship"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "parent_ids",
+            "type": "Many2many",
+            "comodel": "op.parent"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_parent/models/parent.py"
+      },
+      {
+        "module": "openeducat_parent",
+        "model_name": "op.parent.relationship",
+        "inherits": [],
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_parent/models/parent_relationship.py"
+      },
+      {
+        "module": "openeducat_timetable",
+        "model_name": null,
+        "inherits": [
+          "op.faculty"
+        ],
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "session_ids",
+            "type": "One2many",
+            "comodel": "op.session"
+          },
+          {
+            "name": "session_count",
+            "type": "Integer"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_timetable/models/faculty.py"
+      },
+      {
+        "module": "openeducat_timetable",
+        "model_name": null,
+        "inherits": [
+          "res.config.settings"
+        ],
+        "fields_count": 3,
+        "fields": [
+          {
+            "name": "is_faculty_constraint",
+            "type": "Boolean"
+          },
+          {
+            "name": "is_classroom_constraint",
+            "type": "Boolean"
+          },
+          {
+            "name": "is_batch_constraint",
+            "type": "Boolean"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_timetable/models/res_config_setting.py"
+      },
+      {
+        "module": "openeducat_timetable",
+        "model_name": "op.session",
+        "inherits": [
+          "mail.thread"
+        ],
+        "fields_count": 19,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "timing_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "start_datetime",
+            "type": "Datetime"
+          },
+          {
+            "name": "end_datetime",
+            "type": "Datetime"
+          },
+          {
+            "name": "course_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "faculty_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "batch_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "subject_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "classroom_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "color",
+            "type": "Integer"
+          },
+          {
+            "name": "type",
+            "type": "Char"
+          },
+          {
+            "name": "state",
+            "type": "Selection"
+          },
+          {
+            "name": "user_ids",
+            "type": "Many2many"
+          },
+          {
+            "name": "student_ids",
+            "type": "Many2many"
+          },
+          {
+            "name": "active",
+            "type": "Boolean"
+          },
+          {
+            "name": "company_id",
+            "type": "Many2one"
+          },
+          {
+            "name": "days",
+            "type": "Selection"
+          },
+          {
+            "name": "timing",
+            "type": "Char"
+          },
+          {
+            "name": "course_subject_ids",
+            "type": "Many2many"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_timetable/models/timetable.py"
+      },
+      {
+        "module": "openeducat_timetable",
+        "model_name": "op.timing",
+        "inherits": [],
+        "fields_count": 6,
+        "fields": [
+          {
+            "name": "name",
+            "type": "Char"
+          },
+          {
+            "name": "hour",
+            "type": "Selection"
+          },
+          {
+            "name": "minute",
+            "type": "Selection"
+          },
+          {
+            "name": "duration",
+            "type": "Float"
+          },
+          {
+            "name": "am_pm",
+            "type": "Selection"
+          },
+          {
+            "name": "sequence",
+            "type": "Integer"
+          }
+        ],
+        "path": "_research/erp/openeducat_erp/openeducat_timetable/models/timing.py"
+      }
+    ]
+  },
+  "unitime": {
+    "total_base_classes": 221,
+    "all_base_class_names": [
+      "AcademicArea",
+      "AcademicClassification",
+      "AccessStatistics",
+      "Advisor",
+      "AdvisorClassPref",
+      "AdvisorCourseRequest",
+      "AdvisorInstrMthPref",
+      "AdvisorSectioningPref",
+      "ApplicationConfig",
+      "ArrangeCreditUnitConfig",
+      "Assignment",
+      "AssignmentInfo",
+      "AttachmentType",
+      "Building",
+      "BuildingPref",
+      "Campus",
+      "ChangeLog",
+      "Class_",
+      "ClassDurationType",
+      "ClassEvent",
+      "ClassInstructor",
+      "ClassWaitList",
+      "ClusterDiscovery",
+      "ConstraintInfo",
+      "ContactCategory",
+      "CourseCatalog",
+      "CourseCreditFormat",
+      "CourseCreditType",
+      "CourseCreditUnitConfig",
+      "CourseCreditUnitType",
+      "CourseDemand",
+      "CourseEvent",
+      "CourseOffering",
+      "CourseRequest",
+      "CourseRequestOption",
+      "CourseReservation",
+      "CourseSubpartCredit",
+      "CourseType",
+      "Curriculum",
+      "CurriculumClassification",
+      "CurriculumCourse",
+      "CurriculumCourseGroup",
+      "CurriculumOverrideReservation",
+      "CurriculumProjectionRule",
+      "CurriculumReservation",
+      "DatePattern",
+      "DatePatternPref",
+      "Degree",
+      "DemandOfferingType",
+      "Department",
+      "DepartmentalInstructor",
+      "DepartmentRoomFeature",
+      "DepartmentStatusType",
+      "DistributionObject",
+      "DistributionPref",
+      "DistributionType",
+      "Event",
+      "EventContact",
+      "EventDateMapping",
+      "EventNote",
+      "EventServiceProvider",
+      "ExactTimeMins",
+      "Exam",
+      "ExamConflict",
+      "ExamEvent",
+      "ExamLocationPref",
+      "ExamOwner",
+      "ExamPeriod",
+      "ExamPeriodPref",
+      "ExamStatus",
+      "ExamType",
+      "ExternalBuilding",
+      "ExternalDepartmentStatusType",
+      "ExternalRoom",
+      "ExternalRoomDepartment",
+      "ExternalRoomFeature",
+      "FinalExamEvent",
+      "FixedCreditUnitConfig",
+      "FreeTime",
+      "GlobalRoomFeature",
+      "GroupOverrideReservation",
+      "HashedQuery",
+      "IndividualOverrideReservation",
+      "IndividualReservation",
+      "InstrOfferingConfig",
+      "InstructionalMethod",
+      "InstructionalOffering",
+      "InstructorAttribute",
+      "InstructorAttributePref",
+      "InstructorAttributeType",
+      "InstructorCoursePref",
+      "InstructorCourseRequirement",
+      "InstructorCourseRequirementNote",
+      "InstructorCourseRequirementType",
+      "InstructorPref",
+      "InstructorSurvey",
+      "ItypeDesc",
+      "JointEnrollment",
+      "LastLikeCourseDemand",
+      "LearningCommunityReservation",
+      "LearningManagementSystemInfo",
+      "Location",
+      "LocationPicture",
+      "ManagerRole",
+      "ManagerSettings",
+      "MapTileCache",
+      "Meeting",
+      "MessageLog",
+      "MidtermExamEvent",
+      "NonUniversityLocation",
+      "NonUniversityLocationPicture",
+      "OfferingConsentType",
+      "OfferingCoordinator",
+      "OnlineSectioningLog",
+      "OverrideReservation",
+      "OverrideType",
+      "PeriodicTask",
+      "PitClass",
+      "PitClassEvent",
+      "PitClassInstructor",
+      "PitClassMeeting",
+      "PitClassMeetingUtilPeriod",
+      "PitCourseOffering",
+      "PitDepartmentalInstructor",
+      "PitInstrOfferingConfig",
+      "PitInstructionalOffering",
+      "PitOfferingCoordinator",
+      "PitSchedulingSubpart",
+      "PitStudent",
+      "PitStudentAcadAreaMajorClassification",
+      "PitStudentAcadAreaMinorClassification",
+      "PitStudentClassEnrollment",
+      "PointInTimeData",
+      "PositionType",
+      "PosMajor",
+      "PosMajorConcentration",
+      "PosMinor",
+      "Preference",
+      "PreferenceGroup",
+      "PreferenceLevel",
+      "Program",
+      "QueryLog",
+      "RefTableEntry",
+      "RelatedCourseInfo",
+      "Reservation",
+      "Roles",
+      "Room",
+      "RoomDept",
+      "RoomFeature",
+      "RoomFeaturePref",
+      "RoomFeatureType",
+      "RoomGroup",
+      "RoomGroupPref",
+      "RoomPicture",
+      "RoomPref",
+      "RoomType",
+      "RoomTypeOption",
+      "SavedHQL",
+      "SavedHQLParameter",
+      "SchedulingSubpart",
+      "Script",
+      "ScriptParameter",
+      "SectioningInfo",
+      "SectioningSolutionLog",
+      "Session",
+      "SessionConfig",
+      "Settings",
+      "Solution",
+      "SolutionInfo",
+      "SolverGroup",
+      "SolverInfo",
+      "SolverInfoDef",
+      "SolverParameter",
+      "SolverParameterDef",
+      "SolverParameterGroup",
+      "SolverPredefinedSetting",
+      "SpecialEvent",
+      "SponsoringOrganization",
+      "Staff",
+      "StandardEventNote",
+      "StandardEventNoteDepartment",
+      "StandardEventNoteGlobal",
+      "StandardEventNoteSession",
+      "StandardSchedulingDisclaimer",
+      "Student",
+      "StudentAccomodation",
+      "StudentAreaClassificationMajor",
+      "StudentAreaClassificationMinor",
+      "StudentClassEnrollment",
+      "StudentClassPref",
+      "StudentEnrollment",
+      "StudentEnrollmentMessage",
+      "StudentGroup",
+      "StudentGroupReservation",
+      "StudentGroupType",
+      "StudentInstrMthPref",
+      "StudentNote",
+      "StudentSchedulingRule",
+      "StudentSectHistory",
+      "StudentSectioningPref",
+      "StudentSectioningQueue",
+      "StudentSectioningStatus",
+      "SubjectArea",
+      "TaskExecution",
+      "TaskParameter",
+      "TeachingClassRequest",
+      "TeachingRequest",
+      "TeachingResponsibility",
+      "TimePattern",
+      "TimePatternDays",
+      "TimePatternTime",
+      "TimePref",
+      "TimetableManager",
+      "TravelTime",
+      "UnavailableEvent",
+      "UniversalOverrideReservation",
+      "User",
+      "UserData",
+      "VariableFixedCreditUnitConfig",
+      "VariableRangeCreditUnitConfig",
+      "WaitList"
+    ],
+    "entidades_clave": [
+      {
+        "entity": "AcademicArea",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseAcademicArea.java",
+        "fields_count": 7,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iExternalUniqueId",
+            "type": "String"
+          },
+          {
+            "name": "iAcademicAreaAbbreviation",
+            "type": "String"
+          },
+          {
+            "name": "iTitle",
+            "type": "String"
+          },
+          {
+            "name": "iSession",
+            "type": "Session"
+          },
+          {
+            "name": "iPosMajors",
+            "type": "Set<PosMajor>"
+          },
+          {
+            "name": "iPosMinors",
+            "type": "Set<PosMinor>"
+          }
+        ]
+      },
+      {
+        "entity": "AcademicClassification",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseAcademicClassification.java",
+        "fields_count": 5,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iExternalUniqueId",
+            "type": "String"
+          },
+          {
+            "name": "iCode",
+            "type": "String"
+          },
+          {
+            "name": "iName",
+            "type": "String"
+          },
+          {
+            "name": "iSession",
+            "type": "Session"
+          }
+        ]
+      },
+      {
+        "entity": "AdvisorClassPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseAdvisorClassPref.java",
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "iClazz",
+            "type": "Class_"
+          }
+        ]
+      },
+      {
+        "entity": "AdvisorInstrMthPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseAdvisorInstrMthPref.java",
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "iInstructionalMethod",
+            "type": "InstructionalMethod"
+          }
+        ]
+      },
+      {
+        "entity": "AdvisorSectioningPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseAdvisorSectioningPref.java",
+        "fields_count": 4,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iLabel",
+            "type": "String"
+          },
+          {
+            "name": "iRequired",
+            "type": "Boolean"
+          },
+          {
+            "name": "iCourseRequest",
+            "type": "AdvisorCourseRequest"
+          }
+        ]
+      },
+      {
+        "entity": "Assignment",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseAssignment.java",
+        "fields_count": 12,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iDays",
+            "type": "Integer"
+          },
+          {
+            "name": "iStartSlot",
+            "type": "Integer"
+          },
+          {
+            "name": "iClassName",
+            "type": "String"
+          },
+          {
+            "name": "iTimePattern",
+            "type": "TimePattern"
+          },
+          {
+            "name": "iDatePattern",
+            "type": "DatePattern"
+          },
+          {
+            "name": "iSolution",
+            "type": "Solution"
+          },
+          {
+            "name": "iClazz",
+            "type": "Class_"
+          },
+          {
+            "name": "iInstructors",
+            "type": "Set<DepartmentalInstructor>"
+          },
+          {
+            "name": "iRooms",
+            "type": "Set<Location>"
+          },
+          {
+            "name": "iAssignmentInfo",
+            "type": "Set<AssignmentInfo>"
+          },
+          {
+            "name": "iConstraintInfo",
+            "type": "Set<ConstraintInfo>"
+          }
+        ]
+      },
+      {
+        "entity": "Building",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseBuilding.java",
+        "fields_count": 7,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iExternalUniqueId",
+            "type": "String"
+          },
+          {
+            "name": "iAbbreviation",
+            "type": "String"
+          },
+          {
+            "name": "iName",
+            "type": "String"
+          },
+          {
+            "name": "iCoordinateX",
+            "type": "Double"
+          },
+          {
+            "name": "iCoordinateY",
+            "type": "Double"
+          },
+          {
+            "name": "iSession",
+            "type": "Session"
+          }
+        ]
+      },
+      {
+        "entity": "BuildingPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseBuildingPref.java",
+        "fields_count": 3,
+        "fields": [
+          {
+            "name": "iDistanceFrom",
+            "type": "Integer"
+          },
+          {
+            "name": "iRoomIndex",
+            "type": "Integer"
+          },
+          {
+            "name": "iBuilding",
+            "type": "Building"
+          }
+        ]
+      },
+      {
+        "entity": "Class_",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseClass_.java",
+        "fields_count": 30,
+        "fields": [
+          {
+            "name": "iExpectedCapacity",
+            "type": "Integer"
+          },
+          {
+            "name": "iNotes",
+            "type": "String"
+          },
+          {
+            "name": "iNbrRooms",
+            "type": "Integer"
+          },
+          {
+            "name": "iRoomsSplitAttendance",
+            "type": "Boolean"
+          },
+          {
+            "name": "iSectionNumberCache",
+            "type": "Integer"
+          },
+          {
+            "name": "iDisplayInstructor",
+            "type": "Boolean"
+          },
+          {
+            "name": "iSchedulePrintNote",
+            "type": "String"
+          },
+          {
+            "name": "iClassSuffix",
+            "type": "String"
+          },
+          {
+            "name": "iEnabledForStudentScheduling",
+            "type": "Boolean"
+          },
+          {
+            "name": "iMaxExpectedCapacity",
+            "type": "Integer"
+          },
+          {
+            "name": "iRoomRatio",
+            "type": "Float"
+          },
+          {
+            "name": "iUniqueIdRolledForwardFrom",
+            "type": "Long"
+          },
+          {
+            "name": "iExternalUniqueId",
+            "type": "String"
+          },
+          {
+            "name": "iEnrollment",
+            "type": "Integer"
+          },
+          {
+            "name": "iCancelled",
+            "type": "Boolean"
+          },
+          {
+            "name": "iSnapshotLimit",
+            "type": "Integer"
+          },
+          {
+            "name": "iSnapshotLimitDate",
+            "type": "Date"
+          },
+          {
+            "name": "iControllingDept",
+            "type": "Department"
+          },
+          {
+            "name": "iManagingDept",
+            "type": "Department"
+          },
+          {
+            "name": "iSchedulingSubpart",
+            "type": "SchedulingSubpart"
+          },
+          {
+            "name": "iParentClass",
+            "type": "Class_"
+          },
+          {
+            "name": "iDatePattern",
+            "type": "DatePattern"
+          },
+          {
+            "name": "iCommittedAssignment",
+            "type": "Assignment"
+          },
+          {
+            "name": "iLmsInfo",
+            "type": "LearningManagementSystemInfo"
+          },
+          {
+            "name": "iFundingDept",
+            "type": "Department"
+          },
+          {
+            "name": "iChildClasses",
+            "type": "Set<Class_>"
+          },
+          {
+            "name": "iClassInstructors",
+            "type": "Set<ClassInstructor>"
+          },
+          {
+            "name": "iAssignments",
+            "type": "Set<Assignment>"
+          },
+          {
+            "name": "iStudentEnrollments",
+            "type": "Set<StudentClassEnrollment>"
+          },
+          {
+            "name": "iTeachingRequests",
+            "type": "Set<TeachingClassRequest>"
+          }
+        ]
+      },
+      {
+        "entity": "ClassInstructor",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseClassInstructor.java",
+        "fields_count": 7,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iPercentShare",
+            "type": "Integer"
+          },
+          {
+            "name": "iLead",
+            "type": "Boolean"
+          },
+          {
+            "name": "iClassInstructing",
+            "type": "Class_"
+          },
+          {
+            "name": "iInstructor",
+            "type": "DepartmentalInstructor"
+          },
+          {
+            "name": "iResponsibility",
+            "type": "TeachingResponsibility"
+          },
+          {
+            "name": "iTeachingRequest",
+            "type": "TeachingRequest"
+          }
+        ]
+      },
+      {
+        "entity": "CourseOffering",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseCourseOffering.java",
+        "fields_count": 27,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iIsControl",
+            "type": "Boolean"
+          },
+          {
+            "name": "iPermId",
+            "type": "String"
+          },
+          {
+            "name": "iProjectedDemand",
+            "type": "Integer"
+          },
+          {
+            "name": "iNbrExpectedStudents",
+            "type": "Integer"
+          },
+          {
+            "name": "iDemand",
+            "type": "Integer"
+          },
+          {
+            "name": "iEnrollment",
+            "type": "Integer"
+          },
+          {
+            "name": "iReservation",
+            "type": "Integer"
+          },
+          {
+            "name": "iSubjectAreaAbbv",
+            "type": "String"
+          },
+          {
+            "name": "iCourseNbr",
+            "type": "String"
+          },
+          {
+            "name": "iTitle",
+            "type": "String"
+          },
+          {
+            "name": "iScheduleBookNote",
+            "type": "String"
+          },
+          {
+            "name": "iExternalUniqueId",
+            "type": "String"
+          },
+          {
+            "name": "iUniqueIdRolledForwardFrom",
+            "type": "Long"
+          },
+          {
+            "name": "iSnapshotProjectedDemand",
+            "type": "Integer"
+          },
+          {
+            "name": "iSnapshotProjectedDemandDate",
+            "type": "Date"
+          },
+          {
+            "name": "iSubjectArea",
+            "type": "SubjectArea"
+          },
+          {
+            "name": "iInstructionalOffering",
+            "type": "InstructionalOffering"
+          },
+          {
+            "name": "iDemandOffering",
+            "type": "CourseOffering"
+          },
+          {
+            "name": "iDemandOfferingType",
+            "type": "DemandOfferingType"
+          },
+          {
+            "name": "iCourseType",
+            "type": "CourseType"
+          },
+          {
+            "name": "iConsentType",
+            "type": "OfferingConsentType"
+          },
+          {
+            "name": "iAlternativeOffering",
+            "type": "CourseOffering"
+          },
+          {
+            "name": "iFundingDept",
+            "type": "Department"
+          },
+          {
+            "name": "iParentOffering",
+            "type": "CourseOffering"
+          },
+          {
+            "name": "iCreditConfigs",
+            "type": "Set<CourseCreditUnitConfig>"
+          },
+          {
+            "name": "iDisabledOverrides",
+            "type": "Set<OverrideType>"
+          }
+        ]
+      },
+      {
+        "entity": "Curriculum",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseCurriculum.java",
+        "fields_count": 8,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iAbbv",
+            "type": "String"
+          },
+          {
+            "name": "iName",
+            "type": "String"
+          },
+          {
+            "name": "iMultipleMajors",
+            "type": "Boolean"
+          },
+          {
+            "name": "iAcademicArea",
+            "type": "AcademicArea"
+          },
+          {
+            "name": "iDepartment",
+            "type": "Department"
+          },
+          {
+            "name": "iMajors",
+            "type": "Set<PosMajor>"
+          },
+          {
+            "name": "iClassifications",
+            "type": "Set<CurriculumClassification>"
+          }
+        ]
+      },
+      {
+        "entity": "DatePattern",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseDatePattern.java",
+        "fields_count": 11,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iName",
+            "type": "String"
+          },
+          {
+            "name": "iPattern",
+            "type": "String"
+          },
+          {
+            "name": "iOffset",
+            "type": "Integer"
+          },
+          {
+            "name": "iType",
+            "type": "Integer"
+          },
+          {
+            "name": "iVisible",
+            "type": "Boolean"
+          },
+          {
+            "name": "iNumberOfWeeks",
+            "type": "Float"
+          },
+          {
+            "name": "iSession",
+            "type": "Session"
+          },
+          {
+            "name": "iParents",
+            "type": "Set<DatePattern>"
+          },
+          {
+            "name": "iChildren",
+            "type": "Set<DatePattern>"
+          },
+          {
+            "name": "iDepartments",
+            "type": "Set<Department>"
+          }
+        ]
+      },
+      {
+        "entity": "DatePatternPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseDatePatternPref.java",
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "iDatePattern",
+            "type": "DatePattern"
+          }
+        ]
+      },
+      {
+        "entity": "Department",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseDepartment.java",
+        "fields_count": 26,
+        "fields": [
+          {
+            "name": "iExternalUniqueId",
+            "type": "String"
+          },
+          {
+            "name": "iDeptCode",
+            "type": "String"
+          },
+          {
+            "name": "iAbbreviation",
+            "type": "String"
+          },
+          {
+            "name": "iName",
+            "type": "String"
+          },
+          {
+            "name": "iAllowReqTime",
+            "type": "Boolean"
+          },
+          {
+            "name": "iAllowReqRoom",
+            "type": "Boolean"
+          },
+          {
+            "name": "iAllowReqDistribution",
+            "type": "Boolean"
+          },
+          {
+            "name": "iAllowEvents",
+            "type": "Boolean"
+          },
+          {
+            "name": "iAllowStudentScheduling",
+            "type": "Boolean"
+          },
+          {
+            "name": "iInheritInstructorPreferences",
+            "type": "Boolean"
+          },
+          {
+            "name": "iRoomSharingColor",
+            "type": "String"
+          },
+          {
+            "name": "iExternalManager",
+            "type": "Boolean"
+          },
+          {
+            "name": "iExternalMgrLabel",
+            "type": "String"
+          },
+          {
+            "name": "iExternalMgrAbbv",
+            "type": "String"
+          },
+          {
+            "name": "iDistributionPrefPriority",
+            "type": "Integer"
+          },
+          {
+            "name": "iExternalFundingDept",
+            "type": "Boolean"
+          },
+          {
+            "name": "iSession",
+            "type": "Session"
+          },
+          {
+            "name": "iStatusType",
+            "type": "DepartmentStatusType"
+          },
+          {
+            "name": "iSolverGroup",
+            "type": "SolverGroup"
+          },
+          {
+            "name": "iSubjectAreas",
+            "type": "Set<SubjectArea>"
+          },
+          {
+            "name": "iRoomDepts",
+            "type": "Set<RoomDept>"
+          },
+          {
+            "name": "iDatePatterns",
+            "type": "Set<DatePattern>"
+          },
+          {
+            "name": "iTimePatterns",
+            "type": "Set<TimePattern>"
+          },
+          {
+            "name": "iExternalStatusTypes",
+            "type": "Set<ExternalDepartmentStatusType>"
+          },
+          {
+            "name": "iTimetableManagers",
+            "type": "Set<TimetableManager>"
+          },
+          {
+            "name": "iInstructors",
+            "type": "Set<DepartmentalInstructor>"
+          }
+        ]
+      },
+      {
+        "entity": "DepartmentalInstructor",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseDepartmentalInstructor.java",
+        "fields_count": 21,
+        "fields": [
+          {
+            "name": "iExternalUniqueId",
+            "type": "String"
+          },
+          {
+            "name": "iCareerAcct",
+            "type": "String"
+          },
+          {
+            "name": "iFirstName",
+            "type": "String"
+          },
+          {
+            "name": "iMiddleName",
+            "type": "String"
+          },
+          {
+            "name": "iLastName",
+            "type": "String"
+          },
+          {
+            "name": "iAcademicTitle",
+            "type": "String"
+          },
+          {
+            "name": "iNote",
+            "type": "String"
+          },
+          {
+            "name": "iEmail",
+            "type": "String"
+          },
+          {
+            "name": "iIgnoreToFar",
+            "type": "Boolean"
+          },
+          {
+            "name": "iMaxLoad",
+            "type": "Float"
+          },
+          {
+            "name": "iUnavailableDays",
+            "type": "String"
+          },
+          {
+            "name": "iUnavailableOffset",
+            "type": "Integer"
+          },
+          {
+            "name": "iPositionType",
+            "type": "PositionType"
+          },
+          {
+            "name": "iDepartment",
+            "type": "Department"
+          },
+          {
+            "name": "iRole",
+            "type": "Roles"
+          },
+          {
+            "name": "iTeachingPreference",
+            "type": "PreferenceLevel"
+          },
+          {
+            "name": "iClasses",
+            "type": "Set<ClassInstructor>"
+          },
+          {
+            "name": "iExams",
+            "type": "Set<Exam>"
+          },
+          {
+            "name": "iAssignments",
+            "type": "Set<Assignment>"
+          },
+          {
+            "name": "iOfferingCoordinators",
+            "type": "Set<OfferingCoordinator>"
+          },
+          {
+            "name": "iAttributes",
+            "type": "Set<InstructorAttribute>"
+          }
+        ]
+      },
+      {
+        "entity": "DistributionPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseDistributionPref.java",
+        "fields_count": 4,
+        "fields": [
+          {
+            "name": "iGrouping",
+            "type": "Integer"
+          },
+          {
+            "name": "iUniqueIdRolledForwardFrom",
+            "type": "Long"
+          },
+          {
+            "name": "iDistributionType",
+            "type": "DistributionType"
+          },
+          {
+            "name": "iDistributionObjects",
+            "type": "Set<DistributionObject>"
+          }
+        ]
+      },
+      {
+        "entity": "ExamLocationPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseExamLocationPref.java",
+        "fields_count": 4,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iLocation",
+            "type": "Location"
+          },
+          {
+            "name": "iPrefLevel",
+            "type": "PreferenceLevel"
+          },
+          {
+            "name": "iExamPeriod",
+            "type": "ExamPeriod"
+          }
+        ]
+      },
+      {
+        "entity": "ExamPeriodPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseExamPeriodPref.java",
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "iExamPeriod",
+            "type": "ExamPeriod"
+          }
+        ]
+      },
+      {
+        "entity": "InstructionalOffering",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseInstructionalOffering.java",
+        "fields_count": 20,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iInstrOfferingPermId",
+            "type": "Long"
+          },
+          {
+            "name": "iNotOffered",
+            "type": "Boolean"
+          },
+          {
+            "name": "iEnrollment",
+            "type": "Integer"
+          },
+          {
+            "name": "iUniqueIdRolledForwardFrom",
+            "type": "Long"
+          },
+          {
+            "name": "iExternalUniqueId",
+            "type": "String"
+          },
+          {
+            "name": "iByReservationOnly",
+            "type": "Boolean"
+          },
+          {
+            "name": "iLastWeekToEnroll",
+            "type": "Integer"
+          },
+          {
+            "name": "iLastWeekToChange",
+            "type": "Integer"
+          },
+          {
+            "name": "iLastWeekToDrop",
+            "type": "Integer"
+          },
+          {
+            "name": "iNotes",
+            "type": "String"
+          },
+          {
+            "name": "iSnapshotLimit",
+            "type": "Integer"
+          },
+          {
+            "name": "iSnapshotLimitDate",
+            "type": "Date"
+          },
+          {
+            "name": "iWaitlistMode",
+            "type": "Integer"
+          },
+          {
+            "name": "iSession",
+            "type": "Session"
+          },
+          {
+            "name": "iCourseOfferings",
+            "type": "Set<CourseOffering>"
+          },
+          {
+            "name": "iInstrOfferingConfigs",
+            "type": "Set<InstrOfferingConfig>"
+          },
+          {
+            "name": "iReservations",
+            "type": "Set<Reservation>"
+          },
+          {
+            "name": "iOfferingCoordinators",
+            "type": "Set<OfferingCoordinator>"
+          },
+          {
+            "name": "iTeachingRequests",
+            "type": "Set<TeachingRequest>"
+          }
+        ]
+      },
+      {
+        "entity": "InstructorAttribute",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseInstructorAttribute.java",
+        "fields_count": 9,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iCode",
+            "type": "String"
+          },
+          {
+            "name": "iName",
+            "type": "String"
+          },
+          {
+            "name": "iType",
+            "type": "InstructorAttributeType"
+          },
+          {
+            "name": "iParentAttribute",
+            "type": "InstructorAttribute"
+          },
+          {
+            "name": "iSession",
+            "type": "Session"
+          },
+          {
+            "name": "iDepartment",
+            "type": "Department"
+          },
+          {
+            "name": "iChildAttributes",
+            "type": "Set<InstructorAttribute>"
+          },
+          {
+            "name": "iInstructors",
+            "type": "Set<DepartmentalInstructor>"
+          }
+        ]
+      },
+      {
+        "entity": "InstructorAttributePref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseInstructorAttributePref.java",
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "iAttribute",
+            "type": "InstructorAttribute"
+          }
+        ]
+      },
+      {
+        "entity": "InstructorCoursePref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseInstructorCoursePref.java",
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "iCourse",
+            "type": "CourseOffering"
+          }
+        ]
+      },
+      {
+        "entity": "InstructorPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseInstructorPref.java",
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "iInstructor",
+            "type": "DepartmentalInstructor"
+          }
+        ]
+      },
+      {
+        "entity": "ItypeDesc",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseItypeDesc.java",
+        "fields_count": 7,
+        "fields": [
+          {
+            "name": "iItype",
+            "type": "Integer"
+          },
+          {
+            "name": "iAbbv",
+            "type": "String"
+          },
+          {
+            "name": "iDesc",
+            "type": "String"
+          },
+          {
+            "name": "iSis_ref",
+            "type": "String"
+          },
+          {
+            "name": "iBasic",
+            "type": "Boolean"
+          },
+          {
+            "name": "iOrganized",
+            "type": "Boolean"
+          },
+          {
+            "name": "iParent",
+            "type": "ItypeDesc"
+          }
+        ]
+      },
+      {
+        "entity": "OfferingCoordinator",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseOfferingCoordinator.java",
+        "fields_count": 6,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iPercentShare",
+            "type": "Integer"
+          },
+          {
+            "name": "iInstructor",
+            "type": "DepartmentalInstructor"
+          },
+          {
+            "name": "iOffering",
+            "type": "InstructionalOffering"
+          },
+          {
+            "name": "iResponsibility",
+            "type": "TeachingResponsibility"
+          },
+          {
+            "name": "iTeachingRequest",
+            "type": "TeachingRequest"
+          }
+        ]
+      },
+      {
+        "entity": "PosMajor",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BasePosMajor.java",
+        "fields_count": 7,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iExternalUniqueId",
+            "type": "String"
+          },
+          {
+            "name": "iCode",
+            "type": "String"
+          },
+          {
+            "name": "iName",
+            "type": "String"
+          },
+          {
+            "name": "iSession",
+            "type": "Session"
+          },
+          {
+            "name": "iAcademicAreas",
+            "type": "Set<AcademicArea>"
+          },
+          {
+            "name": "iConcentrations",
+            "type": "Set<PosMajorConcentration>"
+          }
+        ]
+      },
+      {
+        "entity": "Preference",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BasePreference.java",
+        "fields_count": 4,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iNote",
+            "type": "String"
+          },
+          {
+            "name": "iOwner",
+            "type": "PreferenceGroup"
+          },
+          {
+            "name": "iPrefLevel",
+            "type": "PreferenceLevel"
+          }
+        ]
+      },
+      {
+        "entity": "Room",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseRoom.java",
+        "fields_count": 8,
+        "fields": [
+          {
+            "name": "iBuildingAbbv",
+            "type": "String"
+          },
+          {
+            "name": "iRoomNumber",
+            "type": "String"
+          },
+          {
+            "name": "iClassification",
+            "type": "String"
+          },
+          {
+            "name": "iBuilding",
+            "type": "Building"
+          },
+          {
+            "name": "iParentRoom",
+            "type": "Room"
+          },
+          {
+            "name": "iPictures",
+            "type": "Set<RoomPicture>"
+          },
+          {
+            "name": "iAllowedServices",
+            "type": "Set<EventServiceProvider>"
+          },
+          {
+            "name": "iPartitions",
+            "type": "Set<Room>"
+          }
+        ]
+      },
+      {
+        "entity": "RoomFeature",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseRoomFeature.java",
+        "fields_count": 6,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iLabel",
+            "type": "String"
+          },
+          {
+            "name": "iAbbv",
+            "type": "String"
+          },
+          {
+            "name": "iDescription",
+            "type": "String"
+          },
+          {
+            "name": "iFeatureType",
+            "type": "RoomFeatureType"
+          },
+          {
+            "name": "iRooms",
+            "type": "Set<Location>"
+          }
+        ]
+      },
+      {
+        "entity": "RoomFeaturePref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseRoomFeaturePref.java",
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "iRoomIndex",
+            "type": "Integer"
+          },
+          {
+            "name": "iRoomFeature",
+            "type": "RoomFeature"
+          }
+        ]
+      },
+      {
+        "entity": "RoomGroup",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseRoomGroup.java",
+        "fields_count": 9,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iName",
+            "type": "String"
+          },
+          {
+            "name": "iAbbv",
+            "type": "String"
+          },
+          {
+            "name": "iDescription",
+            "type": "String"
+          },
+          {
+            "name": "iGlobal",
+            "type": "Boolean"
+          },
+          {
+            "name": "iDefaultGroup",
+            "type": "Boolean"
+          },
+          {
+            "name": "iDepartment",
+            "type": "Department"
+          },
+          {
+            "name": "iSession",
+            "type": "Session"
+          },
+          {
+            "name": "iRooms",
+            "type": "Set<Location>"
+          }
+        ]
+      },
+      {
+        "entity": "RoomGroupPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseRoomGroupPref.java",
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "iRoomIndex",
+            "type": "Integer"
+          },
+          {
+            "name": "iRoomGroup",
+            "type": "RoomGroup"
+          }
+        ]
+      },
+      {
+        "entity": "RoomPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseRoomPref.java",
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "iRoomIndex",
+            "type": "Integer"
+          },
+          {
+            "name": "iRoom",
+            "type": "Location"
+          }
+        ]
+      },
+      {
+        "entity": "SchedulingSubpart",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseSchedulingSubpart.java",
+        "fields_count": 12,
+        "fields": [
+          {
+            "name": "iMinutesPerWk",
+            "type": "Integer"
+          },
+          {
+            "name": "iAutoSpreadInTime",
+            "type": "Boolean"
+          },
+          {
+            "name": "iStudentAllowOverlap",
+            "type": "Boolean"
+          },
+          {
+            "name": "iSchedulingSubpartSuffixCache",
+            "type": "String"
+          },
+          {
+            "name": "iUniqueIdRolledForwardFrom",
+            "type": "Long"
+          },
+          {
+            "name": "iItype",
+            "type": "ItypeDesc"
+          },
+          {
+            "name": "iParentSubpart",
+            "type": "SchedulingSubpart"
+          },
+          {
+            "name": "iInstrOfferingConfig",
+            "type": "InstrOfferingConfig"
+          },
+          {
+            "name": "iDatePattern",
+            "type": "DatePattern"
+          },
+          {
+            "name": "iChildSubparts",
+            "type": "Set<SchedulingSubpart>"
+          },
+          {
+            "name": "iClasses",
+            "type": "Set<Class_>"
+          },
+          {
+            "name": "iCreditConfigs",
+            "type": "Set<CourseCreditUnitConfig>"
+          }
+        ]
+      },
+      {
+        "entity": "Session",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseSession.java",
+        "fields_count": 26,
+        "fields": [
+          {
+            "name": "iAcademicInitiative",
+            "type": "String"
+          },
+          {
+            "name": "iAcademicYear",
+            "type": "String"
+          },
+          {
+            "name": "iAcademicTerm",
+            "type": "String"
+          },
+          {
+            "name": "iCampus",
+            "type": "String"
+          },
+          {
+            "name": "iSessionBeginDateTime",
+            "type": "Date"
+          },
+          {
+            "name": "iClassesEndDateTime",
+            "type": "Date"
+          },
+          {
+            "name": "iSessionEndDateTime",
+            "type": "Date"
+          },
+          {
+            "name": "iExamBeginDate",
+            "type": "Date"
+          },
+          {
+            "name": "iEventBeginDate",
+            "type": "Date"
+          },
+          {
+            "name": "iEventEndDate",
+            "type": "Date"
+          },
+          {
+            "name": "iHolidays",
+            "type": "String"
+          },
+          {
+            "name": "iNotificationsBeginDate",
+            "type": "Date"
+          },
+          {
+            "name": "iNotificationsEndDate",
+            "type": "Date"
+          },
+          {
+            "name": "iLastWeekToEnroll",
+            "type": "Integer"
+          },
+          {
+            "name": "iLastWeekToChange",
+            "type": "Integer"
+          },
+          {
+            "name": "iLastWeekToDrop",
+            "type": "Integer"
+          },
+          {
+            "name": "iStatusType",
+            "type": "DepartmentStatusType"
+          },
+          {
+            "name": "iDefaultDatePattern",
+            "type": "DatePattern"
+          },
+          {
+            "name": "iDefaultSectioningStatus",
+            "type": "StudentSectioningStatus"
+          },
+          {
+            "name": "iDefaultClassDurationType",
+            "type": "ClassDurationType"
+          },
+          {
+            "name": "iDefaultInstructionalMethod",
+            "type": "InstructionalMethod"
+          },
+          {
+            "name": "iSubjectAreas",
+            "type": "Set<SubjectArea>"
+          },
+          {
+            "name": "iBuildings",
+            "type": "Set<Building>"
+          },
+          {
+            "name": "iDepartments",
+            "type": "Set<Department>"
+          },
+          {
+            "name": "iRooms",
+            "type": "Set<Location>"
+          },
+          {
+            "name": "iInstructionalOfferings",
+            "type": "Set<InstructionalOffering>"
+          }
+        ]
+      },
+      {
+        "entity": "Student",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseStudent.java",
+        "fields_count": 33,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iExternalUniqueId",
+            "type": "String"
+          },
+          {
+            "name": "iFirstName",
+            "type": "String"
+          },
+          {
+            "name": "iMiddleName",
+            "type": "String"
+          },
+          {
+            "name": "iLastName",
+            "type": "String"
+          },
+          {
+            "name": "iEmail",
+            "type": "String"
+          },
+          {
+            "name": "iFreeTimeCategory",
+            "type": "Integer"
+          },
+          {
+            "name": "iSchedulePreference",
+            "type": "Integer"
+          },
+          {
+            "name": "iMaxCredit",
+            "type": "Float"
+          },
+          {
+            "name": "iMinCredit",
+            "type": "Float"
+          },
+          {
+            "name": "iOverrideMaxCredit",
+            "type": "Float"
+          },
+          {
+            "name": "iOverrideStatus",
+            "type": "Integer"
+          },
+          {
+            "name": "iOverrideExternalId",
+            "type": "String"
+          },
+          {
+            "name": "iOverrideTimeStamp",
+            "type": "Date"
+          },
+          {
+            "name": "iOverrideIntent",
+            "type": "Integer"
+          },
+          {
+            "name": "iPin",
+            "type": "String"
+          },
+          {
+            "name": "iPinReleased",
+            "type": "Boolean"
+          },
+          {
+            "name": "iClassStartDate",
+            "type": "Date"
+          },
+          {
+            "name": "iClassEndDate",
+            "type": "Date"
+          },
+          {
+            "name": "iScheduleEmailedDate",
+            "type": "Date"
+          },
+          {
+            "name": "iSession",
+            "type": "Session"
+          },
+          {
+            "name": "iSectioningStatus",
+            "type": "StudentSectioningStatus"
+          },
+          {
+            "name": "iAreaClasfMajors",
+            "type": "Set<StudentAreaClassificationMajor>"
+          },
+          {
+            "name": "iAreaClasfMinors",
+            "type": "Set<StudentAreaClassificationMinor>"
+          },
+          {
+            "name": "iAccomodations",
+            "type": "Set<StudentAccomodation>"
+          },
+          {
+            "name": "iGroups",
+            "type": "Set<StudentGroup>"
+          },
+          {
+            "name": "iWaitlists",
+            "type": "Set<WaitList>"
+          },
+          {
+            "name": "iCourseDemands",
+            "type": "Set<CourseDemand>"
+          },
+          {
+            "name": "iClassEnrollments",
+            "type": "Set<StudentClassEnrollment>"
+          },
+          {
+            "name": "iLastLikeCourseDemands",
+            "type": "Set<LastLikeCourseDemand>"
+          },
+          {
+            "name": "iNotes",
+            "type": "Set<StudentNote>"
+          },
+          {
+            "name": "iAdvisors",
+            "type": "Set<Advisor>"
+          },
+          {
+            "name": "iAdvisorCourseRequests",
+            "type": "Set<AdvisorCourseRequest>"
+          }
+        ]
+      },
+      {
+        "entity": "StudentClassEnrollment",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseStudentClassEnrollment.java",
+        "fields_count": 9,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iTimestamp",
+            "type": "Date"
+          },
+          {
+            "name": "iApprovedDate",
+            "type": "Date"
+          },
+          {
+            "name": "iApprovedBy",
+            "type": "String"
+          },
+          {
+            "name": "iChangedBy",
+            "type": "String"
+          },
+          {
+            "name": "iStudent",
+            "type": "Student"
+          },
+          {
+            "name": "iCourseRequest",
+            "type": "CourseRequest"
+          },
+          {
+            "name": "iCourseOffering",
+            "type": "CourseOffering"
+          },
+          {
+            "name": "iClazz",
+            "type": "Class_"
+          }
+        ]
+      },
+      {
+        "entity": "StudentClassPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseStudentClassPref.java",
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "iClazz",
+            "type": "Class_"
+          }
+        ]
+      },
+      {
+        "entity": "StudentInstrMthPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseStudentInstrMthPref.java",
+        "fields_count": 1,
+        "fields": [
+          {
+            "name": "iInstructionalMethod",
+            "type": "InstructionalMethod"
+          }
+        ]
+      },
+      {
+        "entity": "StudentSectioningPref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseStudentSectioningPref.java",
+        "fields_count": 4,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iLabel",
+            "type": "String"
+          },
+          {
+            "name": "iRequired",
+            "type": "Boolean"
+          },
+          {
+            "name": "iCourseRequest",
+            "type": "CourseRequest"
+          }
+        ]
+      },
+      {
+        "entity": "SubjectArea",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseSubjectArea.java",
+        "fields_count": 8,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iExternalUniqueId",
+            "type": "String"
+          },
+          {
+            "name": "iSubjectAreaAbbreviation",
+            "type": "String"
+          },
+          {
+            "name": "iTitle",
+            "type": "String"
+          },
+          {
+            "name": "iSession",
+            "type": "Session"
+          },
+          {
+            "name": "iDepartment",
+            "type": "Department"
+          },
+          {
+            "name": "iFundingDept",
+            "type": "Department"
+          },
+          {
+            "name": "iCourseOfferings",
+            "type": "Set<CourseOffering>"
+          }
+        ]
+      },
+      {
+        "entity": "TimePattern",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseTimePattern.java",
+        "fields_count": 12,
+        "fields": [
+          {
+            "name": "iUniqueId",
+            "type": "Long"
+          },
+          {
+            "name": "iName",
+            "type": "String"
+          },
+          {
+            "name": "iMinPerMtg",
+            "type": "Integer"
+          },
+          {
+            "name": "iSlotsPerMtg",
+            "type": "Integer"
+          },
+          {
+            "name": "iNrMeetings",
+            "type": "Integer"
+          },
+          {
+            "name": "iBreakTime",
+            "type": "Integer"
+          },
+          {
+            "name": "iType",
+            "type": "Integer"
+          },
+          {
+            "name": "iVisible",
+            "type": "Boolean"
+          },
+          {
+            "name": "iSession",
+            "type": "Session"
+          },
+          {
+            "name": "iTimes",
+            "type": "Set<TimePatternTime>"
+          },
+          {
+            "name": "iDays",
+            "type": "Set<TimePatternDays>"
+          },
+          {
+            "name": "iDepartments",
+            "type": "Set<Department>"
+          }
+        ]
+      },
+      {
+        "entity": "TimePref",
+        "path": "_research/erp/unitime/JavaSource/org/unitime/timetable/model/base/BaseTimePref.java",
+        "fields_count": 2,
+        "fields": [
+          {
+            "name": "iPreference",
+            "type": "String"
+          },
+          {
+            "name": "iTimePattern",
+            "type": "TimePattern"
+          }
+        ]
+      }
+    ]
+  },
+  "cpsolver": {
+    "constraints_count": 24,
+    "constraints": [
+      {
+        "class": "BreakFlexibleConstraint",
+        "extends": "FlexibleConstraint",
+        "summary": "The Break constraint checks for instructor lunch break or a break in general in between the given classes. It has three parameters: a start and an end time of a window in which the break is required / preferred, and a minimal length of a break that is needed. Reference _Break:132",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/BreakFlexibleConstraint.java"
+      },
+      {
+        "class": "ClassLimitConstraint",
+        "extends": "Constraint<Lecture",
+        "summary": "Class limit constraint.  @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tomas Muller muller@unitime.org http://muller.unitime.org  This library is free software; you can redistribute it and/or modify it under the terms of the",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/ClassLimitConstraint.java"
+      },
+      {
+        "class": "DepartmentSpreadConstraint",
+        "extends": "SpreadConstraint",
+        "summary": "Departmental ballancing constraint.   The new implementation of the balancing times for departments works as follows: Initially, there is a histogram for each department computed. For each time slot, it says how many placements of all classes (of the department) include this time",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/DepartmentSpreadConstraint.java"
+      },
+      {
+        "class": "DiscouragedRoomConstraint",
+        "extends": "RoomConstraint",
+        "summary": "Discouraged room constraint. This constraint is based on {@link RoomConstraint}, however, it tries to minimize the usage of the room as much as possible.  @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tomas Muller muller@uni",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/DiscouragedRoomConstraint.java"
+      },
+      {
+        "class": "ExtendedStudentConflicts",
+        "extends": "GlobalConstraint<Lecture",
+        "summary": "An experimental global constraint that does not allow any two classes that can be attended by the same student to have a conflict. The constraint checks any two classes of different offerings that share at least one student and that the student is allowed to take (not restricted ",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/ExtendedStudentConflicts.java"
+      },
+      {
+        "class": "FlexibleConstraint",
+        "extends": "ConstraintWithContext<Lecture",
+        "summary": "Flexible constraint.  This constraint expresses relations between several classes. Provides similar functions as Group constraint. Unlike group constraint, Flexible constraint is able to parse some of its parameters from its reference field  @author  Matej Lukac @version CourseTT",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/FlexibleConstraint.java"
+      },
+      {
+        "class": "GroupConstraint",
+        "extends": "ConstraintWithContext<Lecture",
+        "summary": "Group constraint.  This constraint expresses relations between several classes, e.g., that two sections of the same lecture can not be taught at the same time, or that some classes have to be taught one immediately after another. It can be either hard or soft.   Following constra",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/GroupConstraint.java"
+      },
+      {
+        "class": "IgnoreStudentConflictsConstraint",
+        "extends": "Constraint<Lecture",
+        "summary": "Ignore student conflicts constraint.  This constraint keeps track of classes between which student conflicts of any kind are to be ignored. This constraint is used by {@link Lecture#isToIgnoreStudentConflictsWith(Lecture)} and translates to {@link StudentConflict#ignore(Lecture, ",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/IgnoreStudentConflictsConstraint.java"
+      },
+      {
+        "class": "InstructorConstraint",
+        "extends": "ConstraintWithContext<Lecture",
+        "summary": "Instructor constraint.  Classes with this instructor can not overlap in time. Also, for back-to-back classes, there is the following reasoning:  if the distance is equal or below {@link DistanceMetric#getInstructorNoPreferenceLimit()} .. no preference if the distance is above {@l",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/InstructorConstraint.java"
+      },
+      {
+        "class": "JenrlConstraint",
+        "extends": "BinaryConstraintWithContext<Lecture",
+        "summary": "Join student enrollment constraint.  This constraint is placed between all pairs of classes where there is at least one student attending both classes. It represents a number of student conflicts (number of joined enrollments), if the given two classes overlap in time.  Also, it ",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/JenrlConstraint.java"
+      },
+      {
+        "class": "MaxBlockFlexibleConstraint",
+        "extends": "FlexibleConstraint",
+        "summary": "The MaxBlock constraint checks for too big blocks of back-to-back classes of an instructor. It has two parameters: a maximal length of a back-to-back block that is allowed and a minimal length of a break between two classes not to be considered in the same block. Reference _MaxBl",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/MaxBlockFlexibleConstraint.java"
+      },
+      {
+        "class": "MaxBreaksFlexibleConstraint",
+        "extends": "FlexibleConstraint",
+        "summary": "The MaxBreaks constraint limits the number of blocks of non back-to-back classes of an instructor on a day. It has two parameters: a maximal number of breaks and a minimal length of a break between two classes not to be considered in the same block. Reference _MaxBreaks:1:30_ tra",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/MaxBreaksFlexibleConstraint.java"
+      },
+      {
+        "class": "MaxConsecutiveDaysFlexibleConstraint",
+        "extends": "FlexibleConstraint",
+        "summary": "The MaxConsecutiveDays constraint limits the number of consecutive days of week during which the given set of classes are taught. It has one parameter: a maximal number of consecutive days during which the given set of classes can be placed. Reference _MaxConsDays:2_ translates t",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/MaxConsecutiveDaysFlexibleConstraint.java"
+      },
+      {
+        "class": "MaxDaysFlexibleConstraint",
+        "extends": "FlexibleConstraint",
+        "summary": "The MaxDays constraint limits the number of days of week during which the given set of classes are taught. It has one parameter: a maximal number of week days during which the given set of classes can be placed. Reference _MaxDays:2_ translates to a maximum number of 2 days a wee",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/MaxDaysFlexibleConstraint.java"
+      },
+      {
+        "class": "MaxHalfDaysFlexibleConstraint",
+        "extends": "FlexibleConstraint",
+        "summary": "The MaxHalfDays constraint limits the number of half-days of week during which the given set of classes are taught. It has one parameter: a maximal number of week half-days during which the given set of classes can be placed. A day is split by noon (which can be changed using Gen",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/MaxHalfDaysFlexibleConstraint.java"
+      },
+      {
+        "class": "MaxHolesFlexibleConstraint",
+        "extends": "FlexibleConstraint",
+        "summary": "The MaxHoles constraint limits the number of free time (holes) for an instructor on a day. It has one parameter: a maximal amount of free time (holes) that an instructor have on a day in minutes. Reference _MaxHoles:120_ translates to a maximum number of two hours on a day (betwe",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/MaxHolesFlexibleConstraint.java"
+      },
+      {
+        "class": "MaxWeeksFlexibleConstraint",
+        "extends": "FlexibleConstraint",
+        "summary": "The MaxWeeks constraint limits the number of weeks during which the given set of classes are taught. It has two parameters: a maximal number of weeks during which the given set of classes can be placed and a day code indicating what days of week are considered. Reference _MaxWeek",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/MaxWeeksFlexibleConstraint.java"
+      },
+      {
+        "class": "MinimizeNumberOfUsedGroupsOfTime",
+        "extends": "ConstraintWithContext<Lecture",
+        "summary": "Minimize number of used groups of time within a set of classes.    This constraint implements the following distribution/group constraints:    MIN_GRUSE(10x1h) (Minimize Use Of 1h Groups) Minimize number of groups of time that are used by the given classes. The time is spread int",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/MinimizeNumberOfUsedGroupsOfTime.java"
+      },
+      {
+        "class": "MinimizeNumberOfUsedRoomsConstraint",
+        "extends": "ConstraintWithContext<Lecture",
+        "summary": "Minimize number of used rooms within the set of classes.   This constraint implements the following distribution/group constraint:   MIN_ROOM_USE (Minimize Number Of Rooms Used) Minimize number of rooms used by the given set of classes.  @author  Tomas Muller @version CourseTT 1.",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/MinimizeNumberOfUsedRoomsConstraint.java"
+      },
+      {
+        "class": "NoStudentOnlineConflicts",
+        "extends": "GlobalConstraint<Lecture",
+        "summary": "An experimental global constraints that prohibits cases where a student has an online and in-person class on the same day. Online classes are identified by a regular expression matching the room name and set in the General.OnlineRoom parameter (defaults to (?i)ONLINE|). Classes w",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/NoStudentOnlineConflicts.java"
+      },
+      {
+        "class": "package-info",
+        "extends": null,
+        "summary": "University Course Timetabling: Constraints.   There are two types of basic hard constraints: resource constraints (expressing that only one course can be taught by an instructor or in a particular room at the same time), and group constraints (expressing relations between several",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/package-info.java"
+      },
+      {
+        "class": "RoomConstraint",
+        "extends": "ConstraintWithContext<Lecture",
+        "summary": "Room constraint.  Classes with the same room can not overlap in time.  @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tomas Muller muller@unitime.org http://muller.unitime.org  This library is free software; you can redistrib",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/RoomConstraint.java"
+      },
+      {
+        "class": "SoftInstructorConstraint",
+        "extends": "InstructorConstraint",
+        "summary": "Soft version of the instructor constraint.  @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tomas Muller muller@unitime.org http://muller.unitime.org  This library is free software; you can redistribute it and/or modify it und",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/SoftInstructorConstraint.java"
+      },
+      {
+        "class": "SpreadConstraint",
+        "extends": "ConstraintWithContext<Lecture",
+        "summary": "Spread given set of classes in time as much as possible. See {@link DepartmentSpreadConstraint} for more details.  @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tomas Muller muller@unitime.org http://muller.unitime.org  This",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/constraint/SpreadConstraint.java"
+      }
+    ],
+    "group_constraint_types_sample": [
+      "NHB_GTE",
+      "NHB_LT",
+      "SAME_TIME",
+      "SAME_DAYS",
+      "BTB_TIME",
+      "DIFF_TIME",
+      "NHB_1",
+      "NHB_2",
+      "NHB_3",
+      "NHB_4",
+      "NHB_5",
+      "NHB_6",
+      "NHB_7",
+      "NHB_8",
+      "SAME_START",
+      "SAME_ROOM",
+      "NHB_GTE_1",
+      "NHB_LT_6",
+      "NHB_1_5",
+      "NHB_4_5",
+      "SAME_STUDENTS",
+      "SAME_INSTR",
+      "CAN_SHARE_ROOM",
+      "PRECEDENCE",
+      "BTB_DAY",
+      "MEET_WITH",
+      "NDB_GT_1",
+      "CH_NOTOVERLAP",
+      "FOLLOWING_DAY",
+      "EVERY_OTHER_DAY",
+      "MAX_HRS_DAY_3",
+      "MAX_HRS_DAY",
+      "MAX_HRS_DAY_4",
+      "MAX_HRS_DAY_5",
+      "MAX_HRS_DAY_6",
+      "MAX_HRS_DAY_7",
+      "MAX_HRS_DAY_8",
+      "MAX_HRS_DAY_9",
+      "MAX_HRS_DAY_10",
+      "SAME_WEEKS",
+      "LINKED_SECTIONS",
+      "BTB_PRECEDENCE",
+      "SAME_DAYS_TIME",
+      "SAME_DAYS_ROOM_TIME",
+      "WORKDAY_6",
+      "WORKDAY",
+      "WORKDAY_7",
+      "WORKDAY_8",
+      "WORKDAY_9",
+      "WORKDAY_10",
+      "WORKDAY_11",
+      "WORKDAY_12",
+      "WORKDAY_4",
+      "WORKDAY_5",
+      "MEET_WITH_WEEKS",
+      "MIN_GAP",
+      "BTB_WEEKS",
+      "FOLLOWING_WEEKS",
+      "SAME_DATES",
+      "SAME_DAYS_ROOM_START"
+    ],
+    "criteria_count": 46,
+    "criteria": [
+      {
+        "class": "IgnoredCommittedStudentConflict",
+        "subpkg": "additional",
+        "summary": "Ignored committed student conflicts. This criterion counts committed student conflicts (both overlapping and distance) between classes which are connected by a {@link IgnoredStudentConflict} constraint. This criterion was created mostly for debugging as these ",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/IgnoredCommittedStudentConflict.java"
+      },
+      {
+        "class": "IgnoredStudentConflict",
+        "subpkg": "additional",
+        "summary": "Ignored student conflicts. This criterion counts student conflicts (both overlapping and distance) between classes which are connected by a {@link IgnoredStudentConflict} constraint. This criterion was created mostly for debugging as these student conflicts ar",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/IgnoredStudentConflict.java"
+      },
+      {
+        "class": "ImportantStudentConflict",
+        "subpkg": "additional",
+        "summary": "Important student conflicts. Some student conflicts can be counted differently, using Comparator.ImportantStudentConflictWeight. Importance of a conflict is defined by the student - offering request priority {@link Student#getPriority(Long)}.    @author  Tomas",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/ImportantStudentConflict.java"
+      },
+      {
+        "class": "ImportantStudentHardConflict",
+        "subpkg": "additional",
+        "summary": "Important student hard conflicts. Same as {@link ImportantStudentConflict}, but only hard student conflicts are counted (between classes that do not have alternatives, see {@link Lecture#isSingleSection()}). Weighted by Comparator.ImportantHardStudentConflictW",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/ImportantStudentHardConflict.java"
+      },
+      {
+        "class": "InstructorConflict",
+        "subpkg": "additional",
+        "summary": "Instructor conflict counting criterion. Used by the {@link SoftInstructorConstraint}.  @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tomas Muller muller@unitime.org http://muller.unitime.org  This library",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/InstructorConflict.java"
+      },
+      {
+        "class": "InstructorFairness",
+        "subpkg": "additional",
+        "summary": "This class represent fairness criterion for instructors. Criterion iteratively evaluate instructors fairness, based on absolute deviation of the individual satisfaction of instructors time (or time and room) requirements. @author Rostislav Burget implemented c",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/InstructorFairness.java"
+      },
+      {
+        "class": "InstructorLunchBreak",
+        "subpkg": "additional",
+        "summary": "The class represents various criteria concerning compact timetables of instructors. The criteria are checked and updated when a variable is (un)assigned.  implemented criterion: lunch break  @author  Matej Lukac @version CourseTT 1.3 (University Course Timetab",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/InstructorLunchBreak.java"
+      },
+      {
+        "class": "InstructorStudentConflict",
+        "subpkg": "additional",
+        "summary": "Instructor student conflicts. This criterion penalizes cases when an instructor (of a class) is attending some other class as a student and there is a conflict between the two classes.  To enable instructor student conflicts, set solver parameter Global.LoadSt",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/InstructorStudentConflict.java"
+      },
+      {
+        "class": "InstructorStudentHardConflict",
+        "subpkg": "additional",
+        "summary": "Instructor student conflicts. This criterion penalizes cases when an instructor (of a class) is attending some other class as a student and there is a conflict between the two classes. Also, there is no alternative for the student class (the conflict cannot be",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/InstructorStudentHardConflict.java"
+      },
+      {
+        "class": "package-info",
+        "subpkg": "additional",
+        "summary": "University Course Timetabling: Additional (Experimental) Criteria.   This packages contains additional (experimental) criteria that may be included in the objective function in the university course timetabling problem.  @author  Tomas Muller @version IFS 1.4 ",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/package-info.java"
+      },
+      {
+        "class": "QuadraticStudentConflict",
+        "subpkg": "additional",
+        "summary": "Quadratic student conflicts. Same as {@link StudentConflict}, however, student joint enrollments are squared (1 conflict counts as 1, 2 as 4, 3 as 9, etc.).    @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 201",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/QuadraticStudentConflict.java"
+      },
+      {
+        "class": "QuadraticStudentHardConflict",
+        "subpkg": "additional",
+        "summary": "Quadratic student conflicts. Same as {@link StudentHardConflict}, however, student joint enrollments are squared (1 conflict counts as 1, 2 as 4, 3 as 9, etc.).    @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 -",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/QuadraticStudentHardConflict.java"
+      },
+      {
+        "class": "RoomSizePenalty",
+        "subpkg": "additional",
+        "summary": "Cost for using room(s) that are too big. I.e., a difference between size of the assigned room and the size of the smallest room in which the class can be placed {@link Lecture#minRoomSize()}.  A weight for room size penalty can be set by problem property Compa",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/RoomSizePenalty.java"
+      },
+      {
+        "class": "StudentLuchBreak",
+        "subpkg": "additional",
+        "summary": "Naive, yet effective approach for modeling student lunch breaks. This criterion is based on {@link StudentConflict} and it creates a conflict whenever there are two classes (that share students) overlapping with the lunch time which are one after the other wit",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/StudentLuchBreak.java"
+      },
+      {
+        "class": "StudentMinimizeDaysOfWeek",
+        "subpkg": "additional",
+        "summary": "Naive, yet effective approach for minimizing number of days in student schedule. This criterion is based on {@link StudentConflict} and it penalizes all cases where a student has two classes taught on different days. These penalties are weighted by Comparator.",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/StudentMinimizeDaysOfWeek.java"
+      },
+      {
+        "class": "StudentMinimizeScheduleHoles",
+        "subpkg": "additional",
+        "summary": "Naive, yet effective approach for minimizing holes in student schedule. This criterion is based on {@link StudentConflict} and it penalizes all cases where a student has two classes taught on the same day that are not back-to-back. The penalisation is based on",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/StudentMinimizeScheduleHoles.java"
+      },
+      {
+        "class": "StudentOnlineConflict",
+        "subpkg": "additional",
+        "summary": "An experimental criterion that tries to minimize cases where a student has an online and in-person class on the same day. Online classes are identified by a regular expression matching the room name and set in the General.OnlineRoom parameter (defaults to (?i)",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/StudentOnlineConflict.java"
+      },
+      {
+        "class": "StudentOverLunchConflict",
+        "subpkg": "additional",
+        "summary": "An experimental criterion that tries to keep student all classes before or after the lunch period. There is a conflict (penalized by Comparator.StudentOverLunchConflictWeight parameter) every time when a student has two classes, one in the morning (starting be",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/additional/StudentOverLunchConflict.java"
+      },
+      {
+        "class": "BackToBackInstructorPreferences",
+        "subpkg": "criteria",
+        "summary": "Bact-to-back instructor preferences. This criterion counts cases when an instructor has to teach two classes in two rooms that are too far a part. This objective is counter by the {@link InstructorConstraint} (see {@link InstructorConstraint#getDistancePrefere",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/BackToBackInstructorPreferences.java"
+      },
+      {
+        "class": "BrokenTimePatterns",
+        "subpkg": "criteria",
+        "summary": "Broken time patterns. This criterion counts cases when an unused space is in a room which follows one of the standard MWF or TTh pattern. E.g., there is a penalty of Monday is available during a time when Wednesday and/or Friday is occupied. The aim is to use ",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/BrokenTimePatterns.java"
+      },
+      {
+        "class": "DepartmentBalancingPenalty",
+        "subpkg": "criteria",
+        "summary": "Department balancing penalty. This criterion tries to balance classes of each department evenly. This means that for instance each department gets a fair amount of unpopular times like early morning or late afternoon. This criterion is counted by {@link Depart",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/DepartmentBalancingPenalty.java"
+      },
+      {
+        "class": "DistributionPreferences",
+        "subpkg": "criteria",
+        "summary": "Distribution preferences. This criterion counts how well the soft distribution preferences are met. This is a sum of {@link GroupConstraint#getPreference()} of all soft distribution (group) constraints.   @author  Tomas Muller @version CourseTT 1.3 (University",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/DistributionPreferences.java"
+      },
+      {
+        "class": "FlexibleConstraintCriterion",
+        "subpkg": "criteria",
+        "summary": "The class encapsulates various flexible constraints concerning compact timetables of instructors.   @author  Matej Lukac @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2012 Matej Lukac  This library is free software; you can redistribute i",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/FlexibleConstraintCriterion.java"
+      },
+      {
+        "class": "package-info",
+        "subpkg": "criteria",
+        "summary": "University Course Timetabling: Criteria.   This packages contains all criteria that are forming the objective function in the university course timetabling problem.  @author  Tomas Muller @version IFS 1.4 (Instructor Sectioning) Copyright (C) 2024 Tomas Muller",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/package-info.java"
+      },
+      {
+        "class": "Perturbations",
+        "subpkg": "criteria",
+        "summary": "Perturbations. This criterion counts differences (perturbations) between initial and the current solution. It is based on {@link PerturbationsCounter}.   @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Toma",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/Perturbations.java"
+      },
+      {
+        "class": "AssignmentCount",
+        "subpkg": "placement",
+        "summary": "Count number of past assignments of a value. Avoid repetition by penalizing values that have been assigned too many times already.   @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tomas Muller muller@uniti",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/placement/AssignmentCount.java"
+      },
+      {
+        "class": "DeltaTimePreference",
+        "subpkg": "placement",
+        "summary": "Difference between proposed and best time assignment. Time assignments that are do not maximize time preference are penalized by the difference in the preference.   @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 ",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/placement/DeltaTimePreference.java"
+      },
+      {
+        "class": "HardConflicts",
+        "subpkg": "placement",
+        "summary": "Number of values (of other variables) that have to be unassigned in order before this value can be assigned.   @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tomas Muller muller@unitime.org http://muller.u",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/placement/HardConflicts.java"
+      },
+      {
+        "class": "package-info",
+        "subpkg": "placement",
+        "summary": "University Course Timetabling: Placement Selection Criteria.   This packages contains criteria that are only used in the placement selection heuristics. These are criteria that ha no impact on the overall solution value. Such criterion is for instance the numb",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/placement/package-info.java"
+      },
+      {
+        "class": "PlacementSelectionCriterion",
+        "subpkg": "placement",
+        "summary": "Abstract class for all criteria that are to be used only in the placement selection (do not have any impact on the overall solution value). Such criterion is for instance the number of hard conflict (values that have to be unassigned before a selected value ca",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/placement/PlacementSelectionCriterion.java"
+      },
+      {
+        "class": "PotentialHardConflicts",
+        "subpkg": "placement",
+        "summary": "Use conflict-based statistics to compute potential hard conflicts.   @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tomas Muller muller@unitime.org http://muller.unitime.org  This library is free software;",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/placement/PotentialHardConflicts.java"
+      },
+      {
+        "class": "WeightedHardConflicts",
+        "subpkg": "placement",
+        "summary": "Hard conflicts weighted by the conflict-based statistics (past occurrences).   @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tomas Muller muller@unitime.org http://muller.unitime.org  This library is free",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/placement/WeightedHardConflicts.java"
+      },
+      {
+        "class": "RoomPreferences",
+        "subpkg": "criteria",
+        "summary": "Room preferences. This criterion counts how well the room preferences are met. This is a sum of {@link Placement#getRoomPreference()} of the assigned classes.   @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 20",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/RoomPreferences.java"
+      },
+      {
+        "class": "RoomViolations",
+        "subpkg": "criteria",
+        "summary": "Room violations. This criterion counts how many times a prohibited room is assigned to a class in interactive timetabling.   @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tomas Muller muller@unitime.org h",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/RoomViolations.java"
+      },
+      {
+        "class": "SameSubpartBalancingPenalty",
+        "subpkg": "criteria",
+        "summary": "Same subpart balancing penalty. This criterion tries to spread classes of each scheduling subpart in time. It also includes all other spread in time distribution constraints. This criterion is counted by {@link SpreadConstraint}.   @author  Tomas Muller @versi",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/SameSubpartBalancingPenalty.java"
+      },
+      {
+        "class": "StudentCommittedConflict",
+        "subpkg": "criteria",
+        "summary": "Student committed conflicts. This criterion counts student conflicts between pairs of classes where one the classes is committed (i.e., fixed in time and room, belonging to another problem).   @author  Tomas Muller @version CourseTT 1.3 (University Course Time",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/StudentCommittedConflict.java"
+      },
+      {
+        "class": "StudentConflict",
+        "subpkg": "criteria",
+        "summary": "Student conflicts. This criterion counts student conflicts between classes. A conflict occurs when two classes that are attended by the same student (or students) are overlapping in time or place back-to-back in rooms that are too far a part. The combinations ",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/StudentConflict.java"
+      },
+      {
+        "class": "StudentDistanceConflict",
+        "subpkg": "criteria",
+        "summary": "Student distance conflicts. This criterion counts student distance conflicts between classes. A distance conflict occurs when two classes that are attended by the same student (or students) are placed back-to-back in rooms that are too far a part. The combinat",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/StudentDistanceConflict.java"
+      },
+      {
+        "class": "StudentHardConflict",
+        "subpkg": "criteria",
+        "summary": "Student hard conflicts. This criterion counts student conflicts (either overlapping or distance) between classes. A hard conflict is a student conflict that happens between two classes that do not have alternatives (see {@link Lecture#isSingleSection()}).   @a",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/StudentHardConflict.java"
+      },
+      {
+        "class": "StudentOverlapConflict",
+        "subpkg": "criteria",
+        "summary": "Student overlapping conflicts. This criterion counts student overlapping conflicts between classes. An overlapping conflict occurs when two classes that are attended by the same student (or students) are overlapping in time (i.e., {@link TimeLocation#hasInters",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/StudentOverlapConflict.java"
+      },
+      {
+        "class": "StudentWorkdayConflict",
+        "subpkg": "criteria",
+        "summary": "Student work-day conflicts. This criterion counts student work-day conflicts between classes. A work-day conflict occurs when two classes that are attended by the same student (or students) are placed on the same day (or days) in times that are too far a part.",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/StudentWorkdayConflict.java"
+      },
+      {
+        "class": "TimePreferences",
+        "subpkg": "criteria",
+        "summary": "Time preferences. This criterion counts how well the time preferences are met. This is a sum of {@link TimeLocation#getNormalizedPreference()} of the assigned classes.   @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) ",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/TimePreferences.java"
+      },
+      {
+        "class": "TimetablingCriterion",
+        "subpkg": "criteria",
+        "summary": "Abstract class for all timetabling criteria. On top of the {@link AbstractCriterion}, it provides weights for the {@link PlacementSelection} heuristics.   @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tom",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/TimetablingCriterion.java"
+      },
+      {
+        "class": "TimeViolations",
+        "subpkg": "criteria",
+        "summary": "Time violations. This criterion counts how many times a prohibited time is assigned to a class in interactive timetabling.   @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabling) Copyright (C) 2006 - 2014 Tomas Muller muller@unitime.org h",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/TimeViolations.java"
+      },
+      {
+        "class": "TooBigRooms",
+        "subpkg": "criteria",
+        "summary": "Too big rooms. This criterion counts cases where a class is placed in a room that is too big for the class. In general, a room is discouraged (in this criterion) if it has 25% more space than needed, strongly discouraged if it has more than 50% space than need",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/TooBigRooms.java"
+      },
+      {
+        "class": "UselessHalfHours",
+        "subpkg": "criteria",
+        "summary": "Useless half-hours. This criterion counts cases when there is an empty half hour in a room. Such half-hours should be generally avoided as usually any class takes more than half an hour.   @author  Tomas Muller @version CourseTT 1.3 (University Course Timetabl",
+        "path": "_research/erp/cpsolver/src/org/cpsolver/coursett/criteria/UselessHalfHours.java"
+      }
+    ]
+  },
+  "rea": {
+    "top_level_files": [
+      ".agents",
+      ".claude-plugin",
+      ".codex-plugin",
+      ".cursor-plugin",
+      ".git-blame-ignore-revs",
+      ".gitattributes",
+      ".github",
+      ".gitignore",
+      ".gitmodules",
+      ".husky",
+      ".jscpd.json",
+      ".npmrc",
+      ".nvmrc",
+      ".oxfmtrc.json",
+      ".oxlintrc.json",
+      ".release-please-manifest.json",
+      "AGENTS.md",
+      "assets",
+      "bridge",
+      "CHANGELOG.md",
+      "CONTRIBUTING.md",
+      "DISCLAIMER.md",
+      "docs",
+      "examples",
+      "install.sh",
+      "knip.json",
+      "knip.production.json",
+      "LICENSE",
+      "licenses",
+      "mcp.json",
+      "native",
+      "package-lock.json",
+      "package.json",
+      "patches",
+      "README.md",
+      "release-please-config.json",
+      "scripts",
+      "SECURITY.md",
+      "server.json",
+      "src",
+      "stryker.config.mjs",
+      "stryker.semantics.config.mjs",
+      "tests",
+      "third_party",
+      "THIRD_PARTY_NOTICES.md",
+      "tsconfig.build.json",
+      "tsconfig.frida-verification.json",
+      "tsconfig.json",
+      "tsconfig.reverse-tools-mutation.json",
+      "tsconfig.scripts.json",
+      "turbo.json",
+      "vitest.config.ts",
+      "vitest.reverse-tools-semantics.config.ts",
+      "vitest.reverse-tools.config.ts",
+      "website"
+    ],
+    "readme_excerpt": "<div align=\"center\">\n\n<img src=\"docs/assets/rea-logo.png\" alt=\"REA: Reverse Engineer Anything logo\" width=\"200\">\n\n# REA: Reverse Engineer Anything\n\n**See a feature you like. Understand how it works, down to the binary level.**\n\nAsk your coding agent about an app, a game or a website. REA lets it look inside,<br />\nexplain how a feature works, show the evidence, and build a version for your project.\n\n[![GitHub stars](https://img.shields.io/github/stars/morluto/rea?style=flat-square&logo=github)](https://github.com/morluto/rea/stargazers)\n[![Monthly npm downloads](https://img.shields.io/npm/dm/rea-agents?style=flat-square&label=npm%20downloads)](https://www.npmjs.com/package/rea-agents)\n[![MIT license](https://img.shields.io/badge/license-MIT-f4c430?style=flat-square)](LICENSE)\n[![skills.sh](https://skills.sh/b/morluto/rea?style=flat-square)](https://skills.sh/morluto/rea/reverse-engineer-anything)\n\n<sub>**English** · [简体中文](docs/readme/README_zh.md) · [繁體中文](docs/readme/README_zh-TW.md) · [日本語](docs/readme/README_ja.md) · [한국어](docs/readme/README_ko.md) · [Türkçe](docs/readme/README_tr.md) · [Русский](docs/readme/README_ru.md) · [Tiếng Việt](docs/readme/README_vi.md) · [ไทย](docs/readme/README_th.md) · [Deutsch](docs/readme/README_de.md) · [Español](docs/readme/README_es.md) · [Français](docs/readme/README_fr.md) · [Українська](docs/readme/README_uk.md) · [Polski](docs/readme/README_pl.md) · [Português (Brasil)](docs/readme/README_pt-BR.md) · [العربية](docs/readme/README_ar.md) · [فارسی](docs/readme/README_fa.md) · [Bahasa Indonesia](docs/readme/README_id.md) · [Italiano](docs/readme/README_it.md) · [Ελληνικά](docs/readme/README_el.md) · [മലയാളം](docs/readme/README_ml.md) · [Roman Urdu](docs/readme/README_ur-Latn.md) · [Română](docs/readme/README_ro.md) · [Български](docs/readme/README_bg.md) · [हिन्दी](docs/readme/README_hi.md) · [Nederlands](docs/readme/README_nl.md) · [বাংলা](docs/readme/README_bn.md)</sub>\n\n<a href=\"https://rea.tools/get-started/\"><img alt=\"Get started\" src=\"https://img.shields.io/badge/Get%20started-4493F8?style=for-the-badge\" height=\"40\"></a> <a href=\"https://discord.gg/GkcryMnJDM\"><img alt=\"Join us on Discord\" src=\"https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white\" height=\"40\"></a> <a href=\"https://x.com/intent/follow?screen_name=reatools\"><img alt=\"Follow REA on X\" src=\"https://img.shields.io/badge/Follow%20us%20on%20X-000000?style=for-the-badge&logo=x&logoColor=white\" height=\"40\"></a>\n\n<br />\n\n<img src=\"docs/assets/readme/hero.jpg\" alt=\"Your coding agent asks REA what /usr/bin/true does. REA opens it in Hopper, finds the entry point at 0x100000368, and shows the two instructions: mov w0, #0x0 and ret. The program reports success and exits.\" width=\"1000\" />\n\n<sub>REA opening a real program in Hopper for an agent. The answer comes with the instructions behind it.</sub>\n\n</div>\n\n## What REA does\n\nREA lets your coding agent inspect software locally when you have the ",
+    "path": "_research/erp/rea",
+    "descripcion": "REA (morluto/rea, licencia MIT, npm rea-agents) es un servidor MCP/CLI para ingeniería inversa de binarios, apps desktop/móviles y sitios web (con soporte opcional para Hopper, Ghidra, IDA o Kuna). No es un analizador estático de repositorios Odoo/Java, por lo que para openeducat_erp, UniTime y cpsolver se aplicó extracción AST/regex directa.",
+    "uso_en_este_proyecto": "No ejecutado sobre openeducat/UniTime (código fuente legible directamente). Documentado como herramienta MIT opcional para auditorías de artefactos compilados o flujos web en fases futuras."
+  }
+}

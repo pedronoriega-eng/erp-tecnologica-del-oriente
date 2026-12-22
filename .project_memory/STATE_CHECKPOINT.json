@@ -1,0 +1,54 @@
+{
+  "fase_actual": "FASE_1_MONITOR",
+  "estado": "FASE_1_COMPLETED_PENDING_FASE_2",
+  "actividad_completada": "1.4",
+  "siguiente_actividad_exacta": "2.1",
+  "archivos_generados": [
+    ".gitignore",
+    ".project_memory/STATE_CHECKPOINT.json",
+    ".project_memory/MEMORY_HANDOFF.md",
+    ".project_memory/EVIDENCE_AND_SKILLS_INDEX.json",
+    ".project_memory/DECISIONS_LOG.md",
+    ".project_memory/research/skills_inventory.json",
+    ".project_memory/research/shortlist_skills.json",
+    ".project_memory/research/rea_findings.json",
+    ".project_memory/research/acreditacion_index.json",
+    ".project_memory/research/institutional_corpus.json",
+    ".project_memory/research/programs_catalog.json",
+    "tools/research/inventory_skills.py",
+    "tools/research/curate_skills_shortlist.py",
+    "tools/research/odoo_models.py",
+    "tools/research/index_acreditacion.py",
+    "tools/research/extract_extra_folders.py",
+    "tools/research/scrape_programs.py",
+    "tools/research/scrape_programs_clean.py"
+  ],
+  "esquema_bd_version": null,
+  "esquema_bd_sha256": null,
+  "contratos_vigentes": [],
+  "pendientes_bloqueantes": [
+    "Decidir en Fase 2 si se crea un usuario individual por cada programa académico (16 programas vigentes)",
+    "Conciliar cifras base (estudiantes 2026-1: 664 vs 2026-2: 1.106; docentes 45 vs 54; permanencia 95% reportado vs 91.59% exacto)",
+    "Actualizar referencias ISO 9001 e ISO 14001 de 2025 (docs locales) a 2026 (ediciones vigentes publicadas)"
+  ],
+  "porcentaje_avance": 25,
+  "decisiones_aprobadas": {
+    "bd_y_hosting": "Supabase Free en la nube (Postgres + RLS + Realtime + Storage + Auth)",
+    "motor_horarios": "Solver propio en Python con OR-Tools (Apache-2.0) replicando restricciones de UniTime (UniTime original NO se despliega)",
+    "roles_9": [
+      "Administrador",
+      "Rectoría",
+      "Vicerrectoría Académica",
+      "Planeación/Plan de Desarrollo",
+      "Calidad/SIAC-SGI",
+      "Coordinaciones de Programa",
+      "Investigación",
+      "Extensión y Proyección Social",
+      "Bienestar Institucional"
+    ],
+    "google_stitch_url": "https://stitch.google.com/u/1/",
+    "stitch_mcp_autenticado": true,
+    "clean_room": "Tomar modelos de datos y lógica, nunca copiar código de openeducat (LGPL-3) ni UniTime"
+  },
+  "updated_at": "2026-12-21T22:53:00-05:00"
+}

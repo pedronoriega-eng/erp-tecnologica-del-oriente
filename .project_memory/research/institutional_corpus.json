@@ -1,0 +1,173 @@
+{
+  "generated_at": "2026-12-21T22:53:00-05:00",
+  "institucion": {
+    "razon_social": "Corporación Escuela Tecnológica del Oriente",
+    "nit": "890.206.758-5",
+    "codigo_icfes": "5801",
+    "personeria_juridica": "Resolución No. 2680 del 5 de agosto de 1998 (MEN)",
+    "fuentes": [
+      "Acreditación_Alta Calidad/SIAC_Tecnologica/Documentos_SIAC/F-SIAC-03_Formato_Plan_Mejoramiento.docx",
+      "Acreditación_Alta Calidad/Documentos maestros/Marketing Digital/ESTUDIO_DE_PERTINENCIA_MERCADEO_Y_PUBLICIDAD_DIGITAL_COMPLETO.md"
+    ]
+  },
+  "escuelas": [
+    "Escuela de Educación, Arte y Humanidades",
+    "Escuela de Ciencias Administrativas, Económicas y Contables",
+    "Escuela de Ingeniería y Tecnología"
+  ],
+  "gobierno_y_lideres_identificados": [
+    { "area": "Rectoría", "titular_en_docs": "Jesús Alberto Espinosa Sepúlveda", "fuente": "Acreditación_Alta Calidad/Proceso inducción/Comite contratación docente/1. Lineamientos para la vinculación docente.pdf" },
+    { "area": "Vicerrectoría Académica", "titular_en_docs": "Magda Carolina Reyes Rincón", "fuente": "Acreditación_Alta Calidad/Proceso inducción/Comite contratación docente/1. Lineamientos para la vinculación docente.pdf" },
+    { "area": "Secretaría General", "titular_en_docs": "José Miguel Ricaurte (dic 2025)", "fuente": "Acreditación_Alta Calidad/Proceso inducción/Comite contratación docente/1. Lineamientos para la vinculación docente.pdf" },
+    { "area": "Coordinación Bienestar Institucional", "titular_en_docs": "Laura Juliana Suárez", "fuente": "Acreditación_Alta Calidad/Bienestar/Presentación Modelo de bienestar.pdf" },
+    { "area": "Coordinación Investigación / I+D+i", "titular_en_docs": "Julio César Urueta Atencio", "fuente": "Acreditación_Alta Calidad/Investigación_Proyección Social/PROYECTO INTEGRADOR INSTITUCIONAL I+D+i Membrete.pdf" }
+  ],
+  "cifras_institucionales_verificadas": [
+    { "concepto": "Estudiantes matriculados 2025-2", "valor": "725 (643 pregrado: 408 presencial, 235 virtual; 82 posgrado)", "fuente": "Acreditación_Alta Calidad/presentación Vice/Comite academico especial 12 de junio de 2026 (2).xlsx" },
+    { "concepto": "Estudiantes rematriculados 2026-1", "valor": "664 (582 pregrado: 394 presencial, 188 virtual; 82 posgrado)", "fuente": "Acreditación_Alta Calidad/presentación Vice/Comite academico especial 12 de junio de 2026 (2).xlsx" },
+    { "concepto": "Estudiantes totales matriz permanencia 2026-2", "valor": "1.106 (AEMRU 144, LEIRU 328, SOFT 204, AEM 59, HST 20, LEI 156, LPI 40, PSST 14, SST 141)", "fuente": "Acreditación_Alta Calidad/Planeación_Pedro/Presentación_Bogotá/Permancia.xlsx" },
+    { "concepto": "Planta docente 2026-1", "valor": "45 (27 Magíster, 16 Especialista, 2 Profesional; 33 MT, 12 TC)", "fuente": "Acreditación_Alta Calidad/presentación Vice/Comite academico especial 12 de junio de 2026 (2).xlsx" },
+    { "concepto": "Planta docente 2026-2 (auditoría gobernanza)", "valor": "54 (36 Magíster, 18 Especialista, 8 cursando Doctorado; 42 MT, 12 TC)", "fuente": "Acreditación_Alta Calidad/Planeación_Pedro/Presentación_Bogotá/Informe_Auditoria_Gobernanza_CETO_Actualizado.docx" },
+    { "concepto": "Meta estratégica 2027-2030", "valor": "5.000 estudiantes -> 300.000; Maestrías; Acreditar Administración de Empresas", "fuente": "Acreditación_Alta Calidad/Planeación_Pedro/2027/Planeación estrategica.xlsx" },
+    { "concepto": "Proyección Maestría (en estudio DM)", "valor": "2026-1 a 2032-2: 140 nuevos/periodo hasta 728 totales y 6-23 profesores", "fuente": "Acreditación_Alta Calidad/Rta Ministerio_Completitudes/Tablas DM (3).xlsx" },
+    { "concepto": "Saber Pro global 2019-2025", "valor": "TO: 130 (2019), 129 (2020), 124 (2021), 128 (2022), 127 (2023), 130 (2024), 130 (2025) vs. Colombia 148 (2025)", "fuente": "Acreditación_Alta Calidad/presentación Vice/SABER PRO (2).xlsx" },
+    { "concepto": "Permanencia intersemestral 2025-2 a 2026-1", "valor": "Pregrado 90.51% (Presencial 96.57%, Virtual 80.00%); Posgrado 100%; Total exacto 91.59% (664/725, tabla reporta 95%)", "fuente": "Acreditación_Alta Calidad/presentación Vice/Comite academico especial 12 de junio de 2026 (2).xlsx" },
+    { "concepto": "Deserción 2026-2 (SPADIES 3.0)", "valor": "Rematrícula pregrado 81.9%; deserción Presencial 9.5% vs Virtual 23.5%", "fuente": "Acreditación_Alta Calidad/Planeación_Pedro/Presentación_Bogotá/Informe_Auditoria_Gobernanza_CETO_Actualizado.pdf" },
+    { "concepto": "Cumplimiento Acuerdo 01/2025 (corte 16 jun 2026)", "valor": "SST: 10.20% ponderado (2.04% estricto); LPI: 9.18% ponderado (0.00% estricto)", "fuente": "Acreditación_Alta Calidad/INFORME_AUDITORIA_ACREDITACION_01_2025.md" },
+    { "concepto": "PEDI 2021-2025 cumplimiento global", "valor": "91.4% (Cierre PDI 2025 reporta 0% en ISO 9001 y trazabilidad infraestructura)", "fuente": "Acreditación_Alta Calidad/Planeación_Pedro/INFORME_MAESTRO_DETALLADO_PEDI_2021_2025.pdf" },
+    { "concepto": "Proyección ingresos 2025", "valor": "COP $3.669.760.000 (en espera de costos 2026)", "fuente": "Acreditación_Alta Calidad/Centros de costos/TARIFA.xlsx" }
+  ],
+  "reglas_academicas_y_docentes": {
+    "calendario": "Semestres de 16 semanas en 2 momentos de 8 semanas; 3 ingresos/semestre (6/año: N1-N6). Cortes evaluativos semana 8 y 16.",
+    "relacion_creditos": "1 crédito = 48 h totales (Presencial 1:2, Virtual 1:3; 1 h sincrónica semanal en virtual).",
+    "dedicacion_docente_40h": "Docencia 16h (40%), Preparación 8h (20%), Investigación 10h (25%), Extensión 4h (10%), Gestión 2h (5%). Alternativa: 28h académica (70%), 10h sustantivas (25%), 2h bienestar (5%).",
+    "parametros_carga_tc": "40 h/sem, 30 docencia directa (22 con función sustantiva), 480 h/semestre, máx 400 est/bloque y 800/semestre, 8-10 grupos, máx 6 asignaturas, tamaño grupo 70.",
+    "parametros_carga_mt": "20 h/sem, 14 docencia directa (12 con función sustantiva), 250 h/semestre, máx 225 est/bloque y 450/semestre, 3-5 grupos, máx 4 asignaturas, tamaño grupo 70.",
+    "fuentes": [
+      "Acreditación_Alta Calidad/Proceso inducción/Inducción docentes/Organización Académica.docx",
+      "Acreditación_Alta Calidad/Proceso inducción/Inducción docentes/prsentacion modelo.pdf",
+      "Acreditación_Alta Calidad/Documentos maestros/Estudio de mercados/Nueva malla TS_Actualizada_MEN.xlsx",
+      "Acreditación_Alta Calidad/Diseño curricular/SST/Malla_Curricular_Completa_SST.xlsx"
+    ]
+  },
+  "mapa_procesos_y_sgi": {
+    "procesos_propuestos_11": [
+      "PE01 Dirección Estratégica",
+      "PE02 Gestión de la Calidad y Autoevaluación",
+      "PM01 Gestión Académica y Curricular",
+      "PM02 Investigación y Creación (I+D+i)",
+      "PM03 Relacionamiento y Proyección Social",
+      "PM04 Bienestar Integral y Permanencia",
+      "PA01 Talento Humano y Desarrollo Docente",
+      "PA02 Infraestructura Tecnológica y Soporte TI",
+      "PA03 Infraestructura Física, Ambiental y SG-SST",
+      "PA04 Compras y Adquisiciones HSEQ",
+      "PA05 Gestión Administrativa y Financiera"
+    ],
+    "codigos_sig_iso": ["PE01", "PE02", "PE03", "PM01", "PM02", "PM03", "PM04", "PM05", "PA01", "PA02", "PA03", "PA04", "PEV01/PEV02", "PEV03"],
+    "documentos_siac": ["M-SIAC-01", "P-SIAC-01", "PR-SIAC-01", "PR-SIAC-02", "PR-SIAC-03", "F-SIAC-01", "F-SIAC-02", "F-SIAC-03", "F-SIAC-04", "I-CUR-01"],
+    "centros_costos_14": [
+      "BienestarIntegralyPermanencia", "DirecciónEstratégica", "EscueladeCienciasAdminyEcon",
+      "EscueladeEducación", "EscueladeIngenieríasyTec", "GestiónAcadémicayCurricular",
+      "GestiónAdministrativayFinancier", "GestióndeInfraestructurayAmbien", "GestióndeMercadeoyAdmisiones",
+      "GestióndeTecnologíaySoporteDigi", "GestióndelaCalidadyAutoevaluaci", "GestióndelTalentoHumanoySST",
+      "InvestigaciónyCreación", "RelacionamientoyProyecciónSocia"
+    ],
+    "investigacion": {
+      "grupo": "COLLEGIUM (en consolidación MinCiencias, meta 2027)",
+      "lineas_3": [
+        "Gestión Social, Participación y Desarrollo Sostenible",
+        "Productividad, Innovación y Sostenibilidad",
+        "Educación, Inclusión Social y Desarrollo Humano"
+      ],
+      "semilleros_3": [
+        { "nombre": "IDEPI", "semilleristas": 12, "docentes": 2 },
+        { "nombre": "SAIF", "semilleristas": 33, "docentes": 2 },
+        { "nombre": "GESTONOVA", "semilleristas": 8, "docentes": 2 }
+      ],
+      "metas_macro_idi": ">=6 ASC por programa/vigencia; >=1 capítulo libro memorias TECNOFEST con ISBN; >=3 productos DTI validados en prácticas"
+    },
+    "bienestar_sat_v": {
+      "reglas": "Semaforización Rojo/Amarillo/Verde; inactividad crítica 2-14 días; Pregrado >=3.0 vs Posgrado >=3.5; ráfaga <60s; 6 dimensiones y 30 variables en matriz científica",
+      "estrategias": 24,
+      "fuente": "Acreditación_Alta Calidad/Bienestar/Sistema automatico alerstas tempranas/sat-moodle-service/MEMORIA_PROYECTO_SAT_V.md"
+    },
+    "fuentes": [
+      "Acreditación_Alta Calidad/Propuesta Mapa de procesos Tecnologica.docx",
+      "Acreditación_Alta Calidad/SIAC_Tecnologica/Documentos_SIAC/M-SIAC-01_Manual_SIAC.docx",
+      "Acreditación_Alta Calidad/ISO_9001/Matriz_Cobertura_Normativa_SIG_SAAI.docx",
+      "Acreditación_Alta Calidad/Centros de costos/Plantilla_Presupuesto_Integrada.xlsx",
+      "Acreditación_Alta Calidad/presentación Vice/INFORME GENERENCIAL PRODUCTOS RUTA CATEGORIA B 2025-2026 (1).xlsx"
+    ]
+  },
+  "kpis_sgi_26": [
+    { "nombre": "Correcta Segregación de Residuos", "meta": ">=95%", "frecuencia": "Mensual", "doc": "SIG-PA-IN-01" },
+    { "nombre": "Permisos de Trabajo Validados", "meta": "100%", "frecuencia": "Mensual", "doc": "SIG-PA-IN-02" },
+    { "nombre": "Satisfacción Desempeño Docente", "meta": ">=4.2/5.0", "frecuencia": "Semestral", "doc": "SIG-PA-PR-02" },
+    { "nombre": "Eficacia Soporte TI", "meta": ">=92%", "frecuencia": "Mensual", "doc": "SIG-PA-PR-03" },
+    { "nombre": "Cumplimiento Plan Mantenimiento", "meta": ">=90%", "frecuencia": "Semestral", "doc": "SIG-PA-PR-04" },
+    { "nombre": "Reducción Consumo Energético per Cápita", "meta": "-5%", "frecuencia": "Anual", "doc": "SIG-PA-PR-05" },
+    { "nombre": "Tasa Accidentalidad Laboral", "meta": "<=2%", "frecuencia": "Anual", "doc": "SIG-PA-PR-06" },
+    { "nombre": "Cumplimiento Proveedores", "meta": ">=85%", "frecuencia": "Anual", "doc": "SIG-PA-PR-07" },
+    { "nombre": "Matriz de Riesgos Actualizada", "meta": "100%", "frecuencia": "Semestral", "doc": "SIG-PE-FO-01" },
+    { "nombre": "Cumplimiento Objetivos de Política", "meta": ">=90%", "frecuencia": "Semestral", "doc": "SIG-PE-PO-01" },
+    { "nombre": "Eficacia Controles de Riesgo", "meta": ">=85%", "frecuencia": "Trimestral", "doc": "SIG-PE-PR-01" },
+    { "nombre": "Tasa Deserción Estudiantil", "meta": "<=8%", "frecuencia": "Semestral", "doc": "SIG-PE-PR-01" },
+    { "nombre": "Cumplimiento Metas PDI", "meta": ">=90%", "frecuencia": "Semestral", "doc": "SIG-PE-PR-02" },
+    { "nombre": "Informes Auditoría a Tiempo", "meta": ">=95%", "frecuencia": "Anual", "doc": "SIG-PEV-FO-01" },
+    { "nombre": "Cierre Eficaz Hallazgos PMC", "meta": ">=90%", "frecuencia": "Semestral", "doc": "SIG-PEV-FO-02" },
+    { "nombre": "Eficacia Acciones Correctivas PMC", "meta": ">=90%", "frecuencia": "Semestral", "doc": "SIG-PEV-PR-02" },
+    { "nombre": "Cumplimiento Decisiones Revisión Dirección", "meta": ">=95%", "frecuencia": "Anual", "doc": "SIG-PEV-PR-03" },
+    { "nombre": "Syllabus Conformes Cargados", "meta": "100%", "frecuencia": "Semestral", "doc": "SIG-PM-FO-01" },
+    { "nombre": "Calidad Redacción RAPs", "meta": ">=90%", "frecuencia": "Semestral", "doc": "SIG-PM-IN-01" },
+    { "nombre": "Estandarización Aulas Virtuales", "meta": ">=98%", "frecuencia": "Semestral", "doc": "SIG-PM-IN-02" },
+    { "nombre": "Alineación RAPs Evaluados", "meta": ">=95%", "frecuencia": "Semestral", "doc": "SIG-PM-PR-01" },
+    { "nombre": "Disponibilidad Aulas Virtuales LMS", "meta": ">=99%", "frecuencia": "Mensual", "doc": "SIG-PM-PR-02" },
+    { "nombre": "Proyectos Investigativos Finalizados", "meta": ">=85%", "frecuencia": "Anual", "doc": "SIG-PM-PR-03" },
+    { "nombre": "Inserción Laboral Egresados", "meta": ">=80%", "frecuencia": "Anual", "doc": "SIG-PM-PR-04" },
+    { "nombre": "Cobertura Servicios Bienestar", "meta": ">=75%", "frecuencia": "Semestral", "doc": "SIG-PM-PR-05" },
+    { "nombre": "Movilidad Académica Efectiva", "meta": ">=15/año", "frecuencia": "Anual", "doc": "SIG-PM-PR-06" }
+  ],
+  "kpis_siac_base": [
+    { "nombre": "Coherencia PEI-PDI", "meta": ">=90%" },
+    { "nombre": "Difusión PEI", "meta": ">=80%" },
+    { "nombre": "Tasa de Titulación", "meta": ">=70%" },
+    { "nombre": "Tasa de Retención", "meta": ">=85%" },
+    { "nombre": "Evaluación Docente Positiva (>=4.0/5.0)", "meta": ">=85%" },
+    { "nombre": "Actualización Curricular bienal", "meta": "100%" },
+    { "nombre": "Resultados Saber Pro", "meta": "Media nacional (148 en 2025)" },
+    { "nombre": "Proyectos Activos Investigación", "meta": ">=5/año" },
+    { "nombre": "Producción Publicada indexada", "meta": ">=5/año" },
+    { "nombre": "Ponencias nacionales/internacionales", "meta": ">=8/año" },
+    { "nombre": "Semilleros Activos", "meta": ">=3" },
+    { "nombre": "Convenios Activos cooperación", "meta": ">=20" },
+    { "nombre": "Beneficiarios Extensión", "meta": ">=500/año" },
+    { "nombre": "Impacto Comunidades Rurales (municipios)", "meta": ">=5" },
+    { "nombre": "Empleabilidad Egresados en área", "meta": ">=70%" }
+  ],
+  "programas_en_construccion_docs": [
+    { "nombre": "Trabajo Social", "nivel": "Profesional Universitario", "modalidad": "Virtual", "creditos": 144, "duracion": "8 semestres", "fuente": "Acreditación_Alta Calidad/ESTUDIO_COMPARATIVO_Y_MALLA_UNIFICADA.md" },
+    { "nombre": "Mercadeo y Publicidad Digital / Marketing Digital", "nivel": "Profesional Universitario", "modalidad": "Registro Único (Presencial y Virtual)", "creditos": 144, "duracion": "8 semestres", "fuente": "Acreditación_Alta Calidad/Documentos maestros/Marketing Digital/RTA_SUBSANACION_MARKETING_DIGITAL_RAD27.md" },
+    { "nombre": "Especialización en Pedagogía y Didácticas Específicas", "nivel": "Especialización", "modalidad": "Presencial", "creditos": null, "duracion": null, "fuente": "Acreditación_Alta Calidad/presentación Vice/Comite academico especial 12 de junio de 2026 (2).xlsx" }
+  ],
+  "portal_autoevaluacion_existente": {
+    "ruta": "Acreditación_Alta Calidad/portal-autoevaluacion",
+    "stack": "SPA HTML5/CSS3/Vanilla JS + Chart.js + LocalStorage",
+    "reutilizable": "Estructura del banco de preguntas por 5 estamentos (148 preguntas: 31 est, 76 doc, 10 egr, 28 adm, 3 emp) sobre 12 factores CESU, previo saneamiento de referencias a 'química'.",
+    "no_reutilizable": "Almacenamiento LocalStorage (no comparte datos entre dispositivos) y contraseña hardcodeada ETO206/ETO2026 en dashboard.html."
+  },
+  "hallazgos_higiene_y_contradicciones": [
+    "PRIVACIDAD/HIGIENE: SIG-PE-MA-01_Manual_Integrado_SIG_SAAI.docx contiene texto personal ajeno al SGI en sección 2; NO ingestar ni copiar.",
+    "PLANTILLA EXTERNA: Instrumento Excel Acuerdo 01/2025 y portal-autoevaluacion/assets/js/questions.js contienen menciones a 'profesor de química' / 'Semana de la Química'; sanear antes de sembrar en BD.",
+    "NORMAS ISO DESACTUALIZADAS EN DOCS LOCALES: docs locales citan ISO 9001:2025 e ISO 14001:2025; la edición vigente real a dic-2026 es ISO 9001:2026 (16 sep 2026) e ISO 14001:2026 (15 abr 2026). ISO 45001:2018 sigue vigente.",
+    "CIFRAS POR CONCILIAR EN FASE 2: población estudiantil 2026-1 (664) vs 2026-2 (1.106); docentes 45 vs 54; permanencia total reportada 95% vs razón real 91.59% (664/725); Marketing Digital 21/48 cursos virtualizados (43.8%) vs 40 (100%); denominación Marketing Digital vs Mercadeo y Publicidad Digital.",
+    "VACÍOS: Cuadros Maestros CNA y Plantilla_Presupuesto_Integrada.xlsx están sin diligenciar; no hay cifras propias históricas de deserción en Bienestar (solo SPADIES nacional); 4 PPTX fallaron por rId y 1 manual SAT-V tiene CRC corrupto."
+  ],
+  "normativa_verificada_web_2026_12": {
+    "ISO_9001": { "edicion_vigente": "ISO 9001:2026", "publicada": "2026-09-16", "fecha_limite_transicion_2015": "2029-09-30", "fuente": "https://www.iso.org/ / tuv-sud / iso-9001-checklist.co.uk" },
+    "ISO_14001": { "edicion_vigente": "ISO 14001:2026", "publicada": "2026-04-15", "fecha_limite_transicion_2015": "2029-04-30", "fuente": "tuvsud.com / dnv.com / lrqa.com" },
+    "ISO_45001": { "edicion_vigente": "ISO 45001:2018 (con enmienda climática 2024)", "proxima": "ISO 45001:2027 en etapa DIS (votación cerró sep 2026, publicación prevista H1 2027)", "fuente": "dnv.com / sgs.com / glocalinsight.com" },
+    "Acuerdo_01_2025_CESU": { "publicado": "mayo 2025 (Diario Oficial 53.131)", "estructura": "12 factores de programa (incluye Factor 12 Aseguramiento de la Alta Calidad / SIAC), unidades académicas e institucional", "fuente": "cna.gov.co / mineducacion.gov.co" },
+    "Decreto_1330_2019": { "estructura": "6 condiciones institucionales + 9 condiciones de programa (compilado en Decreto 1075/2015)", "fuente": "mineducacion.gov.co / funcionpublica.gov.co" }
+  }
+}

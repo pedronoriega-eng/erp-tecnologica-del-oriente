@@ -1,0 +1,61 @@
+{
+  "skills": [
+    { "domain": "db_supabase_rls", "name": "supabase-postgres-best-practices", "path": "_research/skills/sickn33/skills/supabase-postgres-best-practices/SKILL.md", "license": "MIT" },
+    { "domain": "db_supabase_rls", "name": "supabase-production", "path": "_research/skills/sickn33/skills/supabase-production/SKILL.md", "license": "MIT" },
+    { "domain": "db_supabase_rls", "name": "postgres-best-practices", "path": "_research/skills/sickn33/skills/postgres-best-practices/SKILL.md", "license": "MIT" },
+    { "domain": "db_supabase_rls", "name": "postgresql", "path": "_research/skills/sickn33/skills/postgresql/SKILL.md", "license": "MIT" },
+    { "domain": "security_auth_rbac", "name": "api-security-best-practices", "path": "_research/skills/sickn33/skills/api-security-best-practices/SKILL.md", "license": "CC-BY-4.0" },
+    { "domain": "security_auth_rbac", "name": "database-security", "path": "_research/skills/sickn33/skills/database-security/SKILL.md", "license": "MIT" },
+    { "domain": "security_auth_rbac", "name": "broken-authentication", "path": "_research/skills/sickn33/skills/broken-authentication/SKILL.md", "license": "MIT" },
+    { "domain": "security_auth_rbac", "name": "marketplace-rbac-audit", "path": "_research/skills/sickn33/skills/marketplace-rbac-audit/SKILL.md", "license": "MIT" },
+    { "domain": "backend_fastapi", "name": "fastapi-pro", "path": "_research/skills/sickn33/skills/fastapi-pro/SKILL.md", "license": "MIT" },
+    { "domain": "backend_fastapi", "name": "python-fastapi-development", "path": "_research/skills/sickn33/skills/python-fastapi-development/SKILL.md", "license": "MIT" },
+    { "domain": "mcp_builder", "name": "mcp-builder", "path": "_research/skills/sickn33/skills/mcp-builder/SKILL.md", "license": "MIT" },
+    { "domain": "mcp_builder", "name": "mcp-server-security", "path": "_research/skills/sickn33/skills/mcp-server-security/SKILL.md", "license": "MIT" },
+    { "domain": "frontend_ui_stitch", "name": "stitch-ui-design", "path": "_research/skills/sickn33/skills/stitch-ui-design/SKILL.md", "license": "MIT" },
+    { "domain": "frontend_ui_stitch", "name": "stitch-loop", "path": "_research/skills/sickn33/skills/stitch-loop/SKILL.md", "license": "Apache-2.0" },
+    { "domain": "frontend_ui_stitch", "name": "tailwind-design-system", "path": "_research/skills/sickn33/skills/tailwind-design-system/SKILL.md", "license": "MIT" },
+    { "domain": "frontend_ui_stitch", "name": "react-patterns", "path": "_research/skills/sickn33/skills/react-patterns/SKILL.md", "license": "MIT" },
+    { "domain": "qa_playwright_pytest", "name": "e2e-testing", "path": "_research/skills/sickn33/skills/e2e-testing/SKILL.md", "license": "MIT" },
+    { "domain": "qa_playwright_pytest", "name": "pytest-skill", "path": "_research/skills/sickn33/skills/pytest-skill/SKILL.md", "license": "MIT" },
+    { "domain": "ci_github_docker", "name": "github-actions", "path": "_research/skills/sickn33/skills/github-actions/SKILL.md", "license": "MIT" },
+    { "domain": "ci_github_docker", "name": "docker-expert", "path": "_research/skills/sickn33/skills/docker-expert/SKILL.md", "license": "MIT" },
+    { "domain": "arch_privacy_iso", "name": "architecture", "path": "_research/skills/sickn33/skills/architecture/SKILL.md", "license": "MIT" },
+    { "domain": "heilcheng_refs", "name": "anthropics/mcp-builder", "url": "https://github.com/anthropics/skills/tree/main/skills/mcp-builder", "license": "MIT (lista)" },
+    { "domain": "heilcheng_refs", "name": "openai/playwright", "url": "https://github.com/openai/skills/tree/main/skills/.curated/playwright", "license": "MIT (lista)" },
+    { "domain": "heilcheng_refs", "name": "anthropics/webapp-testing", "url": "https://github.com/anthropics/skills/tree/main/skills/webapp-testing", "license": "MIT (lista)" }
+  ],
+  "programas": [
+    { "nombre": "Administración de Empresas - Virtual", "nivel": "Profesional Universitario", "modalidad": "Virtual", "snies": "115833", "creditos": 158, "duracion": "9 semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/administracion-de-empresas-virtual/" },
+    { "nombre": "Administración de Empresas", "nivel": "Profesional Universitario", "modalidad": "Presencial", "snies": "108445", "creditos": 158, "duracion": "9 semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/administracion-de-empresas/" },
+    { "nombre": "Derecho - Virtual", "nivel": "Profesional Universitario", "modalidad": "Virtual", "snies": "119385", "creditos": 159, "duracion": "9 semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/derecho-virtual/" },
+    { "nombre": "Especialización en Gerencia de Proyectos Virtual", "nivel": "Especialización", "modalidad": "Virtual", "snies": "118858", "creditos": 24, "duracion": "2 Semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/especializacion-en-gerencia-de-proyectos-virtual/" },
+    { "nombre": "Especialización en Gerencia de Proyectos", "nivel": "Especialización", "modalidad": "Presencial", "snies": "103745", "creditos": 28, "duracion": "2 Semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/especializacion-en-gerencia-de-proyectos/" },
+    { "nombre": "Especialización en Gerencia Integral del Riesgo, Seguridad y Salud en el Trabajo", "nivel": "Especialización", "modalidad": "Presencial", "snies": "110536", "creditos": 30, "duracion": "3 Cuatrimestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/especializacion-en-gerencia-integral-del-riesgo-seguridad-y-salud-en-el-trabajo/" },
+    { "nombre": "Especialización en Innovación Educativa en Entornos Virtuales - Virtual", "nivel": "Especialización", "modalidad": "Virtual", "snies": null, "creditos": 24, "duracion": "2 Semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/especializacion-en-innovacion-educativa-en-entornos-virtuales-de-aprendizaje-virtual/" },
+    { "nombre": "Especialización en Inteligencia de Negocios y Analítica de Datos - Virtual", "nivel": "Especialización", "modalidad": "Virtual", "snies": "118755", "creditos": 24, "duracion": "2 Semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/especializacion-en-inteligencia-de-negocios-y-analitica-de-datos/" },
+    { "nombre": "Especialización en Seguridad y Salud en el Trabajo - Virtual", "nivel": "Especialización", "modalidad": "Virtual", "snies": "118070", "creditos": 24, "duracion": "2 Semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/especializacion-gestion-de-la-seguridad-y-salud-en-el-trabajo-virtual/" },
+    { "nombre": "Ingeniería de Software - Virtual", "nivel": "Profesional Universitario", "modalidad": "Virtual", "snies": "118074", "creditos": 144, "duracion": "8 semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/ingenieria-de-software-virtual/" },
+    { "nombre": "Ingeniería Industrial - Virtual", "nivel": "Profesional Universitario", "modalidad": "Virtual", "snies": null, "creditos": 144, "duracion": "8 semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/ingenieria-industrial-virtual/" },
+    { "nombre": "Licenciatura en Educación Infantil - Virtual", "nivel": "Profesional Universitario (Licenciatura)", "modalidad": "Virtual", "snies": "115854", "creditos": 145, "duracion": "9 semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/licenciatura-en-educacion-infantil-virtual/" },
+    { "nombre": "Licenciatura en Educación Infantil", "nivel": "Profesional Universitario (Licenciatura)", "modalidad": "Presencial", "snies": "116357", "creditos": 145, "duracion": "9 semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/licenciatura-en-educacion-infantil/" },
+    { "nombre": "Seguridad y Salud en el Trabajo - Virtual", "nivel": "Profesional Universitario", "modalidad": "Virtual", "snies": "118713", "creditos": 155, "duracion": "9 semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/seguridad-y-salud-en-el-trabajo-virtual/" },
+    { "nombre": "Seguridad y Salud en el Trabajo", "nivel": "Profesional Universitario", "modalidad": "Presencial", "snies": "106177", "creditos": 155, "duracion": "9 semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/seguridad-y-salud-en-el-trabajo/" },
+    { "nombre": "Técnico profesional en higiene y seguridad en el trabajo", "nivel": "Técnico Profesional", "modalidad": "Presencial", "snies": "103527", "creditos": 62, "duracion": "4 semestres", "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/tecnica-profesional-en-higiene-y-seguridad-en-el-trabajo/" }
+  ],
+  "artefactos_stitch": [
+    { "status": "autenticado_existente_referencia", "project_id": "projects/13972007791196135191", "title": "Centro de Servicio al Estudiante TO", "theme": "LIGHT Outfit/Inter #0f172a #ea580c" },
+    { "status": "autenticado_existente_referencia", "project_id": "projects/4788757943277724845", "title": "Portal Registro Calificado ETO", "theme": "LIGHT Hanken Grotesk/Inter #f39200" },
+    { "status": "autenticado_existente_referencia", "project_id": "projects/5903446910102868920", "title": "Portal de Registro Calificado 1330", "theme": "LIGHT Montserrat/Inter #f39200" }
+  ],
+  "fuentes": [
+    "https://github.com/heilcheng/awesome-agent-skills (MIT, 483 README links)",
+    "https://github.com/sickn33/agentic-awesome-skills (MIT, 12.323 SKILL.md, 3.900 únicos)",
+    "https://github.com/openeducat/openeducat_erp (14 módulos, 70 entidades)",
+    "https://github.com/UniTime/unitime (sparse model/, 221 entidades base, 44 clave)",
+    "https://github.com/UniTime/cpsolver (24 restricciones, 46 criterios)",
+    "https://github.com/morluto/rea (MIT, MCP/CLI para ingeniería inversa binarios/apps/web)",
+    "https://tecnologicadeloriente.edu.co/oferta-academica/ (16 programas)",
+    "Acreditación_Alta Calidad/ (1.959 archivos indexados, 1 .env excluido)"
+  ]
+}

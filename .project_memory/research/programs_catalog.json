@@ -1,0 +1,328 @@
+{
+  "base_url": "https://tecnologicadeloriente.edu.co/oferta-academica/",
+  "extracted_at": "2026-12-21",
+  "programs_extracted": 16,
+  "programs": [
+    {
+      "nombre": "Administración de Empresas - Virtual",
+      "nivel": "Profesional Universitario",
+      "nivel_en_pagina": null,
+      "modalidad": "Virtual",
+      "snies": "115833",
+      "resolucion_rc": null,
+      "creditos": 158,
+      "duracion": "9 semestres",
+      "sede": null,
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este pregrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Pregrado-Plan-de-estudios-Administracion-Empresas-virtual.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/administracion-de-empresas-virtual/"
+    },
+    {
+      "nombre": "Administración de Empresas",
+      "nivel": "Profesional Universitario",
+      "nivel_en_pagina": null,
+      "modalidad": "Presencial (inferido por ausencia de etiqueta Virtual en URL; verificar)",
+      "snies": "108445",
+      "resolucion_rc": null,
+      "creditos": 158,
+      "duracion": "9 semestres",
+      "sede": "Bucaramanga",
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este pregrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Pregrado-Plan-de-estudios-Administracion-empresas-presencial.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/administracion-de-empresas/"
+    },
+    {
+      "nombre": "Derecho - Virtual",
+      "nivel": "Profesional Universitario",
+      "nivel_en_pagina": null,
+      "modalidad": "Virtual",
+      "snies": "119385",
+      "resolucion_rc": null,
+      "creditos": 159,
+      "duracion": "9 semestres",
+      "sede": null,
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este pregrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Pregrado-Plan-de-estudios-Derecho.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/derecho-virtual/"
+    },
+    {
+      "nombre": "Especialización en Gerencia de Proyectos Virtual",
+      "nivel": "Especialización",
+      "nivel_en_pagina": null,
+      "modalidad": "Virtual",
+      "snies": "118858",
+      "resolucion_rc": null,
+      "creditos": 24,
+      "duracion": "2 Semestres",
+      "sede": null,
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este posgrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Posgrado-Plan-de-estudios-Gerencia-de-Proyectos-Virtual.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/especializacion-en-gerencia-de-proyectos-virtual/"
+    },
+    {
+      "nombre": "Especialización en Gerencia de Proyectos",
+      "nivel": "Especialización",
+      "nivel_en_pagina": null,
+      "modalidad": "Presencial",
+      "snies": "103745",
+      "resolucion_rc": null,
+      "creditos": 28,
+      "duracion": "2 Semestres",
+      "sede": "Bucaramanga",
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este posgrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Posgrado-Plan-de-estudios-Gerencia-de-Proyectos-Presencial.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/especializacion-en-gerencia-de-proyectos/"
+    },
+    {
+      "nombre": "Especialización en Gerencia Integral del Riesgo, Seguridad y Salud en el Trabajo",
+      "nivel": "Especialización",
+      "nivel_en_pagina": null,
+      "modalidad": "Presencial",
+      "snies": "110536",
+      "resolucion_rc": "908 de 2025",
+      "creditos": 30,
+      "duracion": "3 Cuatrimestres",
+      "sede": "Bucaramanga",
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este posgrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Posgrado-Plan-de-estudios-Gerencia-Integral-del-Riesgo-Seguridad-Salud.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/especializacion-en-gerencia-integral-del-riesgo-seguridad-y-salud-en-el-trabajo/"
+    },
+    {
+      "nombre": "Especialización en Innovación Educativa en Entornos Virtuales - Virtual",
+      "nivel": "Especialización",
+      "nivel_en_pagina": null,
+      "modalidad": "Virtual",
+      "snies": null,
+      "resolucion_rc": null,
+      "creditos": 24,
+      "duracion": "2 Semestres",
+      "sede": null,
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este posgrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Posgrado-Plan-de-estudios-Innovacion-Educativa-en-Entornos-Virtuales.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/especializacion-en-innovacion-educativa-en-entornos-virtuales-de-aprendizaje-virtual/"
+    },
+    {
+      "nombre": "Especialización en Inteligencia de Negocios y Analítica de Datos - Virtual",
+      "nivel": "Especialización",
+      "nivel_en_pagina": null,
+      "modalidad": "Virtual",
+      "snies": "118755",
+      "resolucion_rc": "2680 del 5 de Agosto de 1998",
+      "creditos": 24,
+      "duracion": "2 Semestres",
+      "sede": null,
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este posgrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Posgrado-Plan-de-estudios-Inteligencia-de-negocios.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/especializacion-en-inteligencia-de-negocios-y-analitica-de-datos/"
+    },
+    {
+      "nombre": "Especialización en Seguridad y Salud en el Trabajo - Virtual",
+      "nivel": "Especialización",
+      "nivel_en_pagina": null,
+      "modalidad": "Virtual",
+      "snies": "118070",
+      "resolucion_rc": "312 de 2019",
+      "creditos": 24,
+      "duracion": "2 Semestres",
+      "sede": null,
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este posgrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Posgrado-Plan-de-estudios-Gestion-de-la-Seguridad-y-Salud-en-el-Trabajo-virtual.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/especializacion-gestion-de-la-seguridad-y-salud-en-el-trabajo-virtual/"
+    },
+    {
+      "nombre": "Ingeniería de Software - Virtual",
+      "nivel": "Profesional Universitario",
+      "nivel_en_pagina": null,
+      "modalidad": "Virtual",
+      "snies": "118074",
+      "resolucion_rc": null,
+      "creditos": 144,
+      "duracion": "8 semestres",
+      "sede": null,
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este pregrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Pregrado-Plan-de-estudios-Ingenieria-de-software-virtual.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/ingenieria-de-software-virtual/"
+    },
+    {
+      "nombre": "Ingeniería Industrial - Virtual",
+      "nivel": "Profesional Universitario",
+      "nivel_en_pagina": null,
+      "modalidad": "Virtual",
+      "snies": null,
+      "resolucion_rc": null,
+      "creditos": 144,
+      "duracion": "8 semestres",
+      "sede": null,
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este pregrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Pregrado-Plan-de-estudios-Ingenieria-Industrial-virtual.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/ingenieria-industrial-virtual/"
+    },
+    {
+      "nombre": "Licenciatura en Educación Infantil - Virtual",
+      "nivel": "Profesional Universitario (Licenciatura)",
+      "nivel_en_pagina": null,
+      "modalidad": "Virtual",
+      "snies": "115854",
+      "resolucion_rc": "2680 del 5 de Agosto de 1998",
+      "creditos": 145,
+      "duracion": "9 semestres",
+      "sede": null,
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este pregrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Pregrado-Plan-de-estudios-Licenciatura-educacion-infantil-virtual.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/licenciatura-en-educacion-infantil-virtual/"
+    },
+    {
+      "nombre": "Licenciatura en Educación Infantil",
+      "nivel": "Profesional Universitario (Licenciatura)",
+      "nivel_en_pagina": null,
+      "modalidad": "Presencial",
+      "snies": "116357",
+      "resolucion_rc": null,
+      "creditos": 145,
+      "duracion": "9 semestres",
+      "sede": "Bucaramanga",
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este pregrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Pregrado-Plan-de-estudios-licenciatura-educacion-infantil-presencial.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/licenciatura-en-educacion-infantil/"
+    },
+    {
+      "nombre": "Seguridad y Salud en el Trabajo - Virtual",
+      "nivel": "Profesional Universitario",
+      "nivel_en_pagina": null,
+      "modalidad": "Virtual",
+      "snies": "118713",
+      "resolucion_rc": null,
+      "creditos": 155,
+      "duracion": "9 semestres",
+      "sede": null,
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este pregrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Pregrado-Plan-de-estudios-seguridad-salud-en-el-trabajo-Virtual.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/seguridad-y-salud-en-el-trabajo-virtual/"
+    },
+    {
+      "nombre": "Seguridad y Salud en el Trabajo",
+      "nivel": "Profesional Universitario",
+      "nivel_en_pagina": null,
+      "modalidad": "Presencial",
+      "snies": "106177",
+      "resolucion_rc": null,
+      "creditos": 155,
+      "duracion": "9 semestres",
+      "sede": "Bucaramanga",
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este pregrado",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Pregrado-Plan-de-estudios-seguridad-salud-en-el-trabajo-presencial.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/seguridad-y-salud-en-el-trabajo/"
+    },
+    {
+      "nombre": "Técnico profesional en higiene y seguridad en el trabajo",
+      "nivel": "Técnico Profesional",
+      "nivel_en_pagina": null,
+      "modalidad": "Presencial",
+      "snies": "103527",
+      "resolucion_rc": null,
+      "creditos": 62,
+      "duracion": "4 semestres",
+      "sede": "Bucaramanga",
+      "plan_estudios_status": "pdf_vinculado",
+      "semestres_detectados_html": 0,
+      "pdfs_malla": [
+        {
+          "texto": "Conoce más de este técnico",
+          "url": "https://tecnologicadeloriente.edu.co/wp-content/uploads/2026/12/Tecnico-Plan-de-estudios-higiene-y-seguridad-en-el-trabajo.pdf"
+        }
+      ],
+      "url_fuente": "https://tecnologicadeloriente.edu.co/oferta-academica/tecnica-profesional-en-higiene-y-seguridad-en-el-trabajo/"
+    }
+  ],
+  "nota_asignaturas": "Las asignaturas detalladas por semestre se cruzan con Diseño curricular / Documentos maestros cuando no están en HTML o están en PDF."
+}
