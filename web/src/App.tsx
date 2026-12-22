@@ -8,6 +8,7 @@ import { LoginPage } from './pages/LoginPage'
 import { MatriculasPage } from './pages/MatriculasPage'
 import { OfertaOrToolsPage } from './pages/OfertaOrToolsPage'
 import { PortalCargaPage } from './pages/PortalCargaPage'
+import { ProcedimientosPage } from './pages/ProcedimientosPage'
 import { SiacSgiPdiPage } from './pages/SiacSgiPdiPage'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -79,6 +80,14 @@ export function App() {
             element={
               <ProtectedRoute>
                 <MatriculasPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/procedimientos"
+            element={
+              <ProtectedRoute>
+                <ProcedimientosPage />
               </ProtectedRoute>
             }
           />

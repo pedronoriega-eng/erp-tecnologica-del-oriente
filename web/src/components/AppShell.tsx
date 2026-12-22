@@ -20,6 +20,7 @@ const NAV_ITEMS = [
   { to: '/oferta', label: 'Oferta y Horarios', icon: CalendarClock },
   { to: '/siac-sgi', label: 'SIAC · SGI · PDI', icon: FileCheck2 },
   { to: '/matriculas', label: 'Matrículas 2027–2030', icon: Users },
+  { to: '/procedimientos', label: 'Procesos y Guías', icon: BookOpen },
   { to: '/auditoria', label: 'Auditoría y Habeas Data', icon: ShieldCheck },
 ]
 
