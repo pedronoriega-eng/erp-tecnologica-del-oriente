@@ -4,6 +4,7 @@ Acreditación_Alta Calidad/
 *.env
 .venv/
 node_modules/
+web/dist/
 __pycache__/
 *.pyc
 credentials_*.md

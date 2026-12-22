@@ -76,6 +76,13 @@
       "failed_attempt_summary": "El teardown de `test_api_integration.py` intentó borrar usuarios de prueba con `DELETE FROM public.users`, fallando por el trigger inmutable de `audit_logs` (`ON DELETE SET NULL`).",
       "error_root_cause": "La política append-only de `audit_logs` impide cualquier UPDATE/DELETE indirecto causado por cascadas de FK.",
       "corrective_strategy": "Usar correos fijos idempotentes (`test.e2e.<rol>@erp.tecnologicadeloriente.edu.co`) y desactivarlos (`is_active = false`) en teardown sin tocar `audit_logs`, conservando intacta la inmutabilidad del registro de auditoría."
+    },
+    {
+      "id": "EP-008",
+      "stage": "FASE_4_3",
+      "failed_attempt_summary": "El script `scripts/run_local_ci.ps1` falló en Windows PowerShell 5.1 por caracteres acentuados en UTF-8 sin BOM.",
+      "error_root_cause": "PowerShell 5.1 interpreta archivos sin BOM usando ANSI (Windows-1252), corrompiendo comillas adyacentes a tildes.",
+      "corrective_strategy": "Mantener textos ASCII seguros dentro de scripts `.ps1` y validar la sintaxis con `[System.Management.Automation.Language.Parser]::ParseFile`."
     }
   ],
   "attempt_history": [
@@ -114,10 +121,18 @@
     {
       "stage": "FASE_4_ACT_4_2",
       "tier": "HIGH",
-      "commit": "feat(fase-4.2)",
+      "commit": "69f59c5",
       "score": 0.97,
       "status": "approved",
       "evidence": "FastAPI (29 rutas OpenAPI 1.1.0 + SSE /api/v1/dashboard/stream + storage local SHA-256), solver OR-Tools CP-SAT, servidor FastMCP (6 herramientas sin PII), scripts/run_local_ci.ps1 y scripts/start_local.ps1; CI local en verde: 15/15 pytest en 10.71s (LOCAL_CI_EXIT=0)."
+    },
+    {
+      "stage": "FASE_4_ACT_4_3",
+      "tier": "LOW",
+      "commit": "feat(fase-4.3)",
+      "score": 0.96,
+      "status": "approved",
+      "evidence": "Frontend React 19 + TypeScript estricto + Vite + Tailwind CSS v4 + Recharts en web/ (Login, Cambio de clave + Habeas Data, Dashboard en Tiempo Real vía SSE, Portal de Carga SHA-256, Oferta OR-Tools, Matriz SIAC/SGI/PDI, Matrículas masivas y Auditoría/ARCO). CI local completo en verde: 15/15 pytest + tsc/vite build en 3.40s (LOCAL_CI_EXIT=0)."
     }
   ]
 }
