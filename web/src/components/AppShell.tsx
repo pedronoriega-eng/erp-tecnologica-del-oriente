@@ -3,6 +3,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import {
   Activity,
   BookOpen,
+  Briefcase,
   CalendarClock,
   FileCheck2,
   LogOut,
@@ -21,6 +22,7 @@ const NAV_ITEMS = [
   { to: '/siac-sgi', label: 'SIAC · SGI · PDI', icon: FileCheck2 },
   { to: '/matriculas', label: 'Matrículas 2027–2030', icon: Users },
   { to: '/procedimientos', label: 'Procesos y Guías', icon: BookOpen },
+  { to: '/organigrama', label: 'Organigrama y Cargos', icon: Briefcase },
   { to: '/auditoria', label: 'Auditoría y Habeas Data', icon: ShieldCheck },
 ]
 

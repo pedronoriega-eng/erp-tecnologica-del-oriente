@@ -7,6 +7,7 @@ import { DashboardPage } from './pages/DashboardPage'
 import { LoginPage } from './pages/LoginPage'
 import { MatriculasPage } from './pages/MatriculasPage'
 import { OfertaOrToolsPage } from './pages/OfertaOrToolsPage'
+import { OrganigramaGestionPage } from './pages/OrganigramaGestionPage'
 import { PortalCargaPage } from './pages/PortalCargaPage'
 import { ProcedimientosPage } from './pages/ProcedimientosPage'
 import { SiacSgiPdiPage } from './pages/SiacSgiPdiPage'
@@ -88,6 +89,14 @@ export function App() {
             element={
               <ProtectedRoute>
                 <ProcedimientosPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/organigrama"
+            element={
+              <ProtectedRoute>
+                <OrganigramaGestionPage />
               </ProtectedRoute>
             }
           />
