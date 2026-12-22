@@ -1,33 +1,32 @@
-# Memory Handoff #3 — ERP Tecnológica del Oriente
+# Memory Handoff #4.1 — ERP Tecnológica del Oriente
 
 ## Estado actual
-- **Fase completada:** `FASE_3_PLAN` (Act 3.1 Google Stitch + Act 3.2 contratos SQL/OpenAPI/MCP).
-- **Commits previos:** `f7ecdcf` (Fase 1), `cd8b29b` (Fase 2).
-- **Siguiente actividad exacta:** `4.1` — Construcción modular (seeds/migraciones PostgreSQL con 9 roles, 16 programas vigentes + 3 en trámite, 48 KPIs, 25 cuentas con hashes Argon2id y cambio de clave en primer ingreso).
-- **Avance estimado:** 60 %.
+- **Fase en curso:** `FASE_4_EXECUTE` — **Act 4.1 completada y verificada en PostgreSQL 15 real**.
+- **Commits previos:** `f7ecdcf` (Fase 1), `cd8b29b` (Fase 2), `9b49a21` (Fase 3).
+- **Siguiente actividad exacta:** `4.2` — Backend FastAPI (23 rutas de `contracts/openapi.yaml`), motor **OR-Tools CP-SAT** (`scheduler/`) y servidor **FastMCP** (`mcp/erp_to_mcp/`) + suite `pytest`.
+- **Avance estimado:** 70 %.
 
-## Artefactos cerrados en Fase 3
-1. **Google Stitch (`https://stitch.google.com/u/1/`):**
-   - Proyecto: `projects/4300676001313299052` (*ERP Integral Tecnológica del Oriente*)
-   - Design System: `assets/6942850409043938191` (`#f39200` / `#0f172a`, Hanken Grotesk + Inter, `LIGHT`, `ROUND_EIGHT`)
-   - **5 pantallas DESKTOP generadas:**
-     1. `login` → `d440270ef93749428af1a4f541be7032`
-     2. `dashboard-realtime` → `73adc595e19f40c2bbb0c2f601f4ff12`
-     3. `portal-carga` → `70cc50dcba5d4ce2b7db995d63d6caaf`
-     4. `oferta-ortools` → `beb78fde947f46e89e1e37dd1a282f1a`
-     5. `siac-sgi` → `b6cc9a4fce2b4f798f539998bd3f85a1`
-   - Especificaciones exportadas: `.stitch/DESIGN.md`, `.stitch/SITE.md`, `.project_memory/STITCH_SPECS.json`.
-   - **Advertencia:** en el prototipo visual de Stitch algunos créditos de la tabla de ejemplo difieren de `programs_catalog.json`. En Fase 4 el frontend lee **solo** datos reales desde BD/API.
-2. **Contratos congelados y validados:**
-   - `db/schema.sql` (**v1.0.0**, 1.014 líneas, 34 tablas, 38 políticas RLS forzadas, 4 triggers incluyendo cadena SHA-256 inmutable en `audit_logs` y recálculo inmediato en `kpi_snapshots` -> `supabase_realtime`, SHA-256 `4c9136d57bb4864647b264bfb95f75fef4897fc7bbc42e75a04850f77f2f5414`).
-   - `contracts/openapi.yaml` (OpenAPI 3.1.0, 23 paths, 9 schemas, validado con PyYAML).
-   - `contracts/mcp.json` (`erp-to-mcp` v1.0.0, 5 herramientas solo lectura/simulación sin PII, validado JSON).
+## Reglas operativas del usuario (obligatorias)
+1. **IDIOMA:** hablarle **SIEMPRE** al usuario en **español de Colombia natural**.
+2. **MODELOS ANTES DE CADA FASE:** antes de arrancar cualquier fase o sub-actividad, indicar explícitamente el **modelo Gemini recomendado** y preguntar antes de ejecutar.
+3. **Plan 100 % Gemini (sin cuota de Claude):**
+   - Act 4.1 → `Gemini 4 Neon (Medium)` (hecho)
+   - Act 4.2 → **`Gemini 4 Neon (High)`**
+   - Act 4.3 → **`Gemini 4 Hydrogen`** (componentes UI) + **`Gemini 4 Neon (Medium)`** (auth y tiempo real)
+   - Fase 5 → **`Gemini 4 Neon (High)`** (o `Gemini 4 Carbon` para revisión masiva de logs)
+
+## Verificado en Act 4.1
+- **Docker PostgreSQL 15:** `docker-compose.yml` (`postgres:15-alpine`, puerto `54322:5432`, volumen `erp_to_pgdata`).
+  - *Nota del entorno Windows:* al finalizar un comando de PowerShell, Antigravity cierra procesos hijos iniciados en esa sesión; cuando se necesite correr pruebas contra `erp_to_postgres`, abrir Docker Desktop o iniciarlo dentro de la misma ejecución.
+- **Esquema aplicado sin cambios:** `db/schema.sql` v1.0.0 (`SHA-256: 4c9136d57bb4864647b264bfb95f75fef4897fc7bbc42e75a04850f77f2f5414`), 34 tablas, 38 políticas RLS forzadas, 4 triggers.
+- **Rol de aplicación sin privilegios:** `db/init_app_role.sql` (`erp_app_user`, `NOSUPERUSER`, `NOBYPASSRLS`, sin `UPDATE`/`DELETE` en `audit_logs`).
+- **Sembrado idempotente (`db/seed.py`):** 9 roles, 3 escuelas, 20 programas (16 vigentes web + 3 en trámite + 1 proyección Maestría), 14 centros de costos, 4 periodos (`2026-2-M1-N1` activo), 3 perfiles docentes (`TC`, `MT`, `catedra`), grupo `COLLEGIUM` + 3 semilleros (`IDEPI`, `SAIF`, `GESTONOVA`), **48 KPIs** + snapshots, **148 preguntas saneadas (0 residuos de química)**, **25 cuentas Argon2id** (`must_change_password = true`).
+- **Credenciales iniciales:** guardadas **únicamente** en `credentials_initial_local.md` (ignorado por Git).
+- **Pruebas reales (`pytest -v tests/test_db_rls_triggers.py`):** **4 passed in 0.45s** (conteos y saneamiento, trigger en vivo a `kpi_snapshots`, bloqueo RLS cruzado entre programas, e inmutabilidad + cadena SHA-256 en `audit_logs`).
 
 ## Prohibiciones activas
-- **IDIOMA OBLIGATORIO:** hablarle **SIEMPRE** al usuario en **español de Colombia natural**.
 - **NO abrir, leer ni copiar** ningún archivo `.env`.
-- **NO guardar** contraseñas en texto plano en Git (las 25 iniciales se generan en Fase 4 solo como hashes Argon2id en BD + entrega fuera de Git en `credentials_initial_local.md`).
+- **NO subir a Git** `credentials_initial_local.md`, `.env`, `.venv/`, `_research/` ni `Acreditación_Alta Calidad/`.
 - **NO reutilizar** `LocalStorage` ni `ETO206`/`ETO2026` de `portal-autoevaluacion`.
 - **NO ingestar** el texto personal ajeno al SGI de `SIG-PE-MA-01`.
-- **NO sembrar** encuestas con residuos de `"profesor de química"` sin sanearlas antes.
-- **NO versionar** `_research/` ni `Acreditación_Alta Calidad/`.
+- **NO copiar código** de `openeducat_erp` (LGPL-3) ni `UniTime` (clean-room).

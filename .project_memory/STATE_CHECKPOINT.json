@@ -1,58 +1,55 @@
 {
-  "fase_actual": "FASE_3_PLAN",
-  "estado": "FASE_3_COMPLETED_PENDING_FASE_4",
-  "actividad_completada": "3.2",
-  "siguiente_actividad_exacta": "4.1",
+  "fase_actual": "FASE_4_EXECUTE",
+  "estado": "ACT_4_1_COMPLETED",
+  "actividad_completada": "4.1",
+  "siguiente_actividad_exacta": "4.2",
   "archivos_generados": [
-    ".gitignore",
-    ".stitch/DESIGN.md",
-    ".stitch/SITE.md",
-    ".project_memory/STITCH_SPECS.json",
+    "docker-compose.yml",
+    ".env.example",
     "db/schema.sql",
-    "contracts/openapi.yaml",
-    "contracts/mcp.json",
+    "db/init_app_role.sql",
+    "db/seed.py",
+    "tests/test_db_rls_triggers.py",
     ".project_memory/STATE_CHECKPOINT.json",
-    ".project_memory/MEMORY_HANDOFF.md",
-    ".project_memory/EVIDENCE_AND_SKILLS_INDEX.json",
-    ".project_memory/DECISIONS_LOG.md"
+    ".project_memory/MEMORY_HANDOFF.md"
+  ],
+  "archivos_locales_no_versionados": [
+    "credentials_initial_local.md (ignorado por Git, 25 credenciales temporales Argon2id)"
   ],
   "esquema_bd_version": "1.0.0",
   "esquema_bd_sha256": "4c9136d57bb4864647b264bfb95f75fef4897fc7bbc42e75a04850f77f2f5414",
   "contratos_vigentes": [
-    "db/schema.sql (v1.0.0, 34 tablas, 38 políticas RLS, 4 triggers)",
+    "db/schema.sql (v1.0.0, 34 tablas, 38 políticas RLS, 4 triggers — PROBADO en Postgres 15)",
     "contracts/openapi.yaml (OpenAPI 3.1.0, 23 paths, 9 schemas)",
     "contracts/mcp.json (erp-to-mcp v1.0.0, 5 herramientas sin PII)"
   ],
-  "stitch": {
-    "project_id": "4300676001313299052",
-    "design_system_id": "assets/6942850409043938191",
-    "screens_count": 5
+  "pruebas_act_4_1": {
+    "suite": "tests/test_db_rls_triggers.py",
+    "resultado": "4 passed in 0.45s",
+    "verificado": [
+      "conteos reales y 0 residuos de química en 148 preguntas",
+      "trigger PL/pgSQL hacia kpi_snapshots (45/48 = 93.75%, verde)",
+      "aislamiento negativo RLS cruzado entre programas con erp_app_user (NOBYPASSRLS)",
+      "audit_logs inmutable (UPDATE/DELETE rechazados) y cadena SHA-256 válida"
+    ]
   },
   "pendientes_bloqueantes": [
-    "Conectar URL/keys del proyecto Supabase Free en Fase 4 (o levantar Postgres local en Docker para pruebas E2E antes de desplegar)",
-    "Conciliar en operación DISC-01..DISC-04 y nómina total para Res. 0312 (60 vs 21 estándares)",
-    "Iniciar Fase 4 (EXECUTE): migraciones/seeds Argon2id (Act 4.1), FastAPI + OR-Tools + FastMCP (Act 4.2) y Frontend React/TS + Realtime (Act 4.3)"
+    "Conectar URL/keys del proyecto Supabase Free cuando el usuario quiera publicar en la nube",
+    "Antes de arrancar Act 4.2: indicar modelo Gemini recomendado (Gemini 4 Neon High) y esperar confirmación del usuario"
   ],
-  "porcentaje_avance": 60,
+  "porcentaje_avance": 70,
   "decisiones_aprobadas": {
     "idioma_usuario": "SIEMPRE español de Colombia natural",
+    "regla_modelos": "Antes de arrancar cada fase o sub-actividad, indicar el modelo Gemini recomendado y esperar confirmación",
+    "estrategia_100_gemini": {
+      "4.1": "Gemini 4 Neon (Medium)",
+      "4.2": "Gemini 4 Neon (High)",
+      "4.3": "Gemini 4 Hydrogen (UI) + Gemini 4 Neon (Medium) (auth y realtime)",
+      "5": "Gemini 4 Neon (High) / Gemini 4 Carbon (auditoría logs)"
+    },
     "bd_y_hosting": "Supabase Free en la nube (Postgres + RLS + Realtime + Storage + Auth)",
-    "motor_horarios": "Solver propio en Python con OR-Tools (Apache-2.0) replicando restricciones de UniTime (UniTime original NO se despliega)",
-    "roles_9": [
-      "Administrador",
-      "Rectoría",
-      "Vicerrectoría Académica",
-      "Planeación/Plan de Desarrollo",
-      "Calidad/SIAC-SGI",
-      "Coordinaciones de Programa",
-      "Investigación",
-      "Extensión y Proyección Social",
-      "Bienestar Institucional"
-    ],
-    "cuentas_iniciales": "25 cuentas planificadas (9 procesos/dirección + 16 programas vigentes)",
-    "google_stitch_url": "https://stitch.google.com/u/1/",
-    "stitch_mcp_autenticado": true,
-    "clean_room": "Tomar modelos de datos y lógica, nunca copiar código de openeducat (LGPL-3) ni UniTime"
+    "motor_horarios": "Solver propio en Python con OR-Tools (Apache-2.0) replicando restricciones de UniTime",
+    "google_stitch_url": "https://stitch.google.com/u/1/"
   },
-  "updated_at": "2026-12-21T23:08:00-05:00"
+  "updated_at": "2026-12-21T23:24:00-05:00"
 }
