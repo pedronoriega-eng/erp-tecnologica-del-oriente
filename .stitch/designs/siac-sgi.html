@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+
+<html lang="es-CO"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Matriz SIAC-SGI y Planes de Mejoramiento (F-SIAC-03) — ERP Integral Tecnológica del Oriente</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#f39200",
+            "background-light": "#f8f7f5",
+            "background-dark": "#231b0f",
+          },
+          fontFamily: {
+            "display": ["Public Sans"],
+            "headline": ["Hanken Grotesk", "sans-serif"],
+            "body": ["Inter", "sans-serif"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-headline {
+      font-family: 'Hanken Grotesk', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+<div class="flex min-h-screen">
+<!-- Sidebar izquierda fija (#0f172a, 256px) -->
+<aside class="fixed left-0 top-0 z-30 flex h-screen w-64 flex-col justify-between bg-slate-900 text-slate-200 border-r border-slate-800">
+<div class="flex flex-col">
+<!-- Logo Institucional -->
+<div class="flex items-center gap-3 px-5 py-5 border-b border-slate-800">
+<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary text-slate-950 font-headline font-extrabold text-lg tracking-tight">
+            TO
+          </div>
+<div class="flex flex-col leading-tight">
+<span class="font-headline text-sm font-bold text-white">Tecnológica del Oriente</span>
+<span class="text-xs font-medium text-slate-400">ERP Integral</span>
+</div>
+</div>
+<!-- Navegación -->
+<nav aria-label="Navegación principal" class="flex flex-col gap-1 px-3 py-4">
+<a class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">monitoring</span>
+<span>Dashboard en Vivo</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">cloud_upload</span>
+<span>Portal de Carga</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">calendar_view_week</span>
+<span>Oferta y OR-Tools</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 rounded-lg bg-slate-800/90 px-3 py-2.5 text-sm font-semibold text-primary border-l-4 border-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span>Matriz SIAC-SGI</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">assignment_turned_in</span>
+<span>Plan de Mejoramiento</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">science</span>
+<span>Investigación y Extensión</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">volunteer_activism</span>
+<span>Bienestar SAT-V</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]">fact_check</span>
+<span>Auditoría</span>
+</a>
+</nav>
+</div>
+<!-- Pie de Sidebar -->
+<div class="border-t border-slate-800 p-4">
+<div class="flex items-center justify-between rounded-lg bg-slate-800/60 px-3 py-2.5">
+<div class="flex items-center gap-2.5">
+<div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-primary font-headline text-xs font-bold">
+              PE
+            </div>
+<div class="flex flex-col">
+<span class="text-xs font-semibold text-white">Rectoría · PE01</span>
+<span class="text-[11px] text-slate-400">Sesión activa</span>
+</div>
+</div>
+<button class="text-slate-400 hover:text-white transition-colors" title="Cerrar sesión" type="button">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+</button>
+</div>
+</div>
+</aside>
+<!-- Contenedor Principal -->
+<div class="ml-64 flex flex-1 flex-col min-w-0">
+<!-- Encabezado Superior -->
+<header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-8 py-4">
+<div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+<div>
+<div class="flex items-center gap-2.5">
+<h1 class="font-headline text-2xl font-bold tracking-tight text-slate-900">
+                Matriz SIAC-SGI y Planes de Mejoramiento (F-SIAC-03)
+              </h1>
+<span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+<span class="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                En vivo · 2025-1
+              </span>
+</div>
+<p class="mt-0.5 text-sm text-slate-600">
+              Corporación Escuela Tecnológica del Oriente · Sistema Interno de Aseguramiento de la Calidad y Gestión Integral
+            </p>
+</div>
+<div class="flex items-center gap-3">
+<div class="hidden sm:flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">
+<span class="material-symbols-outlined text-[16px] text-slate-500">sync</span>
+<span>Corte SIAC: 14 May 2025</span>
+</div>
+<button class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Exportar Matriz</span>
+</button>
+</div>
+</div>
+<!-- Pestañas Superiores Limpias -->
+<div class="mt-4 -mb-4 flex items-center gap-6 overflow-x-auto" role="tablist">
+<button aria-selected="true" class="tab-btn whitespace-nowrap border-b-2 border-primary pb-3 text-sm font-semibold text-amber-700 transition-colors" data-tab="acuerdo01" role="tab" type="button">
+            Acuerdo 01/2025 (12 Factores)
+          </button>
+<button aria-selected="false" class="tab-btn whitespace-nowrap border-b-2 border-transparent pb-3 text-sm font-medium text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors" data-tab="decreto1330" role="tab" type="button">
+            Decreto 1330/2019 (6 Inst. + 9 Prog.)
+          </button>
+<button aria-selected="false" class="tab-btn whitespace-nowrap border-b-2 border-transparent pb-3 text-sm font-medium text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors" data-tab="iso" role="tab" type="button">
+            ISO 9001/14001:2026 + 45001:2018
+          </button>
+<button aria-selected="false" class="tab-btn whitespace-nowrap border-b-2 border-transparent pb-3 text-sm font-medium text-slate-600 hover:text-slate-900 hover:border-slate-300 transition-colors" data-tab="sgsst" role="tab" type="button">
+            SG-SST Res. 0312 (60 estándares)
+          </button>
+</div>
+</header>
+<!-- Contenido Principal -->
+<main class="flex-1 p-8 space-y-6">
+<!-- 1. Fila de 3 tarjetas resumen de brechas reales -->
+<section aria-label="Resumen de brechas prioritarias" class="grid grid-cols-1 gap-5 md:grid-cols-3">
+<!-- Tarjeta 1 -->
+<div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+<div class="flex items-start justify-between gap-3">
+<div>
+<span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Programa Prioritario</span>
+<h2 class="mt-1 font-headline text-base font-bold text-slate-900">
+                  SST Presencial (SNIES 106177)
+                </h2>
+</div>
+<span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 border border-red-200">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                Crítico
+              </span>
+</div>
+<div class="mt-4 flex items-baseline gap-2">
+<span class="font-headline text-2xl font-bold text-red-700 tabular-nums">10,2%</span>
+<span class="text-xs font-medium text-slate-600">ponderado / <strong class="text-slate-800 tabular-nums">2,0%</strong> estricto (49 car.)</span>
+</div>
+<div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-red-600" style="width: 10.2%"></div>
+</div>
+</div>
+<!-- Tarjeta 2 -->
+<div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+<div class="flex items-start justify-between gap-3">
+<div>
+<span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Programa Prioritario</span>
+<h2 class="mt-1 font-headline text-base font-bold text-slate-900">
+                  Lic. Educación Infantil (116357)
+                </h2>
+</div>
+<span class="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 border border-red-200">
+<span class="material-symbols-outlined text-[14px]">error</span>
+                Alerta Alta
+              </span>
+</div>
+<div class="mt-4 flex items-baseline gap-2">
+<span class="font-headline text-2xl font-bold text-red-700 tabular-nums">9,2%</span>
+<span class="text-xs font-medium text-slate-600">ponderado / <strong class="text-slate-800 tabular-nums">0,0%</strong> estricto</span>
+</div>
+<div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-red-600" style="width: 9.2%"></div>
+</div>
+</div>
+<!-- Tarjeta 3 -->
+<div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+<div class="flex items-start justify-between gap-3">
+<div>
+<span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ruta de Acreditación</span>
+<h2 class="mt-1 font-headline text-base font-bold text-slate-900">
+                  Administración de Empresas (108445)
+                </h2>
+</div>
+<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 border border-amber-200">
+<span class="material-symbols-outlined text-[14px]">trending_up</span>
+                En seguimiento
+              </span>
+</div>
+<div class="mt-4 flex items-baseline justify-between">
+<span class="font-headline text-xl font-bold text-slate-900">Meta acreditación 2027</span>
+<span class="text-xs font-semibold text-amber-700 tabular-nums">64,5% avance</span>
+</div>
+<div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-primary" style="width: 64.5%"></div>
+</div>
+</div>
+</section>
+<!-- 2. Gráfico horizontal compacto de barras de cumplimiento por los 12 Factores del Acuerdo 01/2025 -->
+<section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4">
+<div>
+<h2 class="font-headline text-lg font-bold text-slate-900">
+                Cumplimiento por Factores — Acuerdo 01/2025 (CESU)
+              </h2>
+<p class="text-xs text-slate-600">
+                Evaluación ponderada institucional sobre 12 factores de alta calidad. Se destaca el Factor 12 por su impacto transversal en el SIAC.
+              </p>
+</div>
+<div class="flex items-center gap-4 text-xs text-slate-600">
+<span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-700"></span> ≥ 75%</span>
+<span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-amber-600"></span> 50% – 74%</span>
+<span class="inline-flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-red-700"></span> &lt; 50%</span>
+</div>
+</div>
+<div class="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-x-8">
+<!-- Factor 1 -->
+<div class="flex items-center gap-3 py-1">
+<span class="w-64 shrink-0 truncate text-xs font-medium text-slate-700" title="Factor 1: Proyecto Educativo Institucional y Identidad">
+                F01. Proyecto Educativo e Identidad
+              </span>
+<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-emerald-700" style="width: 82%"></div>
+</div>
+<span class="w-12 text-right text-xs font-bold text-slate-800 tabular-nums">82,0%</span>
+</div>
+<!-- Factor 2 -->
+<div class="flex items-center gap-3 py-1">
+<span class="w-64 shrink-0 truncate text-xs font-medium text-slate-700" title="Factor 2: Estudiantes">
+                F02. Estudiantes
+              </span>
+<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-amber-600" style="width: 68%"></div>
+</div>
+<span class="w-12 text-right text-xs font-bold text-slate-800 tabular-nums">68,0%</span>
+</div>
+<!-- Factor 3 -->
+<div class="flex items-center gap-3 py-1">
+<span class="w-64 shrink-0 truncate text-xs font-medium text-slate-700" title="Factor 3: Profesores">
+                F03. Profesores
+              </span>
+<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-amber-600" style="width: 59%"></div>
+</div>
+<span class="w-12 text-right text-xs font-bold text-slate-800 tabular-nums">59,0%</span>
+</div>
+<!-- Factor 4 -->
+<div class="flex items-center gap-3 py-1">
+<span class="w-64 shrink-0 truncate text-xs font-medium text-slate-700" title="Factor 4: Aspectos Académicos y Resultados de Aprendizaje">
+                F04. Aspectos Académicos y RA
+              </span>
+<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-amber-600" style="width: 64%"></div>
+</div>
+<span class="w-12 text-right text-xs font-bold text-slate-800 tabular-nums">64,0%</span>
+</div>
+<!-- Factor 5 -->
+<div class="flex items-center gap-3 py-1">
+<span class="w-64 shrink-0 truncate text-xs font-medium text-slate-700" title="Factor 5: Investigación, Innovación y Creación Artística">
+                F05. Investigación e Innovación
+              </span>
+<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-red-700" style="width: 44%"></div>
+</div>
+<span class="w-12 text-right text-xs font-bold text-red-700 tabular-nums">44,0%</span>
+</div>
+<!-- Factor 6 -->
+<div class="flex items-center gap-3 py-1">
+<span class="w-64 shrink-0 truncate text-xs font-medium text-slate-700" title="Factor 6: Impacto Social y Relacionamiento con el Entorno">
+                F06. Impacto Social y Entorno
+              </span>
+<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-amber-600" style="width: 71%"></div>
+</div>
+<span class="w-12 text-right text-xs font-bold text-slate-800 tabular-nums">71,0%</span>
+</div>
+<!-- Factor 7 -->
+<div class="flex items-center gap-3 py-1">
+<span class="w-64 shrink-0 truncate text-xs font-medium text-slate-700" title="Factor 7: Visibilidad Nacional e Internacional">
+                F07. Visibilidad e Internacionalización
+              </span>
+<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-red-700" style="width: 38%"></div>
+</div>
+<span class="w-12 text-right text-xs font-bold text-red-700 tabular-nums">38,0%</span>
+</div>
+<!-- Factor 8 -->
+<div class="flex items-center gap-3 py-1">
+<span class="w-64 shrink-0 truncate text-xs font-medium text-slate-700" title="Factor 8: Bienestar Institucional">
+                F08. Bienestar Institucional
+              </span>
+<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-emerald-700" style="width: 78%"></div>
+</div>
+<span class="w-12 text-right text-xs font-bold text-slate-800 tabular-nums">78,0%</span>
+</div>
+<!-- Factor 9 -->
+<div class="flex items-center gap-3 py-1">
+<span class="w-64 shrink-0 truncate text-xs font-medium text-slate-700" title="Factor 9: Organización, Administración y Gestión">
+                F09. Organización y Gestión
+              </span>
+<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-emerald-700" style="width: 76%"></div>
+</div>
+<span class="w-12 text-right text-xs font-bold text-slate-800 tabular-nums">76,0%</span>
+</div>
+<!-- Factor 10 -->
+<div class="flex items-center gap-3 py-1">
+<span class="w-64 shrink-0 truncate text-xs font-medium text-slate-700" title="Factor 10: Recursos Físicos y Tecnológicos">
+                F10. Recursos Físicos y Tecnológicos
+              </span>
+<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-amber-600" style="width: 66%"></div>
+</div>
+<span class="w-12 text-right text-xs font-bold text-slate-800 tabular-nums">66,0%</span>
+</div>
+<!-- Factor 11 -->
+<div class="flex items-center gap-3 py-1">
+<span class="w-64 shrink-0 truncate text-xs font-medium text-slate-700" title="Factor 11: Recursos Financieros">
+                F11. Recursos Financieros
+              </span>
+<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-emerald-700" style="width: 79%"></div>
+</div>
+<span class="w-12 text-right text-xs font-bold text-slate-800 tabular-nums">79,0%</span>
+</div>
+<!-- Factor 12 DESTACADO -->
+<div class="flex items-center gap-3 rounded-lg border border-primary bg-amber-50/70 px-3 py-2">
+<div class="flex w-64 shrink-0 items-center gap-2">
+<span class="inline-flex items-center rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold text-slate-950">
+                  SIAC
+                </span>
+<span class="truncate text-xs font-bold text-slate-900" title="Factor 12: Aseguramiento de la Alta Calidad / SIAC">
+                  Factor 12: Aseguramiento de la Alta Calidad / SIAC
+                </span>
+</div>
+<div class="h-2.5 flex-1 overflow-hidden rounded-full bg-amber-200/70">
+<div class="h-full rounded-full bg-primary" style="width: 54%"></div>
+</div>
+<span class="w-12 text-right text-xs font-extrabold text-amber-800 tabular-nums">54,0%</span>
+</div>
+</div>
+</section>
+<!-- 3. Tabla inferior "Planes de Mejoramiento F-SIAC-03" -->
+<section class="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+<div class="flex flex-col gap-3 border-b border-slate-200 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+<div>
+<h2 class="font-headline text-lg font-bold text-slate-900">
+                Planes de Mejoramiento F-SIAC-03
+              </h2>
+<p class="text-xs text-slate-600">
+                Seguimiento a acciones correctivas, preventivas y de mejora continua articuladas al presupuesto institucional.
+              </p>
+</div>
+<button class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-amber-500 transition-colors shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>+ Nueva acción de mejora</span>
+</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
+<th class="px-5 py-3">Código</th>
+<th class="px-4 py-3">Factor/Condición</th>
+<th class="px-4 py-3">Oportunidad de mejora</th>
+<th class="px-4 py-3">Responsable</th>
+<th class="px-4 py-3 text-right">Presupuesto (COP)</th>
+<th class="px-4 py-3">Fecha límite</th>
+<th class="px-4 py-3">Avance (%)</th>
+<th class="px-5 py-3">Estado</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-200 text-sm">
+<!-- Fila 1 -->
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="px-5 py-3.5 font-mono text-xs font-semibold text-slate-900">PM-25-014</td>
+<td class="px-4 py-3.5 text-xs font-medium text-slate-700">F05. Investigación</td>
+<td class="px-4 py-3.5 text-xs text-slate-800 max-w-xs">
+                    Incrementar producción científica indexada en Scopus/WoS para SST Presencial (106177).
+                  </td>
+<td class="px-4 py-3.5 text-xs text-slate-700">Dir. Investigaciones</td>
+<td class="px-4 py-3.5 text-right text-xs font-semibold text-slate-900 tabular-nums">$ 45.000.000</td>
+<td class="px-4 py-3.5 text-xs text-slate-700 tabular-nums">30 Sep 2025</td>
+<td class="px-4 py-3.5">
+<div class="flex items-center gap-2">
+<div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200">
+<div class="h-full rounded-full bg-red-600" style="width: 22%"></div>
+</div>
+<span class="text-xs font-semibold text-slate-800 tabular-nums">22%</span>
+</div>
+</td>
+<td class="px-5 py-3.5">
+<span class="inline-flex items-center rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-semibold text-red-700 border border-red-200">
+                      Crítico
+                    </span>
+</td>
+</tr>
+<!-- Fila 2 -->
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="px-5 py-3.5 font-mono text-xs font-semibold text-slate-900">PM-25-019</td>
+<td class="px-4 py-3.5 text-xs font-medium text-slate-700">F03. Profesores</td>
+<td class="px-4 py-3.5 text-xs text-slate-800 max-w-xs">
+                    Vinculación de docentes con maestría/doctorado para Lic. Educación Infantil (116357).
+                  </td>
+<td class="px-4 py-3.5 text-xs text-slate-700">Vicerrectoría Académica</td>
+<td class="px-4 py-3.5 text-right text-xs font-semibold text-slate-900 tabular-nums">$ 82.500.000</td>
+<td class="px-4 py-3.5 text-xs text-slate-700 tabular-nums">15 Ago 2025</td>
+<td class="px-4 py-3.5">
+<div class="flex items-center gap-2">
+<div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200">
+<div class="h-full rounded-full bg-amber-600" style="width: 48%"></div>
+</div>
+<span class="text-xs font-semibold text-slate-800 tabular-nums">48%</span>
+</div>
+</td>
+<td class="px-5 py-3.5">
+<span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200">
+                      Con rezago
+                    </span>
+</td>
+</tr>
+<!-- Fila 3 -->
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="px-5 py-3.5 font-mono text-xs font-semibold text-slate-900">PM-25-023</td>
+<td class="px-4 py-3.5 text-xs font-medium text-slate-700">F12. SIAC</td>
+<td class="px-4 py-3.5 text-xs text-slate-800 max-w-xs">
+                    Automatización de tableros de autoevaluación y trazabilidad de evidencias en ERP.
+                  </td>
+<td class="px-4 py-3.5 text-xs text-slate-700">Coord. Aseguramiento</td>
+<td class="px-4 py-3.5 text-right text-xs font-semibold text-slate-900 tabular-nums">$ 28.000.000</td>
+<td class="px-4 py-3.5 text-xs text-slate-700 tabular-nums">20 Nov 2025</td>
+<td class="px-4 py-3.5">
+<div class="flex items-center gap-2">
+<div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200">
+<div class="h-full rounded-full bg-emerald-600" style="width: 75%"></div>
+</div>
+<span class="text-xs font-semibold text-slate-800 tabular-nums">75%</span>
+</div>
+</td>
+<td class="px-5 py-3.5">
+<span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                      En tiempo
+                    </span>
+</td>
+</tr>
+<!-- Fila 4 -->
+<tr class="hover:bg-slate-50/80 transition-colors">
+<td class="px-5 py-3.5 font-mono text-xs font-semibold text-slate-900">PM-24-088</td>
+<td class="px-4 py-3.5 text-xs font-medium text-slate-700">F08. Bienestar</td>
+<td class="px-4 py-3.5 text-xs text-slate-800 max-w-xs">
+                    Implementación del sistema de alertas tempranas SAT-V para retención estudiantil.
+                  </td>
+<td class="px-4 py-3.5 text-xs text-slate-700">Bienestar Universitario</td>
+<td class="px-4 py-3.5 text-right text-xs font-semibold text-slate-900 tabular-nums">$ 19.400.000</td>
+<td class="px-4 py-3.5 text-xs text-slate-700 tabular-nums">10 Mar 2025</td>
+<td class="px-4 py-3.5">
+<div class="flex items-center gap-2">
+<div class="h-1.5 w-16 overflow-hidden rounded-full bg-slate-200">
+<div class="h-full rounded-full bg-emerald-700" style="width: 100%"></div>
+</div>
+<span class="text-xs font-semibold text-slate-800 tabular-nums">100%</span>
+</div>
+</td>
+<td class="px-5 py-3.5">
+<span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 border border-slate-300">
+                      Cerrado eficaz
+                    </span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</div>
+<script>
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.setAttribute('aria-selected', 'false');
+          b.classList.remove('border-primary', 'text-amber-700', 'font-semibold');
+          b.classList.add('border-transparent', 'text-slate-600', 'font-medium');
+        });
+        btn.setAttribute('aria-selected', 'true');
+        btn.classList.remove('border-transparent', 'text-slate-600', 'font-medium');
+        btn.classList.add('border-primary', 'text-amber-700', 'font-semibold');
+      });
+    });
+  </script>
+</body></html>

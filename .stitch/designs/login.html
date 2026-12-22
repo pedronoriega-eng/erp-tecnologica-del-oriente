@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inicio de Sesión — ERP Integral Tecnológica del Oriente</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Hanken Grotesk', sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#f8fafc] text-[#0f172a] antialiased">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2">
+    <!-- Columna izquierda oscura -->
+    <aside class="bg-[#0f172a] text-white flex flex-col justify-between p-8 sm:p-12 lg:p-16 relative overflow-hidden">
+      <!-- Acento sutil de fondo -->
+      <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#f39200]/10 blur-3xl pointer-events-none"></div>
+      <div class="absolute bottom-0 left-0 w-full h-1 bg-[#f39200]"></div>
+
+      <!-- Identidad institucional -->
+      <div class="relative z-10">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-lg bg-[#f39200] flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-6 h-6 text-[#0f172a]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2L2 7l10 5 10-5-10-5z" />
+              <path d="M2 17l10 5 10-5" />
+              <path d="M2 12l10 5 10-5" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-[#f39200]">ERP Integral</p>
+            <p class="font-heading text-base font-bold text-white leading-tight">Corporación Escuela Tecnológica del Oriente</p>
+            <p class="text-xs text-slate-400">NIT 890.206.758-5 · Proyectada a Corporación Universitaria</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contenido principal -->
+      <div class="relative z-10 my-12 lg:my-0 max-w-xl">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800/80 border border-slate-700 text-xs font-medium text-slate-300 mb-6">
+          <span class="w-2 h-2 rounded-full bg-[#f39200]"></span>
+          Plataforma de Gestión Institucional
+        </div>
+
+        <h1 class="font-heading text-3xl sm:text-4xl lg:text-[40px] font-bold tracking-tight text-white leading-[1.15] mb-6">
+          Gobierno Universitario, Calidad SIAC-SGI y Analítica en Tiempo Real
+        </h1>
+
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed mb-8">
+          Ecosistema unificado para la operación académica, financiera y de aseguramiento de la calidad, con <strong class="text-white font-semibold">9 roles institucionales</strong> y <strong class="text-white font-semibold">16 programas académicos</strong> bajo aislamiento <strong class="text-white font-semibold">Zero-Trust</strong>.
+        </p>
+
+        <!-- 3 Insignias discretas -->
+        <div class="flex flex-wrap gap-2.5">
+          <span class="inline-flex items-center px-3 py-1.5 rounded-md bg-slate-800/70 border border-slate-700/80 text-xs font-medium text-slate-200">
+            Decreto 1330/2019
+          </span>
+          <span class="inline-flex items-center px-3 py-1.5 rounded-md bg-slate-800/70 border border-slate-700/80 text-xs font-medium text-slate-200">
+            Acuerdo 01/2025 CESU
+          </span>
+          <span class="inline-flex items-center px-3 py-1.5 rounded-md bg-slate-800/70 border border-slate-700/80 text-xs font-medium text-slate-200">
+            ISO 9001/14001:2026 · 45001:2018
+          </span>
+        </div>
+      </div>
+
+      <!-- Pie de columna izquierda -->
+      <div class="relative z-10 pt-6 border-t border-slate-800 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
+        <span>Bucaramanga, Santander · Colombia</span>
+        <span>Acceso auditado y cifrado</span>
+      </div>
+    </aside>
+
+    <!-- Columna derecha clara -->
+    <main class="bg-[#f8fafc] flex items-center justify-center p-6 sm:p-10 lg:p-16">
+      <div class="w-full max-w-[440px]">
+        <div class="bg-[#ffffff] border border-[#e2e8f0] rounded-[12px] p-8 shadow-sm">
+          <div class="mb-7">
+            <h2 class="font-heading text-2xl font-bold text-[#0f172a] tracking-tight">Iniciar sesión</h2>
+            <p class="text-sm text-slate-500 mt-1.5">Ingresa con tus credenciales institucionales autorizadas.</p>
+          </div>
+
+          <form class="space-y-5" onsubmit="return false;">
+            <!-- Correo institucional -->
+            <div>
+              <label for="email" class="block text-sm font-medium text-[#0f172a] mb-1.5">
+                Correo institucional
+              </label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                autocomplete="username"
+                placeholder="rectoria@erp.tecnologicadeloriente.edu.co"
+                class="w-full h-11 px-3.5 rounded-lg border border-[#e2e8f0] bg-white text-sm text-[#0f172a] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#f39200]/30 focus:border-[#f39200] transition"
+              />
+            </div>
+
+            <!-- Contraseña -->
+            <div>
+              <label for="password" class="block text-sm font-medium text-[#0f172a] mb-1.5">
+                Contraseña
+              </label>
+              <div class="relative">
+                <input
+                  id="password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  placeholder="••••••••••••"
+                  class="w-full h-11 pl-3.5 pr-11 rounded-lg border border-[#e2e8f0] bg-white text-sm text-[#0f172a] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#f39200]/30 focus:border-[#f39200] transition"
+                />
+                <button
+                  type="button"
+                  aria-label="Mostrar u ocultar contraseña"
+                  onclick="const p = document.getElementById('password'); p.type = p.type === 'password' ? 'text' : 'password';"
+                  class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-[#0f172a] transition"
+                >
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Aviso informativo discreto -->
+            <div class="flex items-start gap-2.5 p-3 rounded-lg bg-slate-50 border border-[#e2e8f0] text-xs text-slate-600">
+              <svg class="w-4 h-4 text-[#f39200] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+              <span>Cambio obligatorio de contraseña en el primer ingreso (Argon2id)</span>
+            </div>
+
+            <!-- Checkbox Habeas Data -->
+            <div class="flex items-start gap-2.5">
+              <input
+                id="habeas-data"
+                name="habeas-data"
+                type="checkbox"
+                class="mt-0.5 h-4 w-4 rounded border-[#e2e8f0] text-[#f39200] focus:ring-[#f39200]"
+              />
+              <label for="habeas-data" class="text-xs text-slate-600 leading-relaxed cursor-pointer">
+                Acepto la Política de Tratamiento de Datos Personales (Ley 1581 de 2012 — Habeas Data)
+              </label>
+            </div>
+
+            <!-- Botón primario -->
+            <button
+              type="submit"
+              class="w-full h-11 rounded-lg bg-[#f39200] hover:bg-[#e08600] text-[#0f172a] font-semibold text-sm transition shadow-sm cursor-pointer"
+            >
+              Ingresar al ERP
+            </button>
+          </form>
+
+          <!-- Pie de tarjeta -->
+          <div class="mt-6 pt-5 border-t border-[#e2e8f0] text-center">
+            <a href="#" class="text-xs font-medium text-slate-600 hover:text-[#0f172a] underline underline-offset-4 transition">
+              Solicitar soporte / Derechos ARCO
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

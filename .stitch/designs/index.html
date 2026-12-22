@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vista Previa Stitch — ERP Integral Tecnológica del Oriente</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 20px; background: #0f172a; border-bottom: 1px solid #1e293b; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; }
+    .badge { background: #f39200; color: #0f172a; padding: 3px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; }
+    nav { display: flex; gap: 8px; flex-wrap: wrap; }
+    button { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all .15s; }
+    button:hover { background: #334155; color: #fff; }
+    button.active { background: #f39200; color: #0f172a; border-color: #f39200; font-weight: 700; }
+    a.open-raw { color: #fbbf24; font-size: 12px; text-decoration: none; border: 1px solid #475569; padding: 6px 10px; border-radius: 8px; }
+    a.open-raw:hover { background: #1e293b; }
+    iframe { flex: 1; width: 100%; border: 0; background: #f8fafc; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="badge">TO</span>
+      <span>ERP Integral Tecnológica del Oriente · Diseños Google Stitch (5 pantallas)</span>
+    </div>
+    <nav id="tabs">
+      <button class="active" data-src="login.html">1. Inicio de Sesión</button>
+      <button data-src="dashboard-realtime.html">2. Dashboard en Tiempo Real</button>
+      <button data-src="portal-carga.html">3. Portal de Carga</button>
+      <button data-src="oferta-ortools.html">4. Oferta y OR-Tools</button>
+      <button data-src="siac-sgi.html">5. Matriz SIAC-SGI</button>
+    </nav>
+    <a id="rawLink" class="open-raw" href="login.html" target="_blank" rel="noopener">Abrir pantalla aparte ↗</a>
+  </header>
+  <iframe id="viewer" src="login.html" title="Vista previa pantalla Stitch"></iframe>
+  <script>
+    const buttons = document.querySelectorAll('#tabs button');
+    const viewer = document.getElementById('viewer');
+    const rawLink = document.getElementById('rawLink');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const src = btn.getAttribute('data-src');
+        viewer.src = src;
+        rawLink.href = src;
+      });
+    });
+  </script>
+</body>
+</html>

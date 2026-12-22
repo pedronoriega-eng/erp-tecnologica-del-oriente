@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+
+<html lang="es-CO"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Tablero Ejecutivo en Tiempo Real — ERP Integral Tecnológica del Oriente</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#f39200",
+            "background-light": "#f8f7f5",
+            "background-dark": "#231b0f",
+          },
+          fontFamily: {
+            "display": ["Public Sans"]
+          },
+          borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+        },
+      },
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .font-kpi {
+      font-family: 'Hanken Grotesk', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+<div class="flex min-h-screen">
+<!-- Sidebar fija izquierda oscura (#0f172a, 256px) -->
+<aside class="fixed left-0 top-0 z-30 hidden h-screen w-64 flex-col justify-between bg-slate-900 p-4 text-slate-300 md:flex">
+<div>
+<!-- Logo institucional -->
+<div class="mb-6 flex items-center gap-3 px-2 pt-1">
+<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary font-kpi text-lg font-extrabold text-white shadow-sm">
+            TO
+          </div>
+<div class="leading-tight">
+<div class="font-kpi text-sm font-bold text-white">Tecnológica del Oriente</div>
+<div class="text-xs font-medium text-slate-400">ERP Integral</div>
+</div>
+</div>
+<!-- Menú de navegación -->
+<nav aria-label="Navegación principal" class="space-y-1">
+<a class="flex items-center gap-3 rounded-r-lg border-l-4 border-primary bg-slate-800/80 py-2.5 pl-3 pr-3 text-sm font-bold text-primary transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Dashboard en Vivo</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg py-2.5 pl-4 pr-3 text-sm font-medium text-slate-300 transition-colors duration-150 hover:bg-slate-800/60 hover:text-white" href="#">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+<span>Portal de Carga</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg py-2.5 pl-4 pr-3 text-sm font-medium text-slate-300 transition-colors duration-150 hover:bg-slate-800/60 hover:text-white" href="#">
+<span class="material-symbols-outlined text-[20px]">hub</span>
+<span>Oferta y OR-Tools</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg py-2.5 pl-4 pr-3 text-sm font-medium text-slate-300 transition-colors duration-150 hover:bg-slate-800/60 hover:text-white" href="#">
+<span class="material-symbols-outlined text-[20px]">verified</span>
+<span>Matriz SIAC-SGI</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg py-2.5 pl-4 pr-3 text-sm font-medium text-slate-300 transition-colors duration-150 hover:bg-slate-800/60 hover:text-white" href="#">
+<span class="material-symbols-outlined text-[20px]">trending_up</span>
+<span>Plan de Mejoramiento</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg py-2.5 pl-4 pr-3 text-sm font-medium text-slate-300 transition-colors duration-150 hover:bg-slate-800/60 hover:text-white" href="#">
+<span class="material-symbols-outlined text-[20px]">science</span>
+<span>Investigación y Extensión</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg py-2.5 pl-4 pr-3 text-sm font-medium text-slate-300 transition-colors duration-150 hover:bg-slate-800/60 hover:text-white" href="#">
+<span class="material-symbols-outlined text-[20px]">favorite</span>
+<span>Bienestar SAT-V</span>
+</a>
+<a class="flex items-center gap-3 rounded-lg py-2.5 pl-4 pr-3 text-sm font-medium text-slate-300 transition-colors duration-150 hover:bg-slate-800/60 hover:text-white" href="#">
+<span class="material-symbols-outlined text-[20px]">policy</span>
+<span>Auditoría</span>
+</a>
+</nav>
+</div>
+<!-- Tarjeta de usuario inferior -->
+<div class="rounded-xl bg-slate-800/90 p-3">
+<div class="flex items-center gap-3">
+<div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/20 font-kpi text-xs font-bold text-primary">
+            PE01
+          </div>
+<div class="min-w-0 flex-1">
+<p class="truncate text-sm font-semibold text-white">Rectoría · PE01</p>
+<p class="truncate text-xs text-slate-400">Sesión ejecutiva activa</p>
+</div>
+<button class="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-slate-700 hover:text-white" title="Cerrar sesión" type="button">
+<span class="material-symbols-outlined text-[18px]">logout</span>
+</button>
+</div>
+</div>
+</aside>
+<!-- Contenedor principal -->
+<div class="flex flex-1 flex-col md:pl-64">
+<!-- Barra superior blanca -->
+<header class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 bg-white px-6 py-3.5 shadow-sm">
+<div class="flex items-center gap-3">
+<h1 class="font-kpi text-xl font-extrabold tracking-tight text-slate-900">
+            Tablero Ejecutivo en Tiempo Real
+          </h1>
+</div>
+<div class="flex flex-wrap items-center gap-3">
+<!-- Selector de periodo -->
+<div class="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">
+<span class="material-symbols-outlined text-[16px] text-slate-500">calendar_month</span>
+<span>2026-2 · Momento 1 · N1–N6</span>
+</div>
+<!-- Filtro de modalidad -->
+<div class="relative">
+<select aria-label="Filtro de modalidad" class="rounded-lg border border-slate-200 bg-white py-1.5 pl-3 pr-8 text-xs font-semibold text-slate-700 focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary" id="modalidadFilter">
+<option value="Todos">Todos los programas</option>
+<option value="Presencial">Presencial</option>
+<option value="Virtual">Virtual</option>
+</select>
+</div>
+<!-- Insignia verde pulsante -->
+<div class="flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+<span class="relative flex h-2 w-2">
+<span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-600 opacity-75"></span>
+<span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-700"></span>
+</span>
+<span>En vivo · Supabase Realtime</span>
+</div>
+<!-- Última actualización -->
+<span class="text-xs font-medium text-slate-500">Última actualización: hace 2 s</span>
+</div>
+</header>
+<!-- Contenido del Dashboard -->
+<main class="mx-auto w-full max-w-7xl space-y-6 p-6">
+<!-- Fila de 4 tarjetas KPI -->
+<section aria-label="Indicadores clave de desempeño" class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+<!-- KPI 1 -->
+<article class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
+<div>
+<div class="flex items-start justify-between gap-2">
+<h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Matrícula y Meta 2030</h2>
+<span class="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                  Conciliar DISC-01
+                </span>
+</div>
+<div class="mt-3 font-kpi text-3xl font-extrabold text-slate-900">
+                664 <span class="text-lg font-semibold text-slate-400">/ 1.106</span>
+</div>
+</div>
+<div class="mt-4">
+<div class="mb-1.5 flex items-center justify-between text-[11px] font-medium text-slate-500">
+<span>Avance actual: 60,0%</span>
+<span>5.000 (2027) → 300.000 (2030)</span>
+</div>
+<div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-amber-700" style="width: 60%;"></div>
+</div>
+</div>
+</article>
+<!-- KPI 2 -->
+<article class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
+<div>
+<div class="flex items-start justify-between gap-2">
+<h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Cumplimiento PDI</h2>
+<span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-700" title="Estado óptimo"></span>
+</div>
+<div class="mt-3 font-kpi text-3xl font-extrabold text-emerald-700">
+                91,4%
+              </div>
+</div>
+<div class="mt-4 flex items-center justify-between text-xs text-slate-500">
+<span>Histórico 2021–2025</span>
+<span class="font-semibold text-emerald-700">Meta cumplida</span>
+</div>
+</article>
+<!-- KPI 3 -->
+<article class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
+<div>
+<div class="flex items-start justify-between gap-2">
+<h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">Acreditación Ac. 01/2025</h2>
+<span class="inline-flex h-2.5 w-2.5 rounded-full bg-red-700" title="Alerta crítica"></span>
+</div>
+<div class="mt-3 font-kpi text-2xl font-extrabold text-red-700">
+                SST 10,2% · LEI 9,2%
+              </div>
+</div>
+<div class="mt-4 flex items-center justify-between text-xs text-slate-500">
+<span>12 factores</span>
+<span class="font-semibold text-red-700">Plan de choque</span>
+</div>
+</article>
+<!-- KPI 4 -->
+<article class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
+<div>
+<div class="flex items-start justify-between gap-2">
+<h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">SGI ISO 9001/14001:2026 + 45001:2018</h2>
+<span class="inline-flex h-2.5 w-2.5 rounded-full bg-red-700" title="Estado inicial"></span>
+</div>
+<div class="mt-3 font-kpi text-3xl font-extrabold text-red-700">
+                0%
+              </div>
+</div>
+<div class="mt-4 text-xs text-slate-500">
+              Estandarización inicial · Meta sep 2029
+            </div>
+</article>
+</section>
+<!-- Sección central en 2 columnas -->
+<section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+<!-- Columna izquierda: Estado por Proceso Institucional -->
+<div class="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-7">
+<div class="mb-5 flex items-center justify-between">
+<h2 class="font-kpi text-lg font-bold text-slate-900">Estado por Proceso Institucional</h2>
+<span class="text-xs font-medium text-slate-500">8 procesos estratégicos y misionales</span>
+</div>
+<div class="space-y-4">
+<!-- Proceso 1 -->
+<div>
+<div class="mb-1.5 flex items-center justify-between text-sm">
+<div class="flex items-center gap-2 font-medium text-slate-800">
+<span class="h-2.5 w-2.5 rounded-full bg-emerald-700"></span>
+<span>Rectoría (PE01)</span>
+</div>
+<span class="font-kpi text-sm font-bold text-emerald-700">94%</span>
+</div>
+<div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-emerald-700" style="width: 94%;"></div>
+</div>
+</div>
+<!-- Proceso 2 -->
+<div>
+<div class="mb-1.5 flex items-center justify-between text-sm">
+<div class="flex items-center gap-2 font-medium text-slate-800">
+<span class="h-2.5 w-2.5 rounded-full bg-emerald-700"></span>
+<span>Vicerrectoría Académica (PM01)</span>
+</div>
+<span class="font-kpi text-sm font-bold text-emerald-700">88%</span>
+</div>
+<div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-emerald-700" style="width: 88%;"></div>
+</div>
+</div>
+<!-- Proceso 3 -->
+<div>
+<div class="mb-1.5 flex items-center justify-between text-sm">
+<div class="flex items-center gap-2 font-medium text-slate-800">
+<span class="h-2.5 w-2.5 rounded-full bg-emerald-700"></span>
+<span>Planeación PDI (PA05)</span>
+</div>
+<span class="font-kpi text-sm font-bold text-emerald-700">91,4%</span>
+</div>
+<div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-emerald-700" style="width: 91.4%;"></div>
+</div>
+</div>
+<!-- Proceso 4 -->
+<div>
+<div class="mb-1.5 flex items-center justify-between text-sm">
+<div class="flex items-center gap-2 font-medium text-slate-800">
+<span class="h-2.5 w-2.5 rounded-full bg-red-700"></span>
+<span>Calidad/SIAC-SGI (PE02)</span>
+</div>
+<span class="font-kpi text-sm font-bold text-red-700">18%</span>
+</div>
+<div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-red-700" style="width: 18%;"></div>
+</div>
+</div>
+<!-- Proceso 5 -->
+<div>
+<div class="mb-1.5 flex items-center justify-between text-sm">
+<div class="flex items-center gap-2 font-medium text-slate-800">
+<span class="h-2.5 w-2.5 rounded-full bg-amber-700"></span>
+<span>Coordinaciones de Programa</span>
+</div>
+<span class="font-kpi text-sm font-bold text-amber-700">72%</span>
+</div>
+<div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-amber-700" style="width: 72%;"></div>
+</div>
+</div>
+<!-- Proceso 6 -->
+<div>
+<div class="mb-1.5 flex items-center justify-between text-sm">
+<div class="flex items-center gap-2 font-medium text-slate-800">
+<span class="h-2.5 w-2.5 rounded-full bg-emerald-700"></span>
+<span>Investigación (COLLEGIUM · 3 semilleros)</span>
+</div>
+<span class="font-kpi text-sm font-bold text-emerald-700">85%</span>
+</div>
+<div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-emerald-700" style="width: 85%;"></div>
+</div>
+</div>
+<!-- Proceso 7 -->
+<div>
+<div class="mb-1.5 flex items-center justify-between text-sm">
+<div class="flex items-center gap-2 font-medium text-slate-800">
+<span class="h-2.5 w-2.5 rounded-full bg-amber-700"></span>
+<span>Extensión y Proyección Social</span>
+</div>
+<span class="font-kpi text-sm font-bold text-amber-700">64%</span>
+</div>
+<div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-amber-700" style="width: 64%;"></div>
+</div>
+</div>
+<!-- Proceso 8 -->
+<div>
+<div class="mb-1.5 flex items-center justify-between text-sm">
+<div class="flex items-center gap-2 font-medium text-slate-800">
+<span class="h-2.5 w-2.5 rounded-full bg-emerald-700"></span>
+<span>Bienestar Institucional (SAT-V 2026)</span>
+</div>
+<span class="font-kpi text-sm font-bold text-emerald-700">82%</span>
+</div>
+<div class="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+<div class="h-full rounded-full bg-emerald-700" style="width: 82%;"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Columna derecha: Gráficos -->
+<div class="flex flex-col gap-6 lg:col-span-5">
+<!-- Gráfico de evolución Ruta 2026 -> 2030 -->
+<div class="rounded-xl border border-slate-200 bg-white p-6">
+<h2 class="font-kpi text-base font-bold text-slate-900">
+                Ruta 2026 → Corporación Universitaria + Maestrías → 2030
+              </h2>
+<p class="mt-1 text-xs text-slate-500">Proyección de crecimiento de matrícula estudiantil</p>
+<div class="mt-6 flex h-44 items-end justify-between gap-4 border-b border-slate-200 px-2 pb-2">
+<div class="flex flex-1 flex-col items-center gap-2">
+<span class="font-kpi text-xs font-bold text-slate-700">664</span>
+<div class="w-full max-w-[44px] rounded-t-md bg-slate-300" style="height: 18px;"></div>
+<span class="text-[11px] font-medium text-slate-500">2026-2</span>
+</div>
+<div class="flex flex-1 flex-col items-center gap-2">
+<span class="font-kpi text-xs font-bold text-slate-700">5.000</span>
+<div class="w-full max-w-[44px] rounded-t-md bg-amber-700" style="height: 52px;"></div>
+<span class="text-[11px] font-medium text-slate-500">2027</span>
+</div>
+<div class="flex flex-1 flex-col items-center gap-2">
+<span class="font-kpi text-xs font-bold text-slate-700">45.000</span>
+<div class="w-full max-w-[44px] rounded-t-md bg-primary" style="height: 92px;"></div>
+<span class="text-[11px] font-medium text-slate-500">2028–29</span>
+</div>
+<div class="flex flex-1 flex-col items-center gap-2">
+<span class="font-kpi text-xs font-bold text-emerald-700">300.000</span>
+<div class="w-full max-w-[44px] rounded-t-md bg-emerald-700" style="height: 132px;"></div>
+<span class="text-[11px] font-semibold text-slate-700">2030</span>
+</div>
+</div>
+</div>
+<!-- Mini gráfico donut de semáforos de los 48 KPIs -->
+<div class="rounded-xl border border-slate-200 bg-white p-6">
+<div class="flex items-center justify-between">
+<h2 class="font-kpi text-base font-bold text-slate-900">Semáforo Global (48 KPIs)</h2>
+<span class="text-xs font-medium text-slate-500">Corte en vivo</span>
+</div>
+<div class="mt-4 flex items-center gap-6">
+<!-- Donut SVG -->
+<div class="relative h-28 w-28 shrink-0">
+<svg class="h-full w-full -rotate-90" viewbox="0 0 36 36">
+<circle cx="18" cy="18" fill="transparent" r="15.9155" stroke="#e2e8f0" stroke-width="4.5"></circle>
+<!-- Verde: 24/48 = 50% -->
+<circle cx="18" cy="18" fill="transparent" r="15.9155" stroke="#047857" stroke-dasharray="50 50" stroke-dashoffset="0" stroke-width="4.5"></circle>
+<!-- Ámbar: 12/48 = 25% -->
+<circle cx="18" cy="18" fill="transparent" r="15.9155" stroke="#b45309" stroke-dasharray="25 75" stroke-dashoffset="-50" stroke-width="4.5"></circle>
+<!-- Rojo: 8/48 = 16.7% -->
+<circle cx="18" cy="18" fill="transparent" r="15.9155" stroke="#b91c1c" stroke-dasharray="16.7 83.3" stroke-dashoffset="-75" stroke-width="4.5"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="font-kpi text-xl font-extrabold text-slate-900">48</span>
+<span class="text-[10px] font-medium text-slate-500">KPIs</span>
+</div>
+</div>
+<!-- Leyenda -->
+<div class="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 text-xs">
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5 text-slate-700">
+<span class="h-2.5 w-2.5 rounded-full bg-emerald-700"></span>Verde
+                    </span>
+<span class="font-kpi font-bold text-slate-900">24</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5 text-slate-700">
+<span class="h-2.5 w-2.5 rounded-full bg-amber-700"></span>Ámbar
+                    </span>
+<span class="font-kpi font-bold text-slate-900">12</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5 text-slate-700">
+<span class="h-2.5 w-2.5 rounded-full bg-red-700"></span>Rojo
+                    </span>
+<span class="font-kpi font-bold text-slate-900">8</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="flex items-center gap-1.5 text-slate-700">
+<span class="h-2.5 w-2.5 rounded-full bg-slate-300"></span>Sin dato
+                    </span>
+<span class="font-kpi font-bold text-slate-900">4</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Tabla inferior profesional -->
+<section class="rounded-xl border border-slate-200 bg-white">
+<div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-6 py-4">
+<div>
+<h2 class="font-kpi text-lg font-bold text-slate-900">
+                Programas Académicos (16 vigentes + 3 en trámite)
+              </h2>
+<p class="text-xs text-slate-500">Seguimiento SNIES, acreditación y última evidencia cargada</p>
+</div>
+<span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700" id="programCount">
+              Mostrando 8 de 8 programas destacados
+            </span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full border-collapse text-left text-sm">
+<thead>
+<tr class="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
+<th class="px-6 py-3.5">Programa</th>
+<th class="px-4 py-3.5">Nivel</th>
+<th class="px-4 py-3.5">Modalidad</th>
+<th class="px-4 py-3.5">SNIES</th>
+<th class="px-4 py-3.5">Créditos</th>
+<th class="px-4 py-3.5">Estado Acreditación</th>
+<th class="px-4 py-3.5">Última Evidencia</th>
+<th class="px-6 py-3.5 text-center">Semáforo</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-200" id="programsTableBody">
+<tr class="hover:bg-slate-50" data-modalidad="Presencial">
+<td class="px-6 py-3.5 font-semibold text-slate-900">Administración de Empresas</td>
+<td class="px-4 py-3.5 text-slate-600">Pregrado</td>
+<td class="px-4 py-3.5 text-slate-600">Presencial</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">108445</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">144</td>
+<td class="px-4 py-3.5 text-amber-700 font-medium">En proceso</td>
+<td class="px-4 py-3.5 text-slate-500">Hoy 10:15</td>
+<td class="px-6 py-3.5 text-center">
+<span class="inline-flex h-3 w-3 rounded-full bg-amber-700" title="Semáforo ámbar"></span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50" data-modalidad="Virtual">
+<td class="px-6 py-3.5 font-semibold text-slate-900">Administración de Empresas Virtual</td>
+<td class="px-4 py-3.5 text-slate-600">Pregrado</td>
+<td class="px-4 py-3.5 text-slate-600">Virtual</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">115833</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">144</td>
+<td class="px-4 py-3.5 text-emerald-700 font-medium">Vigente</td>
+<td class="px-4 py-3.5 text-slate-500">Ayer 16:40</td>
+<td class="px-6 py-3.5 text-center">
+<span class="inline-flex h-3 w-3 rounded-full bg-emerald-700" title="Semáforo verde"></span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50" data-modalidad="Virtual">
+<td class="px-6 py-3.5 font-semibold text-slate-900">Derecho Virtual</td>
+<td class="px-4 py-3.5 text-slate-600">Pregrado</td>
+<td class="px-4 py-3.5 text-slate-600">Virtual</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">119385</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">168</td>
+<td class="px-4 py-3.5 text-emerald-700 font-medium">Vigente</td>
+<td class="px-4 py-3.5 text-slate-500">Hace 2 d</td>
+<td class="px-6 py-3.5 text-center">
+<span class="inline-flex h-3 w-3 rounded-full bg-emerald-700" title="Semáforo verde"></span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50" data-modalidad="Virtual">
+<td class="px-6 py-3.5 font-semibold text-slate-900">Ingeniería de Software Virtual</td>
+<td class="px-4 py-3.5 text-slate-600">Pregrado</td>
+<td class="px-4 py-3.5 text-slate-600">Virtual</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">118074</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">152</td>
+<td class="px-4 py-3.5 text-emerald-700 font-medium">Vigente</td>
+<td class="px-4 py-3.5 text-slate-500">Hoy 09:30</td>
+<td class="px-6 py-3.5 text-center">
+<span class="inline-flex h-3 w-3 rounded-full bg-emerald-700" title="Semáforo verde"></span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50" data-modalidad="Presencial">
+<td class="px-6 py-3.5 font-semibold text-slate-900">Seguridad y Salud en el Trabajo (SST)</td>
+<td class="px-4 py-3.5 text-slate-600">Pregrado</td>
+<td class="px-4 py-3.5 text-slate-600">Presencial</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">106177</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">140</td>
+<td class="px-4 py-3.5 text-red-700 font-medium">Ac. 01/2025 (10,2%)</td>
+<td class="px-4 py-3.5 text-slate-500">Hace 3 h</td>
+<td class="px-6 py-3.5 text-center">
+<span class="inline-flex h-3 w-3 rounded-full bg-red-700" title="Semáforo rojo"></span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50" data-modalidad="Virtual">
+<td class="px-6 py-3.5 font-semibold text-slate-900">Seguridad y Salud en el Trabajo Virtual</td>
+<td class="px-4 py-3.5 text-slate-600">Pregrado</td>
+<td class="px-4 py-3.5 text-slate-600">Virtual</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">118713</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">140</td>
+<td class="px-4 py-3.5 text-emerald-700 font-medium">Vigente</td>
+<td class="px-4 py-3.5 text-slate-500">Ayer 14:20</td>
+<td class="px-6 py-3.5 text-center">
+<span class="inline-flex h-3 w-3 rounded-full bg-emerald-700" title="Semáforo verde"></span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50" data-modalidad="Presencial">
+<td class="px-6 py-3.5 font-semibold text-slate-900">Licenciatura en Educación Infantil</td>
+<td class="px-4 py-3.5 text-slate-600">Pregrado</td>
+<td class="px-4 py-3.5 text-slate-600">Presencial</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">116357</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">150</td>
+<td class="px-4 py-3.5 text-red-700 font-medium">Ac. 01/2025 (9,2%)</td>
+<td class="px-4 py-3.5 text-slate-500">Hace 1 d</td>
+<td class="px-6 py-3.5 text-center">
+<span class="inline-flex h-3 w-3 rounded-full bg-red-700" title="Semáforo rojo"></span>
+</td>
+</tr>
+<tr class="hover:bg-slate-50" data-modalidad="Virtual">
+<td class="px-6 py-3.5 font-semibold text-slate-900">Esp. en Business Intelligence y Analítica</td>
+<td class="px-4 py-3.5 text-slate-600">Posgrado</td>
+<td class="px-4 py-3.5 text-slate-600">Virtual</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">118755</td>
+<td class="px-4 py-3.5 font-kpi text-slate-700">28</td>
+<td class="px-4 py-3.5 text-emerald-700 font-medium">Vigente</td>
+<td class="px-4 py-3.5 text-slate-500">Hoy 08:45</td>
+<td class="px-6 py-3.5 text-center">
+<span class="inline-flex h-3 w-3 rounded-full bg-emerald-700" title="Semáforo verde"></span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</div>
+<script>
+    const modalidadFilter = document.getElementById('modalidadFilter');
+    const rows = document.querySelectorAll('#programsTableBody tr');
+    const programCount = document.getElementById('programCount');
+
+    modalidadFilter.addEventListener('change', (e) => {
+      const selected = e.target.value;
+      let visibleCount = 0;
+
+      rows.forEach((row) => {
+        const modalidad = row.getAttribute('data-modalidad');
+        if (selected === 'Todos' || modalidad === selected) {
+          row.style.display = '';
+          visibleCount++;
+        } else {
+          row.style.display = 'none';
+        }
+      });
+
+      programCount.textContent = `Mostrando ${visibleCount} de ${rows.length} programas destacados`;
+    });
+  </script>
+</body></html>
