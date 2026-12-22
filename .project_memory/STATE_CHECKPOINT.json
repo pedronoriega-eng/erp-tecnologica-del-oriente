@@ -1,34 +1,41 @@
 {
-  "fase_actual": "FASE_5_KNOWLEDGE",
-  "estado": "COMPLETED",
-  "actividad_completada": "5.2",
-  "siguiente_actividad_exacta": "NONE",
+  "fase_actual": "COMPLETED_READY_FOR_NEXT_ITERATION",
+  "estado": "SAVED_AND_SYNCED_TO_GITHUB",
+  "actividad_completada": "5.2 + Post-Fase-5 (Branding, GitHub, SIPOC, Organigrama IDC, Proyección OR-Tools y Carga en Cascada)",
+  "siguiente_actividad_exacta": "Opcional según usuario: (1) Enlace web público temporal con Cloudflare Tunnel o despliegue 24/7 en Supabase Free + Render + Vercel; (2) Nuevos ajustes funcionales solicitados.",
+  "repositorio_github": "https://github.com/pedronoriega-eng/erp-tecnologica-del-oriente (rama main, privado)",
+  "ultimo_commit_base": "b396f61",
   "esquema_bd_version": "1.1.0",
   "esquema_bd_sha256": "e19e258bb52182d4ad803922120337c6dfdeeff0dbfa351e0e2c0f412c933a7d",
-  "pruebas_finales": {
-    "comando": "scripts/run_local_ci.ps1",
-    "resultado": "LOCAL_CI_EXIT=0 (16/16 pytest incl. E2E Playwright en 19.34s + tsc --noEmit & vite build en 6.96s)"
+  "pruebas_verificadas": {
+    "ci_local": "16/16 pytest (incl. Playwright E2E SSE en vivo) + tsc/vite build",
+    "verificaciones_ui_recientes": [
+      "Login con planeacion@tecnologicadeloriente.edu.co (rol admin, Argon2id) + logo oficial TO",
+      "/procedimientos (11 fichas SIPOC y POE)",
+      "/organigrama (18 cargos, 11 grupos, fórmula IDC Coordinador)",
+      "/oferta (POST /api/v1/timetable/project: auto-división presencial, afinidad sector real/academia, balance financiero)",
+      "/carga (cascada Proceso -> Cargo -> Evidencia -> KPI con auto-diligenciado)"
+    ]
   },
-  "entregables_finales": [
-    "docs/ARCHITECTURE.md",
-    "docs/FINAL_AUDIT.md",
-    "docs/KPI_CATALOG.json",
-    "docs/SIAC_SGI_MATRIX.md",
-    "docs/ROADMAP_2027_2030_MAESTRIAS.md",
-    "docs/RBAC_MATRIX.md",
-    "db/schema.sql",
-    "db/seed.py",
-    "api/main.py",
-    "scheduler/ortools_solver.py",
-    "mcp_server/erp_to_mcp/server.py",
-    "web/src/App.tsx",
+  "entregables_principales": [
+    "ABRIR_ERP_TO.bat",
     "scripts/start_local.ps1",
     "scripts/run_local_ci.ps1",
-    "tests/test_e2e_browser.py"
+    "docs/ARCHITECTURE.md",
+    "docs/FINAL_AUDIT.md",
+    "docs/MAPA_DE_PROCESOS_SIPOC.md",
+    "docs/PROCEDIMIENTOS_CARGA_ERP_POR_PROCESO.md",
+    "docs/MATRIZ_ALINEACION_PDI_SGI_KPI.md",
+    "docs/MANUAL_CARGOS_ORGANIGRAMA_Y_EVALUACION_GESTION.md",
+    "scheduler/ortools_solver.py",
+    "api/main.py",
+    "mcp_server/erp_to_mcp/server.py",
+    "web/src/App.tsx"
   ],
   "archivos_locales_no_versionados": [
-    "credentials_initial_local.md (25 credenciales temporales Argon2id)"
+    "credentials_initial_local.md (25 cuentas temporales Argon2id)",
+    "_local_storage/ (archivos de evidencias SHA-256)"
   ],
   "porcentaje_avance": 100,
-  "updated_at": "2026-12-22T08:33:00-05:00"
+  "updated_at": "2026-12-22T16:58:00-05:00"
 }

@@ -53,6 +53,11 @@ Solo se agregan nuevas entradas; no editar decisiones cerradas.
 - **Fecha:** 2026-12-22 (Fase 4 · Act 4.2)
 - **Decisión:** Todo el ciclo de construcción, ejecución y pruebas corre 100 % en local sin depender de GitHub Actions: PostgreSQL 15 en Docker (`localhost:54322`), almacenamiento local SHA-256 en `_local_storage/` (ignorado por Git, intercambiable por Supabase Storage al publicar), canal SSE nativo `GET /api/v1/dashboard/stream` respaldado por `kpi_snapshots` para actualización inmediata del Dashboard en local, y scripts automatizados `scripts/start_local.ps1` y `scripts/run_local_ci.ps1`. Además, el paquete del servidor FastMCP se ubica en `mcp_server/erp_to_mcp/server.py` para evitar colisión de importaciones con el SDK oficial `mcp`.
 
+## ADR-013: Branding Oficial, Documentación SIPOC/Organigrama Anonimizada, Proyección Inteligente OR-Tools y Cascada en Portal de Carga
+- **Fecha:** 2026-12-22 (Cierre Post-Fase 5)
+- **Decisión:** Se integran los logos oficiales desde `tecnologicadeloriente.edu.co`, se publica el repositorio privado en GitHub (`pedronoriega-eng/erp-tecnologica-del-oriente`, rama `main`), se incorpora la documentación oficial SIPOC/POE/Matriz PDI-SGI-KPI y el Manual de Cargos del Organigrama (18 cargos, Contrato 2026 y Fichas de Cargo 100 % anonimizadas conforme a Ley 1581/2012, más el Índice de Desempeño del Coordinador `IDC`), se añade `POST /api/v1/timetable/project` para proyectar automáticamente oferta académica (aforo presencial, afinidad docente sector real/academia y balance financiero) y se convierte `/carga` a cascada `Proceso -> Cargo -> Evidencia -> KPI`.
+
+
 
 
 
