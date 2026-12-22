@@ -1,55 +1,64 @@
 {
   "fase_actual": "FASE_4_EXECUTE",
-  "estado": "ACT_4_1_COMPLETED",
-  "actividad_completada": "4.1",
+  "estado": "ACT_4_1_ADJUSTED_READY_TO_RESUME_4_2",
+  "actividad_completada": "4.1-v1.1.0",
   "siguiente_actividad_exacta": "4.2",
   "archivos_generados": [
     "docker-compose.yml",
     ".env.example",
     "db/schema.sql",
     "db/init_app_role.sql",
+    "db/migrations/002_enrollments_pdi_cascade_pgvector.sql",
     "db/seed.py",
+    "contracts/openapi.yaml",
+    "contracts/mcp.json",
+    "docs/ARCHITECTURE.md",
     "tests/test_db_rls_triggers.py",
+    ".project_memory/EPISODIC_MEMORY.json",
+    ".project_memory/DECISIONS_LOG.md",
     ".project_memory/STATE_CHECKPOINT.json",
     ".project_memory/MEMORY_HANDOFF.md"
   ],
   "archivos_locales_no_versionados": [
     "credentials_initial_local.md (ignorado por Git, 25 credenciales temporales Argon2id)"
   ],
-  "esquema_bd_version": "1.0.0",
-  "esquema_bd_sha256": "4c9136d57bb4864647b264bfb95f75fef4897fc7bbc42e75a04850f77f2f5414",
+  "esquema_bd_version": "1.1.0",
+  "esquema_bd_sha256": "e19e258bb52182d4ad803922120337c6dfdeeff0dbfa351e0e2c0f412c933a7d",
   "contratos_vigentes": [
-    "db/schema.sql (v1.0.0, 34 tablas, 38 políticas RLS, 4 triggers — PROBADO en Postgres 15)",
-    "contracts/openapi.yaml (OpenAPI 3.1.0, 23 paths, 9 schemas)",
-    "contracts/mcp.json (erp-to-mcp v1.0.0, 5 herramientas sin PII)"
+    "db/schema.sql (v1.1.0, 41 tablas incl. matrículas masivas, PDI 2025-2030 y normative_embeddings pgvector/jsonb — PROBADO en Postgres 15)",
+    "db/migrations/002_enrollments_pdi_cascade_pgvector.sql (aplicada OK)",
+    "contracts/openapi.yaml (OpenAPI 3.1.0, v1.1.0, 29 paths)",
+    "contracts/mcp.json (erp-to-mcp v1.1.0, 6 herramientas sin PII)"
   ],
   "pruebas_act_4_1": {
     "suite": "tests/test_db_rls_triggers.py",
-    "resultado": "4 passed in 0.45s",
+    "resultado": "6 passed in 0.86s",
     "verificado": [
-      "conteos reales y 0 residuos de química en 148 preguntas",
+      "conteos reales (9 roles, 20 programas, 48 KPIs, 14 centros, 25 usuarios Argon2id, 148 preguntas con 0 residuos de química)",
       "trigger PL/pgSQL hacia kpi_snapshots (45/48 = 93.75%, verde)",
       "aislamiento negativo RLS cruzado entre programas con erp_app_user (NOBYPASSRLS)",
-      "audit_logs inmutable (UPDATE/DELETE rechazados) y cadena SHA-256 válida"
+      "audit_logs inmutable y cadena SHA-256 válida",
+      "carga masiva de matrículas Presencial/Virtual aislada por programa RLS",
+      "cascada PDI 2025-2030 (5 pilares, 5 objetivos, 9 metas) con RLS por rol"
     ]
   },
   "pendientes_bloqueantes": [
-    "Conectar URL/keys del proyecto Supabase Free cuando el usuario quiera publicar en la nube",
-    "Antes de arrancar Act 4.2: indicar modelo Gemini recomendado (Gemini 4 Neon High) y esperar confirmación del usuario"
+    "Al reabrir: leer EPISODIC_MEMORY.json, STATE_CHECKPOINT.json y MEMORY_HANDOFF.md; indicar modelo recomendado (Gemini 4 Neon High) y esperar confirmación antes de arrancar Act 4.2",
+    "Conectar URL/keys de Supabase Free cuando se publique en la nube"
   ],
-  "porcentaje_avance": 70,
+  "porcentaje_avance": 72,
   "decisiones_aprobadas": {
     "idioma_usuario": "SIEMPRE español de Colombia natural",
     "regla_modelos": "Antes de arrancar cada fase o sub-actividad, indicar el modelo Gemini recomendado y esperar confirmación",
+    "arnes_multiagente": "EPISODIC_MEMORY.json activo (umbral >= 0.90, máx 3 reintentos, MoA, cascada LOW/MID/HIGH)",
     "estrategia_100_gemini": {
-      "4.1": "Gemini 4 Neon (Medium)",
-      "4.2": "Gemini 4 Neon (High)",
-      "4.3": "Gemini 4 Hydrogen (UI) + Gemini 4 Neon (Medium) (auth y realtime)",
-      "5": "Gemini 4 Neon (High) / Gemini 4 Carbon (auditoría logs)"
+      "LOW": "Gemini 4 Hydrogen",
+      "MID": "Gemini 4 Neon (Medium)",
+      "HIGH": "Gemini 4 Neon (High) / Gemini 4 Carbon"
     },
     "bd_y_hosting": "Supabase Free en la nube (Postgres + RLS + Realtime + Storage + Auth)",
     "motor_horarios": "Solver propio en Python con OR-Tools (Apache-2.0) replicando restricciones de UniTime",
     "google_stitch_url": "https://stitch.google.com/u/1/"
   },
-  "updated_at": "2026-12-21T23:24:00-05:00"
+  "updated_at": "2026-12-21T23:31:00-05:00"
 }

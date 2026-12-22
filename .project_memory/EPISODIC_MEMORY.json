@@ -1,0 +1,101 @@
+{
+  "version": "1.0.0",
+  "updated_at": "2026-12-21T23:31:00-05:00",
+  "protocol": {
+    "architecture": "Arnés Multiagente con Enrutamiento Dinámico en Cascada (FrugalGPT) + Evaluador-Optimizador + Mixture-of-Agents (MoA) + Memoria Episódica",
+    "acceptance_threshold": 0.90,
+    "max_retries_per_subtask": 3,
+    "escalation_rule": "Iniciar en el tier más bajo viable; si score < 0.90 registrar reflexión en episodic_memory y reintentar; al 3.er fallo escalar de tier o activar MoA.",
+    "model_routing_gemini_only": {
+      "LOW": "Gemini 4 Hydrogen (extracción, parseo, CRUDs, componentes UI repetitivos)",
+      "MID": "Gemini 4 Neon (Medium) (análisis técnico, endpoints estándar, pruebas unitarias, auth/realtime)",
+      "HIGH": "Gemini 4 Neon (High) / Gemini 4 Carbon (orquestación, Aggregator MoA, seguridad, OR-Tools, matriz normativa)"
+    },
+    "specialist_roles": [
+      "Ingeniero_REA",
+      "Extractor_Web_Docs",
+      "Arquitecto_Software_Seguridad",
+      "Especialista_Normativo_CNA_SGI",
+      "Ingeniero_Backend_BD",
+      "Ingeniero_Frontend_KPI",
+      "Especialista_Optimizacion_UniTime"
+    ],
+    "poka_yoke_mcp_operations": [
+      "delegate_subtask",
+      "run_moa_panel",
+      "evaluate_candidate_output",
+      "log_episodic_reflection"
+    ]
+  },
+  "episodic_memory": [
+    {
+      "id": "EP-001",
+      "stage": "FASE_1",
+      "failed_attempt_summary": "Las citas locales del SGI indicaban ISO 9001:2025 e ISO 14001:2025.",
+      "error_root_cause": "Documentos internos escritos antes de la publicación definitiva de las revisiones ISO en 2026.",
+      "corrective_strategy": "Referenciar ISO 9001:2026 (pub. 16 sep 2026), ISO 14001:2026 (pub. 15 abr 2026) e ISO 45001:2018 vigente (2027 en DIS); mantener nota de mapeo frente a las citas '2025' de los archivos locales."
+    },
+    {
+      "id": "EP-002",
+      "stage": "FASE_1",
+      "failed_attempt_summary": "Se halló texto personal ajeno al SGI en SIG-PE-MA-01 y residuos de 'profesor de química' en questions.js.",
+      "error_root_cause": "Reutilización de plantillas previas sin limpieza documental.",
+      "corrective_strategy": "Vetar la ingesta del contenido personal de SIG-PE-MA-01 y sanear las 148 preguntas antes de sembrarlas en PostgreSQL (verificado: 0 ocurrencias)."
+    },
+    {
+      "id": "EP-003",
+      "stage": "FASE_4_1",
+      "failed_attempt_summary": "El primer intento de Docker Desktop fuera del job object de PowerShell se cerró al finalizar el comando.",
+      "error_root_cause": "Entorno Windows + Antigravity finaliza procesos hijos al cerrar la sesión de run_command.",
+      "corrective_strategy": "Levantar Docker Desktop, esperar pg_isready, aplicar migraciones/seed y correr pytest dentro de la misma sesión de ejecución (o abrir Docker Desktop antes desde el escritorio)."
+    },
+    {
+      "id": "EP-004",
+      "stage": "GOBERNANZA",
+      "failed_attempt_summary": "En Fase 1/2 aparecieron mensajes intermedios en inglés y se avanzó sin indicar el modelo recomendado.",
+      "error_root_cause": "Falta de regla explícita persistida en memoria al cambiar de modelo.",
+      "corrective_strategy": "Hablar SIEMPRE al usuario en español de Colombia natural e indicar explícitamente el modelo Gemini recomendado antes de iniciar cada fase o sub-actividad."
+    },
+    {
+      "id": "EP-005",
+      "stage": "FASE_4_1",
+      "failed_attempt_summary": "Probar RLS con el usuario superuser 'postgres' no valida aislamiento real.",
+      "error_root_cause": "El rol superuser en PostgreSQL siempre omite Row-Level Security.",
+      "corrective_strategy": "Ejecutar todas las pruebas RLS con el rol dedicado erp_app_user (NOSUPERUSER, NOBYPASSRLS, sin UPDATE/DELETE en audit_logs)."
+    }
+  ],
+  "attempt_history": [
+    {
+      "stage": "FASE_1_MONITOR",
+      "tier": "HIGH+MID",
+      "commit": "f7ecdcf",
+      "score": 0.95,
+      "status": "approved",
+      "evidence": "1.959 archivos indexados (.env excluido), 16 programas web, REA openeducat/UniTime/cpsolver/morluto-rea, shortlist de 3.900 skills únicas, StitchMCP autenticado."
+    },
+    {
+      "stage": "FASE_2_ANALYZE",
+      "tier": "HIGH",
+      "commit": "cd8b29b",
+      "score": 0.96,
+      "status": "approved",
+      "evidence": "10 skills adaptadas en .agents/skills/, ARCHITECTURE.md, KPI_CATALOG.json (48 KPIs + 4 discrepancias), SIAC_SGI_MATRIX.md, ROADMAP_2027_2030_MAESTRIAS.md, RBAC_MATRIX.md."
+    },
+    {
+      "stage": "FASE_3_PLAN",
+      "tier": "HIGH",
+      "commit": "9b49a21",
+      "score": 0.95,
+      "status": "approved",
+      "evidence": "Proyecto Google Stitch 4300676001313299052 con 5 pantallas DESKTOP, db/schema.sql v1.0.0, openapi.yaml v1.0.0 y mcp.json v1.0.0 validados."
+    },
+    {
+      "stage": "FASE_4_ACT_4_1",
+      "tier": "MID",
+      "commit": "6e96e6a",
+      "score": 0.97,
+      "status": "approved",
+      "evidence": "PostgreSQL 15 en Docker, 34 tablas, 38 políticas RLS, 25 cuentas Argon2id, 148 preguntas saneadas, pytest 4/4 en 0.45s."
+    }
+  ]
+}

@@ -45,5 +45,10 @@ Solo se agregan nuevas entradas; no editar decisiones cerradas.
 - **Fecha:** 2026-12-21 (Fase 3 · Act 3.2)
 - **Decisión:** Se congela `db/schema.sql` v1.0.0 (34 tablas, 38 políticas RLS forzadas, 4 triggers incluyendo `audit_logs` inmutable SHA-256 y `kpi_snapshots` -> Supabase Realtime; SHA-256 `4c9136d57bb4864647b264bfb95f75fef4897fc7bbc42e75a04850f77f2f5414`), `contracts/openapi.yaml` (23 rutas) y `contracts/mcp.json` (5 herramientas solo lectura/simulación sin PII).
 
+## ADR-011: Extensión v1.1.0 — Matrículas masivas, Cascada PDI 2025–2030, pgvector y Memoria Episódica
+- **Fecha:** 2026-12-21 (Ajuste Act 4.1)
+- **Decisión:** Se incorporan las ampliaciones de la orden multiagente del usuario: (1) carga masiva de matrículas Presencial/Virtual con `student_ref_hash` (Ley 1581, RLS por programa), (2) despliegue en cascada PDI 2025–2030 (`pdi_pillars` → `pdi_objectives` → `pdi_cascade_goals` → `pdi_activities`), (3) soporte vectorial condicional `pgvector` (`normative_embeddings`, fallback `jsonb` en Docker alpine), y (4) `.project_memory/EPISODIC_MEMORY.json` con umbral `>= 0.90`, máx. 3 reintentos, panel MoA y enrutamiento 100 % Gemini (`LOW`/`MID`/`HIGH`). Contratos actualizados a v1.1.0 (`openapi.yaml` 29 rutas, `mcp.json` 6 herramientas, `db/schema.sql` SHA-256 `e19e258bb52182d4ad803922120337c6dfdeeff0dbfa351e0e2c0f412c933a7d`).
+
+
 
 

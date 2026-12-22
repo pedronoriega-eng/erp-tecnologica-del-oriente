@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API ERP Integral — Corporación Escuela Tecnológica del Oriente
-  version: 1.0.0
+  version: 1.1.0
   description: >
     Contrato REST v1 del ERP institucional (NIT 890.206.758-5, código ICFES 5801).
     Implementa autenticación Zero-Trust (Argon2id + JWT de corta vida + refresh rotativo),
@@ -349,6 +349,71 @@ paths:
       summary: Radicar solicitud ARCO (consulta <=10 días hábiles, reclamo <=15 días hábiles)
       responses:
         '201': { description: Solicitud ARCO radicada }
+  /api/v1/enrollments/bulk-import:
+    post:
+      summary: Carga masiva de estudiantes matriculados por programa y modalidad (Presencial/Virtual, Ley 1581 sin PII cruda)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [program_id, period_id, modality, file_name, sha256_hex, rows]
+              properties:
+                program_id: { type: string, format: uuid }
+                period_id: { type: string, format: uuid }
+                modality: { type: string, enum: [presencial, virtual] }
+                file_name: { type: string }
+                sha256_hex: { type: string, minLength: 64, maxLength: 64 }
+                rows: { type: array, items: { type: object } }
+      responses:
+        '201': { description: Lote cargado y auditado }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/enrollments/summary:
+    get:
+      summary: Resumen de matrículas por programa, periodo y modalidad (Presencial vs Virtual)
+      parameters:
+        - name: period_id
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Conteos agregados de matrícula }
+  /api/v1/pdi/cascade:
+    get:
+      summary: Despliegue en cascada del Plan de Desarrollo 2025-2030 (Pilares -> Objetivos -> Metas -> Actividades)
+      parameters:
+        - name: school_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: program_id
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Árbol PDI 2025-2030 }
+  /api/v1/pdi/pillars:
+    post:
+      summary: Crear pilar estratégico del PDI 2025-2030 (admin, rectoria, planeacion_pdi)
+      responses:
+        '201': { description: Pilar creado }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/pdi/activities:
+    post:
+      summary: Crear actividad con responsable asignado y meta trazable
+      responses:
+        '201': { description: Actividad creada }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/pdi/activities/{activity_id}:
+    patch:
+      summary: Actualizar avance porcentual y estado de una actividad del PDI
+      parameters:
+        - name: activity_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Actividad actualizada }
+        '403': { $ref: '#/components/responses/Forbidden' }
 components:
   securitySchemes:
     bearerAuth:

@@ -450,11 +450,74 @@ def main() -> None:
                     "password": plain_note,
                 })
 
+            # 11. Cascada PDI 2025-2030 (5 pilares reales + objetivos + metas por Escuela/Programa)
+            pillars = [
+                ("PIL-01", "Sostenibilidad Financiera, Gestión Institucional y Transición a Corporación Universitaria", "2025-2030", "Fortalecer gobernanza, SGI (ISO 9001/14001:2026 + 45001:2018 + Res. 0312) y cambio de carácter."),
+                ("PIL-02", "Gestión Académica, Alta Calidad, Maestrías y Logro de RAP", "2025-2030", "Acreditar programas (Acuerdo 01/2025), ofertar Maestrías y escalar a 5.000 (2027) -> 300.000 (2030)."),
+                ("PIL-03", "Investigación, Innovación y Desarrollo (I+D+i)", "2025-2030", "Consolidar grupo COLLEGIUM en MinCiencias y fortalecer IDEPI, SAIF y GESTONOVA."),
+                ("PIL-04", "Interacción con el Sector Externo e Internacionalización", "2025-2030", "Incrementar convenios activos, educación continua, movilidad y empleabilidad de egresados."),
+                ("PIL-05", "Bienestar Institucional y Permanencia Estudiantil", "2025-2030", "Reducir deserción virtual/presencial mediante SAT-V 2026 y las 24 estrategias de bienestar."),
+            ]
+            pillar_ids = {}
+            for code, name, horiz, desc in pillars:
+                cur.execute(
+                    """
+                    INSERT INTO public.pdi_pillars (code, name, horizon, description)
+                    VALUES (%s,%s,%s,%s)
+                    ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, description = EXCLUDED.description
+                    RETURNING id
+                    """,
+                    (code, name, horiz, desc),
+                )
+                pillar_ids[code] = cur.fetchone()[0]
+
+            objs = [
+                ("OBJ-01", "PIL-01", "Implementar SGI ISO 9001/14001:2026 + 45001:2018 y Res. 0312", "gestion_calidad"),
+                ("OBJ-02", "PIL-02", "Alcanzar 5.000 estudiantes en 2027, 300.000 al 2030 y ofertar Maestrías", "docencia"),
+                ("OBJ-03", "PIL-03", "Categorizar COLLEGIUM y sostener >=6 productos ASC por programa/año", "investigacion"),
+                ("OBJ-04", "PIL-04", "Alcanzar >=20 convenios vigentes y >=500 beneficiarios/año", "extension"),
+                ("OBJ-05", "PIL-05", "Mantener permanencia >=85% y cobertura bienestar >=75%", "bienestar"),
+            ]
+            obj_ids = {}
+            for ocode, pcode, oname, sfunc in objs:
+                cur.execute(
+                    """
+                    INSERT INTO public.pdi_objectives (pillar_id, code, name, substantive_function)
+                    VALUES (%s,%s,%s,%s)
+                    ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name
+                    RETURNING id
+                    """,
+                    (pillar_ids[pcode], ocode, oname, sfunc),
+                )
+                obj_ids[ocode] = cur.fetchone()[0]
+
+            cascade_goals = [
+                ("META-2027-EST", "OBJ-02", None, None, "Matrícula institucional total 2027 (Presencial + Virtual)", 5000, "estudiantes", 2027),
+                ("META-2030-EST", "OBJ-02", None, None, "Matrícula institucional total 2030 como Corporación Universitaria", 300000, "estudiantes", 2030),
+                ("META-ADM-ACRED", "OBJ-02", school_ids["ADM"], program_ids["ADMIN-PRES"], "Radicar acreditación en alta calidad de Administración de Empresas", 1, "programa", 2027),
+                ("META-MAESTRIA", "OBJ-02", school_ids["ADM"], program_ids["MAESTRIA-2027"], "Obtener Registro Calificado y lanzar primera cohorte de Maestría", 140, "nuevos/periodo", 2027),
+                ("META-ING-SGI", "OBJ-01", school_ids["ING"], program_ids["SST-PRES"], "Cerrar brecha Acuerdo 01/2025 en SST Presencial", 85, "%", 2028),
+                ("META-EDU-LEI", "OBJ-02", school_ids["EDU"], program_ids["LEI-PRES"], "Cerrar brecha Acuerdo 01/2025 en Lic. Educación Infantil", 85, "%", 2028),
+                ("META-INV-ASC", "OBJ-03", None, None, "Productos ASC certificados por programa/vigencia", 6, "productos/prog", 2027),
+                ("META-EXT-CONV", "OBJ-04", None, None, "Convenios activos de cooperación e impacto", 20, "convenios", 2027),
+                ("META-BIE-PER", "OBJ-05", None, None, "Retención intersemestral institucional (SAT-V 2026)", 85, "%", 2027),
+            ]
+            for gcode, ocode, sid, pid, desc, tnum, unit, tyr in cascade_goals:
+                cur.execute(
+                    """
+                    INSERT INTO public.pdi_cascade_goals
+                        (objective_id, school_id, program_id, code, goal_description, target_numeric, unit, target_year)
+                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+                    ON CONFLICT (code) DO UPDATE SET goal_description = EXCLUDED.goal_description, target_numeric = EXCLUDED.target_numeric
+                    """,
+                    (obj_ids[ocode], sid, pid, gcode, desc, tnum, unit, tyr),
+                )
+
             # Registro inicial en audit_logs
             cur.execute(
                 """
                 INSERT INTO public.audit_logs (actor_role, action, entity_table, entity_id, payload_sha256)
-                VALUES ('system', 'SEED_INITIAL_V1', 'database', 'erp_to', repeat('a', 64))
+                VALUES ('system', 'SEED_INITIAL_V1_1', 'database', 'erp_to', repeat('a', 64))
                 """
             )
         conn.commit()

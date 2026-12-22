@@ -115,3 +115,11 @@ El plan gratuito alcanza **únicamente** para piloto, gestión interna de respon
 1. **Reutilización insegura de `portal-autoevaluacion`:** se descarta su `LocalStorage` y su contraseña fija (`ETO206`/`ETO2026`); solo se migra su banco de 148 preguntas Likert una vez saneado de referencias a "química".
 2. **Higiene documental:** el contenido personal ajeno al SGI encontrado en `SIG-PE-MA-01` queda vetado; nunca entra a BD, RAG ni MCP.
 3. **Actualización normativa ISO:** el ERP modela **ISO 9001:2026**, **ISO 14001:2026** e **ISO 45001:2018** (con nota de transición ISO 45001:2027 en DIS).
+
+## 7. Ajustes v1.1.0: Arnés Multiagente, Matrícula Masiva, Cascada PDI 2025–2030 y Observabilidad
+- **Arnés Multiagente y Memoria Episódica (`.project_memory/EPISODIC_MEMORY.json`):** enrutamiento en cascada (`LOW`: `Gemini 4 Hydrogen` → `MID`: `Gemini 4 Neon Medium` → `HIGH`: `Gemini 4 Neon High` / `Carbon`), circuito Evaluador-Optimizador con umbral mínimo **`0.90`** y máximo `3` reintentos, panel `MoA` para decisiones críticas y 4 operaciones lógicas MCP (`delegate_subtask`, `run_moa_panel`, `evaluate_candidate_output`, `log_episodic_reflection`).
+- **Carga masiva de matrículas (`student_enrollment_batches` / `student_enrollments`):** soporta importación por lote separando modalidad **Presencial** y **Virtual**, usando `student_ref_hash` (SHA-256) para cumplir Ley 1581/2012 y RLS por `program_id`.
+- **Cascada PDI 2025–2030 (`pdi_pillars` → `pdi_objectives` → `pdi_cascade_goals` → `pdi_activities`):** alinea los 5 pilares estratégicos hacia las 3 Escuelas (`EDU`, `ADM`, `ING`), programas, metas 5.000 (2027) → 300.000 (2030), transición a **Corporación Universitaria Tecnológica del Oriente** y oferta de **Maestrías**, con actividades y responsables medibles.
+- **Capa vectorial (`normative_embeddings`):** usa extensión gratuita **`pgvector`** (`vector(768)`) en Supabase Free y fallback `jsonb` automático en Docker `postgres:15-alpine`.
+- **OIDC y Observabilidad open-source:** preparada integración futura con SSO OIDC institucional (Keycloak o proveedor corporativo), más logs JSON estructurados, `request_id` por petición y endpoint `/api/v1/health` (listo para métricas Prometheus/Grafana OSS en fase de escalamiento).
+

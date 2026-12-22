@@ -1,6 +1,6 @@
 {
   "name": "erp-to-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "transport": {
     "local": "stdio",
     "remote": "streamable-http (solo TLS 1.3 + Bearer token con scope)"
@@ -132,6 +132,30 @@
         "required": ["items", "pii_redacted"],
         "properties": {
           "items": { "type": "array" },
+          "pii_redacted": { "type": "boolean", "const": true }
+        }
+      }
+    },
+    {
+      "name": "to_get_pdi_cascade_progress",
+      "description": "Consulta el avance en cascada del Plan de Desarrollo 2025-2030 (Pilares -> Objetivos -> Metas por Escuela/Programa -> Actividades) y la ruta 5.000 (2027) -> 300.000 (2030) + Maestrías sin PII.",
+      "allowed_scopes": ["mcp:read:pdi"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pillar_code": { "type": "string" },
+          "school_code": { "type": "string" },
+          "program_id": { "type": "string", "format": "uuid" },
+          "target_year": { "type": "integer", "minimum": 2025, "maximum": 2030 }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["pillars", "overall_progress_pct", "pii_redacted"],
+        "properties": {
+          "pillars": { "type": "array" },
+          "overall_progress_pct": { "type": "number" },
           "pii_redacted": { "type": "boolean", "const": true }
         }
       }

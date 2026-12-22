@@ -191,3 +191,91 @@ def test_audit_logs_immutable_and_hash_chain():
             with pytest.raises(psycopg.errors.InsufficientPrivilege):
                 cur.execute("DELETE FROM public.audit_logs WHERE id >= 1")
         conn.rollback()
+
+
+def test_bulk_enrollment_rls_by_program():
+    with psycopg.connect(ADMIN_DB_URL) as admin_conn:
+        with admin_conn.cursor() as cur:
+            ing_user, ing_prog, der_prog, period_id, _ = _get_ids(cur)
+
+    file_hash = hashlib.sha256(b"lote-matricula-ing-soft.csv").hexdigest()
+    st_hash = hashlib.sha256(b"EST-SINTETICO-001").hexdigest()
+
+    # Permitido: coordinador de Ing. Software Virtual carga lote en su programa
+    with psycopg.connect(APP_DB_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT set_config('app.current_user_id', %s, true)", (str(ing_user),))
+            cur.execute(
+                """
+                INSERT INTO public.student_enrollment_batches
+                    (program_id, period_id, modality, file_name, sha256_hex, rows_total, rows_loaded, uploaded_by)
+                VALUES (%s,%s,'virtual','lote_test.csv',%s,1,1,%s)
+                RETURNING id
+                """,
+                (ing_prog, period_id, file_hash, ing_user),
+            )
+            batch_id = cur.fetchone()[0]
+            cur.execute(
+                """
+                INSERT INTO public.student_enrollments
+                    (batch_id, student_code, student_ref_hash, program_id, period_id, modality, semester_level, enrollment_status)
+                VALUES (%s,'COD-001',%s,%s,%s,'virtual',1,'nuevo')
+                """,
+                (batch_id, st_hash, ing_prog, period_id),
+            )
+        conn.rollback()
+
+    # Bloqueado: coordinador de Ing. Software intenta cargar lote en Derecho Virtual
+    with psycopg.connect(APP_DB_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT set_config('app.current_user_id', %s, true)", (str(ing_user),))
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                cur.execute(
+                    """
+                    INSERT INTO public.student_enrollment_batches
+                        (program_id, period_id, modality, file_name, sha256_hex, rows_total, rows_loaded, uploaded_by)
+                    VALUES (%s,%s,'virtual','lote_indebido.csv',%s,1,1,%s)
+                    """,
+                    (der_prog, period_id, file_hash, ing_user),
+                )
+        conn.rollback()
+
+
+def test_pdi_2025_2030_cascade_seed_and_rls():
+    with psycopg.connect(ADMIN_DB_URL) as admin_conn:
+        with admin_conn.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM public.pdi_pillars")
+            assert cur.fetchone()[0] == 5
+            cur.execute("SELECT COUNT(*) FROM public.pdi_objectives")
+            assert cur.fetchone()[0] == 5
+            cur.execute("SELECT COUNT(*) FROM public.pdi_cascade_goals")
+            assert cur.fetchone()[0] == 9
+            cur.execute("SELECT id FROM public.users WHERE email = 'planeacion@erp.tecnologicadeloriente.edu.co'")
+            plan_user = cur.fetchone()[0]
+            cur.execute("SELECT id FROM public.users WHERE email = 'coord.ing-software-virt@erp.tecnologicadeloriente.edu.co'")
+            ing_user = cur.fetchone()[0]
+            cur.execute("SELECT id FROM public.pdi_cascade_goals WHERE code = 'META-2027-EST'")
+            goal_id = cur.fetchone()[0]
+
+    # Permitido: planeacion_pdi crea actividad trazable
+    with psycopg.connect(APP_DB_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT set_config('app.current_user_id', %s, true)", (str(plan_user),))
+            cur.execute(
+                """
+                INSERT INTO public.pdi_activities (goal_id, code, title, responsible_user_id, progress_pct, status)
+                VALUES (%s,'ACT-TEST-01','Campaña matrícula 2027',%s,25.0,'en_curso')
+                """,
+                (goal_id, plan_user),
+            )
+        conn.rollback()
+
+    # Bloqueado: coordinador de programa no puede crear pilares globales
+    with psycopg.connect(APP_DB_URL) as conn:
+        with conn.cursor() as cur:
+            cur.execute("SELECT set_config('app.current_user_id', %s, true)", (str(ing_user),))
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                cur.execute(
+                    "INSERT INTO public.pdi_pillars (code, name) VALUES ('PIL-99','Intento no autorizado')"
+                )
+        conn.rollback()
