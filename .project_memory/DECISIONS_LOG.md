@@ -49,6 +49,11 @@ Solo se agregan nuevas entradas; no editar decisiones cerradas.
 - **Fecha:** 2026-12-21 (Ajuste Act 4.1)
 - **Decisión:** Se incorporan las ampliaciones de la orden multiagente del usuario: (1) carga masiva de matrículas Presencial/Virtual con `student_ref_hash` (Ley 1581, RLS por programa), (2) despliegue en cascada PDI 2025–2030 (`pdi_pillars` → `pdi_objectives` → `pdi_cascade_goals` → `pdi_activities`), (3) soporte vectorial condicional `pgvector` (`normative_embeddings`, fallback `jsonb` en Docker alpine), y (4) `.project_memory/EPISODIC_MEMORY.json` con umbral `>= 0.90`, máx. 3 reintentos, panel MoA y enrutamiento 100 % Gemini (`LOW`/`MID`/`HIGH`). Contratos actualizados a v1.1.0 (`openapi.yaml` 29 rutas, `mcp.json` 6 herramientas, `db/schema.sql` SHA-256 `e19e258bb52182d4ad803922120337c6dfdeeff0dbfa351e0e2c0f412c933a7d`).
 
+## ADR-012: Operación Local-First (CI, Storage, SSE Tiempo Real) y espacio de nombres `mcp_server/`
+- **Fecha:** 2026-12-22 (Fase 4 · Act 4.2)
+- **Decisión:** Todo el ciclo de construcción, ejecución y pruebas corre 100 % en local sin depender de GitHub Actions: PostgreSQL 15 en Docker (`localhost:54322`), almacenamiento local SHA-256 en `_local_storage/` (ignorado por Git, intercambiable por Supabase Storage al publicar), canal SSE nativo `GET /api/v1/dashboard/stream` respaldado por `kpi_snapshots` para actualización inmediata del Dashboard en local, y scripts automatizados `scripts/start_local.ps1` y `scripts/run_local_ci.ps1`. Además, el paquete del servidor FastMCP se ubica en `mcp_server/erp_to_mcp/server.py` para evitar colisión de importaciones con el SDK oficial `mcp`.
+
+
 
 
 

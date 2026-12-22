@@ -48,7 +48,15 @@ def test_seed_counts_and_sanitization():
             cur.execute("SELECT COUNT(*) FROM public.kpi_definitions")
             assert cur.fetchone()[0] == 48
 
-            cur.execute("SELECT COUNT(*), COUNT(*) FILTER (WHERE password_hash LIKE '$argon2id$%'), COUNT(*) FILTER (WHERE must_change_password) FROM public.users")
+            cur.execute(
+                """
+                SELECT COUNT(*),
+                       COUNT(*) FILTER (WHERE password_hash LIKE '$argon2id$%'),
+                       COUNT(*) FILTER (WHERE must_change_password)
+                  FROM public.users
+                 WHERE email NOT LIKE 'tmp.%%' AND email NOT LIKE 'test.e2e.%%'
+                """
+            )
             total, argon_ok, must_chg = cur.fetchone()
             assert total == 25
             assert argon_ok == 25

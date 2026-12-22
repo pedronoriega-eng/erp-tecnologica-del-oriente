@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "updated_at": "2026-12-21T23:31:00-05:00",
+  "version": "1.1.0",
+  "updated_at": "2026-12-22T08:18:00-05:00",
   "protocol": {
     "architecture": "Arnés Multiagente con Enrutamiento Dinámico en Cascada (FrugalGPT) + Evaluador-Optimizador + Mixture-of-Agents (MoA) + Memoria Episódica",
     "acceptance_threshold": 0.90,
@@ -62,6 +62,20 @@
       "failed_attempt_summary": "Probar RLS con el usuario superuser 'postgres' no valida aislamiento real.",
       "error_root_cause": "El rol superuser en PostgreSQL siempre omite Row-Level Security.",
       "corrective_strategy": "Ejecutar todas las pruebas RLS con el rol dedicado erp_app_user (NOSUPERUSER, NOBYPASSRLS, sin UPDATE/DELETE en audit_logs)."
+    },
+    {
+      "id": "EP-006",
+      "stage": "FASE_4_2",
+      "failed_attempt_summary": "Crear una carpeta local `mcp/` provocó colisión de importación con el SDK instalado `mcp` (`ModuleNotFoundError: No module named 'mcp.erp_to_mcp'`).",
+      "error_root_cause": "Shadowing de paquetes en Python al compartir nombre con el SDK oficial `mcp`.",
+      "corrective_strategy": "Ubicar el servidor FastMCP bajo `mcp_server/erp_to_mcp/server.py` y declarar `pythonpath = [\".\"]` en `pyproject.toml`."
+    },
+    {
+      "id": "EP-007",
+      "stage": "FASE_4_2",
+      "failed_attempt_summary": "El teardown de `test_api_integration.py` intentó borrar usuarios de prueba con `DELETE FROM public.users`, fallando por el trigger inmutable de `audit_logs` (`ON DELETE SET NULL`).",
+      "error_root_cause": "La política append-only de `audit_logs` impide cualquier UPDATE/DELETE indirecto causado por cascadas de FK.",
+      "corrective_strategy": "Usar correos fijos idempotentes (`test.e2e.<rol>@erp.tecnologicadeloriente.edu.co`) y desactivarlos (`is_active = false`) en teardown sin tocar `audit_logs`, conservando intacta la inmutabilidad del registro de auditoría."
     }
   ],
   "attempt_history": [
@@ -92,10 +106,18 @@
     {
       "stage": "FASE_4_ACT_4_1",
       "tier": "MID",
-      "commit": "6e96e6a",
+      "commit": "d46c133",
       "score": 0.97,
       "status": "approved",
-      "evidence": "PostgreSQL 15 en Docker, 34 tablas, 38 políticas RLS, 25 cuentas Argon2id, 148 preguntas saneadas, pytest 4/4 en 0.45s."
+      "evidence": "PostgreSQL 15 en Docker, 41 tablas v1.1.0, matrículas masivas, cascada PDI 2025-2030, normative_embeddings, 25 cuentas Argon2id, 148 preguntas saneadas, pytest 6/6 en 0.86s."
+    },
+    {
+      "stage": "FASE_4_ACT_4_2",
+      "tier": "HIGH",
+      "commit": "feat(fase-4.2)",
+      "score": 0.97,
+      "status": "approved",
+      "evidence": "FastAPI (29 rutas OpenAPI 1.1.0 + SSE /api/v1/dashboard/stream + storage local SHA-256), solver OR-Tools CP-SAT, servidor FastMCP (6 herramientas sin PII), scripts/run_local_ci.ps1 y scripts/start_local.ps1; CI local en verde: 15/15 pytest en 10.71s (LOCAL_CI_EXIT=0)."
     }
   ]
 }

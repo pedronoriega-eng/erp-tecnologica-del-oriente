@@ -8,3 +8,6 @@ __pycache__/
 *.pyc
 credentials_*.md
 secrets/
+_local_storage/
+.pytest_cache/
+

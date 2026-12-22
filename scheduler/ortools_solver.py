@@ -1,0 +1,406 @@
+"""Motor de programación académica y carga docente — Google OR-Tools CP-SAT.
+
+Implementación clean-room inspirada en el modelo matemático de UniTime/cpsolver
+(RoomConstraint, InstructorConstraint, ClassLimitConstraint, NoStudentOnlineConflicts,
+SpreadConstraint, InstructorFairness) adaptada a las reglas verificadas de la
+Corporación Escuela Tecnológica del Oriente:
+- Calendario: 16 semanas = 2 momentos de 8 semanas, 3 ingresos/semestre (N1-N6).
+- Créditos: 1 crédito = 48 h totales (Presencial 1:2, Virtual 1:3, 1 h sincrónica/sem virtual).
+- Tiempo Completo (TC): 40 h/sem, máx. 30 h docencia directa (22 h con función sustantiva),
+  máx. 400 estudiantes/bloque, 800/semestre, 10 grupos, 6 asignaturas, tope 70 est/grupo.
+- Medio Tiempo (MT): 20 h/sem, máx. 14 h docencia directa (12 h con función sustantiva),
+  máx. 225 estudiantes/bloque, 450/semestre, 5 grupos, 4 asignaturas, tope 70 est/grupo.
+"""
+
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+from typing import Any
+
+from ortools.sat.python import cp_model
+
+# Reglas verificadas de prsentacion modelo.pdf + Nueva malla TS_Actualizada_MEN.xlsx
+WORKLOAD_RULES: dict[str, dict[str, Any]] = {
+    "TC": {
+        "weekly_contract_hours": 40,
+        "max_direct_hours": 30,
+        "max_substantive_hours": 22,
+        "max_students_block": 400,
+        "max_students_semester": 800,
+        "max_groups": 10,
+        "max_courses": 6,
+        "max_group_size": 70,
+        "split_40h": {
+            "docencia_h": 16,
+            "preparacion_h": 8,
+            "investigacion_h": 10,
+            "extension_h": 4,
+            "gestion_h": 2,
+        },
+    },
+    "MT": {
+        "weekly_contract_hours": 20,
+        "max_direct_hours": 14,
+        "max_substantive_hours": 12,
+        "max_students_block": 225,
+        "max_students_semester": 450,
+        "max_groups": 5,
+        "max_courses": 4,
+        "max_group_size": 70,
+        "split_20h": {
+            "docencia_h": 8,
+            "preparacion_h": 4,
+            "investigacion_h": 5,
+            "extension_h": 2,
+            "gestion_h": 1,
+        },
+    },
+    "catedra": {
+        "weekly_contract_hours": 10,
+        "max_direct_hours": 10,
+        "max_substantive_hours": 10,
+        "max_students_block": 140,
+        "max_students_semester": 280,
+        "max_groups": 2,
+        "max_courses": 2,
+        "max_group_size": 70,
+    },
+}
+
+DEFAULT_SLOTS: list[tuple[int, str, str]] = [
+    (d, s, e)
+    for d in range(1, 7)  # Lunes (1) a Sábado (6)
+    for (s, e) in [
+        ("07:00", "09:00"),
+        ("09:00", "11:00"),
+        ("11:00", "13:00"),
+        ("14:00", "16:00"),
+        ("16:00", "18:00"),
+        ("18:00", "20:00"),
+        ("20:00", "22:00"),
+    ]
+]
+
+
+def simulate_faculty_load(
+    dedication: str,
+    num_groups: int,
+    modality: str,
+    students_per_group: int,
+    course_credits: int,
+    with_substantive_function: bool = True,
+) -> dict[str, Any]:
+    """Simula factibilidad de carga docente según reglas TO (Dec. 1330 / Ac. 01/2025)."""
+    ded = dedication.upper() if dedication.upper() in ("TC", "MT") else "catedra"
+    rule = WORKLOAD_RULES[ded]
+    violations: list[str] = []
+
+    if students_per_group > rule["max_group_size"]:
+        violations.append(
+            f"Tamaño de grupo ({students_per_group}) supera el tope institucional de {rule['max_group_size']} estudiantes."
+        )
+
+    total_students_block = num_groups * students_per_group
+    if total_students_block > rule["max_students_block"]:
+        violations.append(
+            f"Total de estudiantes por bloque ({total_students_block}) supera el tope {ded} de {rule['max_students_block']}."
+        )
+
+    if num_groups > rule["max_groups"]:
+        violations.append(
+            f"Número de grupos ({num_groups}) supera el máximo {ded} de {rule['max_groups']}."
+        )
+
+    # Relación crediticia verificada: 1 crédito = 48h en 16 semanas (3h/sem total).
+    # Presencial 1:2 => 1 h directa/crédito/sem (2h en momento de 8 sem).
+    # Virtual 1:3 => 1 h sincrónica semanal fija + acompañamiento asíncrono (~2 h/sem por grupo).
+    weekly_hours_per_group = course_credits if modality == "presencial" else max(2, round(course_credits * 0.75))
+    direct_hours_needed = num_groups * weekly_hours_per_group
+    max_allowed = rule["max_substantive_hours"] if with_substantive_function else rule["max_direct_hours"]
+
+    if direct_hours_needed > max_allowed:
+        violations.append(
+            f"Horas semanales directas requeridas ({direct_hours_needed} h) superan el tope {ded} ({max_allowed} h)."
+        )
+
+    contract_h = rule["weekly_contract_hours"]
+    remaining_h = max(0, contract_h - direct_hours_needed)
+    hours_breakdown = {
+        "dedication": ded,
+        "weekly_contract_hours": contract_h,
+        "direct_teaching_hours": direct_hours_needed,
+        "max_allowed_teaching_hours": max_allowed,
+        "remaining_for_prep_research_extension_hours": remaining_h,
+        "recommended_research_hours": round(contract_h * 0.25, 1) if with_substantive_function and ded != "catedra" else 0.0,
+        "recommended_extension_hours": round(contract_h * 0.10, 1) if with_substantive_function and ded != "catedra" else 0.0,
+        "recommended_management_hours": round(contract_h * 0.05, 1) if with_substantive_function and ded != "catedra" else 0.0,
+    }
+
+    return {
+        "feasible": len(violations) == 0,
+        "violations": violations,
+        "hours_breakdown": hours_breakdown,
+        "total_students_block": total_students_block,
+    }
+
+
+@dataclass
+class SectionInput:
+    section_id: str
+    course_code: str
+    program_code: str
+    modality: str  # presencial | virtual
+    expected_enrollment: int
+    weekly_blocks: int = 1
+    cohort_key: str = ""
+    preferred_instructor_id: str | None = None
+
+
+@dataclass
+class RoomInput:
+    room_id: str
+    code: str
+    room_type: str  # aula | laboratorio | auditorio | sala_virtual
+    capacity: int
+
+
+@dataclass
+class InstructorInput:
+    instructor_id: str
+    name: str
+    dedication: str  # TC | MT | catedra
+    with_substantive_function: bool = True
+    unavailable_slots: list[int] = field(default_factory=list)
+
+
+def solve_timetable(
+    sections: list[dict[str, Any]],
+    rooms: list[dict[str, Any]],
+    instructors: list[dict[str, Any]],
+    max_seconds: int = 15,
+    max_group_size: int = 70,
+    slots: list[tuple[int, str, str]] | None = None,
+) -> dict[str, Any]:
+    """Resuelve programación académica con OR-Tools CP-SAT replicando restricciones de UniTime."""
+    t0 = time.perf_counter()
+    active_slots = slots or DEFAULT_SLOTS
+
+    sec_objs = [
+        SectionInput(
+            section_id=str(s["section_id"]),
+            course_code=str(s.get("course_code", s["section_id"])),
+            program_code=str(s.get("program_code", "GEN")),
+            modality=str(s.get("modality", "presencial")).lower(),
+            expected_enrollment=int(s["expected_enrollment"]),
+            weekly_blocks=max(1, int(s.get("weekly_blocks", 1))),
+            cohort_key=str(s.get("cohort_key", "")),
+            preferred_instructor_id=str(s["preferred_instructor_id"]) if s.get("preferred_instructor_id") else None,
+        )
+        for s in sections
+    ]
+    room_objs = [
+        RoomInput(
+            room_id=str(r["room_id"]),
+            code=str(r.get("code", r["room_id"])),
+            room_type=str(r.get("room_type", "aula")).lower(),
+            capacity=int(r["capacity"]),
+        )
+        for r in rooms
+    ]
+    inst_objs = [
+        InstructorInput(
+            instructor_id=str(i["instructor_id"]),
+            name=str(i.get("name", i["instructor_id"])),
+            dedication=str(i.get("dedication", "MT")),
+            with_substantive_function=bool(i.get("with_substantive_function", True)),
+            unavailable_slots=[int(x) for x in i.get("unavailable_slots", [])],
+        )
+        for i in instructors
+    ]
+
+    # Validación dura previa: ClassLimitConstraint (tope institucional 70)
+    pre_errors: list[str] = []
+    for s in sec_objs:
+        if s.expected_enrollment > max_group_size:
+            pre_errors.append(
+                f"Grupo {s.section_id} ({s.expected_enrollment} est.) excede tope institucional de {max_group_size}."
+            )
+    if pre_errors or not sec_objs or not room_objs or not inst_objs:
+        return {
+            "status": "infactible",
+            "hard_conflicts": max(1, len(pre_errors)),
+            "objective_value": None,
+            "solve_duration_ms": int((time.perf_counter() - t0) * 1000),
+            "violations": pre_errors or ["Se requieren secciones, aulas y docentes para optimizar."],
+            "assignments": [],
+        }
+
+    model = cp_model.CpModel()
+
+    # Variables de decisión: x[(s_idx, r_idx, i_idx, t_idx)] in {0, 1}
+    # Cada bloque semanal de una sección se expande como una unidad programable.
+    units: list[tuple[int, int]] = []
+    for s_idx, s in enumerate(sec_objs):
+        for b in range(s.weekly_blocks):
+            units.append((s_idx, b))
+
+    x: dict[tuple[int, int, int, int], cp_model.IntVar] = {}
+    for u_idx, (s_idx, _b) in enumerate(units):
+        sec = sec_objs[s_idx]
+        for r_idx, rm in enumerate(room_objs):
+            # Restricción dura de modalidad y capacidad (ClassLimitConstraint + RoomConstraint)
+            if sec.modality == "virtual" and rm.room_type != "sala_virtual":
+                continue
+            if sec.modality == "presencial" and rm.room_type == "sala_virtual":
+                continue
+            if rm.capacity < sec.expected_enrollment:
+                continue
+            for i_idx, inst in enumerate(inst_objs):
+                if sec.preferred_instructor_id and inst.instructor_id != sec.preferred_instructor_id:
+                    continue
+                for t_idx in range(len(active_slots)):
+                    if t_idx in inst.unavailable_slots:
+                        continue
+                    x[(u_idx, r_idx, i_idx, t_idx)] = model.NewBoolVar(f"x_{u_idx}_{r_idx}_{i_idx}_{t_idx}")
+
+    # 1) Cada bloque de clase debe asignarse exactamente una vez
+    for u_idx in range(len(units)):
+        vars_u = [v for (uu, _r, _i, _t), v in x.items() if uu == u_idx]
+        if not vars_u:
+            return {
+                "status": "infactible",
+                "hard_conflicts": 1,
+                "objective_value": None,
+                "solve_duration_ms": int((time.perf_counter() - t0) * 1000),
+                "violations": [f"Sin combinaciones válidas de aula/docente/franja para sección {sec_objs[units[u_idx][0]].section_id}."],
+                "assignments": [],
+            }
+        model.Add(sum(vars_u) == 1)
+
+    # 2) Misma sección multi-bloque usa el mismo docente y distintos días (SpreadConstraint)
+    for s_idx, sec in enumerate(sec_objs):
+        if sec.weekly_blocks > 1:
+            sec_units = [u_idx for u_idx, (si, _b) in enumerate(units) if si == s_idx]
+            for i_idx in range(len(inst_objs)):
+                first_u = sec_units[0]
+                first_sum = sum(v for (uu, _r, ii, _t), v in x.items() if uu == first_u and ii == i_idx)
+                for other_u in sec_units[1:]:
+                    other_sum = sum(v for (uu, _r, ii, _t), v in x.items() if uu == other_u and ii == i_idx)
+                    model.Add(first_sum == other_sum)
+            for day in range(1, 7):
+                day_vars = [
+                    v for (uu, _r, _i, tt), v in x.items()
+                    if uu in sec_units and active_slots[tt][0] == day
+                ]
+                if day_vars:
+                    model.Add(sum(day_vars) <= 1)
+
+    # 3) RoomConstraint: sin traslape de aula física/virtual en la misma franja
+    for r_idx in range(len(room_objs)):
+        for t_idx in range(len(active_slots)):
+            vars_rt = [v for (_u, rr, _i, tt), v in x.items() if rr == r_idx and tt == t_idx]
+            if len(vars_rt) > 1:
+                model.Add(sum(vars_rt) <= 1)
+
+    # 4) InstructorConstraint: sin traslape de docente en la misma franja
+    for i_idx in range(len(inst_objs)):
+        for t_idx in range(len(active_slots)):
+            vars_it = [v for (_u, _r, ii, tt), v in x.items() if ii == i_idx and tt == t_idx]
+            if len(vars_it) > 1:
+                model.Add(sum(vars_it) <= 1)
+
+    # 5) NoStudentOnlineConflicts: misma cohorte no puede tener dos clases en la misma franja
+    cohorts = {s.cohort_key for s in sec_objs if s.cohort_key}
+    for cohort in cohorts:
+        c_units = [u_idx for u_idx, (si, _b) in enumerate(units) if sec_objs[si].cohort_key == cohort]
+        for t_idx in range(len(active_slots)):
+            vars_ct = [v for (uu, _r, _i, tt), v in x.items() if uu in c_units and tt == t_idx]
+            if len(vars_ct) > 1:
+                model.Add(sum(vars_ct) <= 1)
+
+    # 6) Topes normativos TO por docente (horas semanales de 2h/bloque y tope estudiantes/bloque)
+    inst_block_loads: list[cp_model.IntVar] = []
+    for i_idx, inst in enumerate(inst_objs):
+        ded = inst.dedication.upper() if inst.dedication.upper() in ("TC", "MT") else "catedra"
+        rule = WORKLOAD_RULES[ded]
+        max_h = rule["max_substantive_hours"] if inst.with_substantive_function else rule["max_direct_hours"]
+        max_blocks = max(1, max_h // 2)  # cada franja dura 2 horas
+
+        vars_i = [v for (_u, _r, ii, _t), v in x.items() if ii == i_idx]
+        load_var = model.NewIntVar(0, max_blocks, f"load_{i_idx}")
+        model.Add(load_var == sum(vars_i))
+        inst_block_loads.append(load_var)
+
+        # Tope de estudiantes por docente (contando cada sección una vez mediante su bloque 0)
+        student_terms = []
+        for u_idx, (s_idx, b) in enumerate(units):
+            if b == 0:
+                sec = sec_objs[s_idx]
+                for (uu, _r, ii, _t), v in x.items():
+                    if uu == u_idx and ii == i_idx:
+                        student_terms.append(sec.expected_enrollment * v)
+        if student_terms:
+            model.Add(sum(student_terms) <= rule["max_students_block"])
+
+    # Función objetivo blanda: InstructorFairness (minimizar carga máxima) + preferencia por aulas ajustadas (RoomSizePenalty)
+    max_load = model.NewIntVar(0, len(units), "max_instructor_load")
+    for lv in inst_block_loads:
+        model.Add(max_load >= lv)
+
+    waste_terms = []
+    for (u_idx, r_idx, _i, _t), v in x.items():
+        sec = sec_objs[units[u_idx][0]]
+        waste = max(0, room_objs[r_idx].capacity - sec.expected_enrollment)
+        if waste:
+            waste_terms.append(waste * v)
+
+    model.Minimize(max_load * 100 + sum(waste_terms))
+
+    solver = cp_model.CpSolver()
+    solver.parameters.max_time_in_seconds = float(max(1, min(max_seconds, 60)))
+    solver.parameters.num_search_workers = 4
+    status_code = solver.Solve(model)
+    elapsed_ms = int((time.perf_counter() - t0) * 1000)
+
+    status_map = {
+        cp_model.OPTIMAL: "optimo",
+        cp_model.FEASIBLE: "factible",
+        cp_model.INFEASIBLE: "infactible",
+    }
+    status_str = status_map.get(status_code, "error")
+
+    assignments: list[dict[str, Any]] = []
+    if status_code in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        for (u_idx, r_idx, i_idx, t_idx), v in x.items():
+            if solver.Value(v) == 1:
+                s_idx, block_no = units[u_idx]
+                sec = sec_objs[s_idx]
+                rm = room_objs[r_idx]
+                inst = inst_objs[i_idx]
+                day, start_t, end_t = active_slots[t_idx]
+                assignments.append({
+                    "section_id": sec.section_id,
+                    "course_code": sec.course_code,
+                    "program_code": sec.program_code,
+                    "modality": sec.modality,
+                    "block_number": block_no + 1,
+                    "room_id": rm.room_id,
+                    "room_code": rm.code,
+                    "instructor_id": inst.instructor_id,
+                    "instructor_name": inst.name,
+                    "day_of_week": day,
+                    "slot_start": start_t,
+                    "slot_end": end_t,
+                    "expected_enrollment": sec.expected_enrollment,
+                })
+        assignments.sort(key=lambda a: (a["day_of_week"], a["slot_start"], a["room_code"]))
+
+    return {
+        "status": status_str,
+        "hard_conflicts": 0 if status_code in (cp_model.OPTIMAL, cp_model.FEASIBLE) else 1,
+        "objective_value": round(float(solver.ObjectiveValue()), 4) if status_code in (cp_model.OPTIMAL, cp_model.FEASIBLE) else None,
+        "solve_duration_ms": elapsed_ms,
+        "violations": [] if assignments else ["El problema es infactible con las aulas, franjas y topes docentes actuales."],
+        "assignments": assignments,
+    }

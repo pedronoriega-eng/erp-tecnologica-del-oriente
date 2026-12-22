@@ -1,64 +1,81 @@
 {
   "fase_actual": "FASE_4_EXECUTE",
-  "estado": "ACT_4_1_ADJUSTED_READY_TO_RESUME_4_2",
-  "actividad_completada": "4.1-v1.1.0",
-  "siguiente_actividad_exacta": "4.2",
+  "estado": "ACT_4_2_COMPLETED_LOCAL_CI_GREEN",
+  "actividad_completada": "4.2",
+  "siguiente_actividad_exacta": "4.3",
   "archivos_generados": [
     "docker-compose.yml",
     ".env.example",
+    "requirements.txt",
+    "pyproject.toml",
     "db/schema.sql",
     "db/init_app_role.sql",
     "db/migrations/002_enrollments_pdi_cascade_pgvector.sql",
     "db/seed.py",
     "contracts/openapi.yaml",
     "contracts/mcp.json",
-    "docs/ARCHITECTURE.md",
+    "scheduler/__init__.py",
+    "scheduler/ortools_solver.py",
+    "api/__init__.py",
+    "api/config.py",
+    "api/db.py",
+    "api/security.py",
+    "api/realtime.py",
+    "api/schemas.py",
+    "api/main.py",
+    "mcp_server/__init__.py",
+    "mcp_server/erp_to_mcp/__init__.py",
+    "mcp_server/erp_to_mcp/server.py",
+    "scripts/validate_contracts.py",
+    "scripts/run_local_ci.ps1",
+    "scripts/start_local.ps1",
     "tests/test_db_rls_triggers.py",
+    "tests/test_solver_ortools.py",
+    "tests/test_mcp_server.py",
+    "tests/test_api_integration.py",
     ".project_memory/EPISODIC_MEMORY.json",
     ".project_memory/DECISIONS_LOG.md",
     ".project_memory/STATE_CHECKPOINT.json",
     ".project_memory/MEMORY_HANDOFF.md"
   ],
   "archivos_locales_no_versionados": [
-    "credentials_initial_local.md (ignorado por Git, 25 credenciales temporales Argon2id)"
+    "credentials_initial_local.md (ignorado por Git, 25 credenciales temporales Argon2id)",
+    "_local_storage/ (ignorado por Git, almacenamiento local SHA-256 de evidencias)"
   ],
   "esquema_bd_version": "1.1.0",
   "esquema_bd_sha256": "e19e258bb52182d4ad803922120337c6dfdeeff0dbfa351e0e2c0f412c933a7d",
   "contratos_vigentes": [
-    "db/schema.sql (v1.1.0, 41 tablas incl. matrículas masivas, PDI 2025-2030 y normative_embeddings pgvector/jsonb — PROBADO en Postgres 15)",
-    "db/migrations/002_enrollments_pdi_cascade_pgvector.sql (aplicada OK)",
-    "contracts/openapi.yaml (OpenAPI 3.1.0, v1.1.0, 29 paths)",
-    "contracts/mcp.json (erp-to-mcp v1.1.0, 6 herramientas sin PII)"
+    "db/schema.sql (v1.1.0, 41 tablas — PROBADO en Postgres 15)",
+    "contracts/openapi.yaml (OpenAPI 3.1.0, v1.1.0, 29 rutas — IMPLEMENTADO Y PROBADO en api/main.py)",
+    "contracts/mcp.json (erp-to-mcp v1.1.0, 6 herramientas sin PII — IMPLEMENTADO Y PROBADO en mcp_server/erp_to_mcp/server.py)"
   ],
-  "pruebas_act_4_1": {
-    "suite": "tests/test_db_rls_triggers.py",
-    "resultado": "6 passed in 0.86s",
-    "verificado": [
-      "conteos reales (9 roles, 20 programas, 48 KPIs, 14 centros, 25 usuarios Argon2id, 148 preguntas con 0 residuos de química)",
-      "trigger PL/pgSQL hacia kpi_snapshots (45/48 = 93.75%, verde)",
-      "aislamiento negativo RLS cruzado entre programas con erp_app_user (NOBYPASSRLS)",
-      "audit_logs inmutable y cadena SHA-256 válida",
-      "carga masiva de matrículas Presencial/Virtual aislada por programa RLS",
-      "cascada PDI 2025-2030 (5 pilares, 5 objetivos, 9 metas) con RLS por rol"
-    ]
+  "pruebas_act_4_2": {
+    "comando": "scripts/run_local_ci.ps1",
+    "resultado": "15 passed, 1 warning in 10.71s (LOCAL_CI_EXIT=0)",
+    "desglose": {
+      "test_api_integration.py": "4/4 PASSED (health, rotación Argon2id/JWT + must_change_password, carga de cumplimiento + SSE tiempo real + aislamiento negativo RLS, cascada PDI + RBAC OR-Tools)",
+      "test_db_rls_triggers.py": "6/6 PASSED (conteos reales + 0 residuos química, trigger kpi_snapshots, RLS negativo cruzado, audit_logs inmutable SHA-256, matrículas masivas RLS, cascada PDI)",
+      "test_mcp_server.py": "1/1 PASSED (6 herramientas FastMCP validadas con 0 PII)",
+      "test_solver_ortools.py": "4/4 PASSED (límites TC/MT, solución óptima sin choques, rechazo de grupos > 70 estudiantes)"
+    }
   },
   "pendientes_bloqueantes": [
-    "Al reabrir: leer EPISODIC_MEMORY.json, STATE_CHECKPOINT.json y MEMORY_HANDOFF.md; indicar modelo recomendado (Gemini 4 Neon High) y esperar confirmación antes de arrancar Act 4.2",
-    "Conectar URL/keys de Supabase Free cuando se publique en la nube"
+    "Confirmación del usuario sobre el modelo Gemini recomendado antes de iniciar Act 4.3 (Frontend React + TS + Vite + Tailwind en web/ conectado a localhost:8000 y SSE)"
   ],
-  "porcentaje_avance": 72,
+  "porcentaje_avance": 85,
   "decisiones_aprobadas": {
     "idioma_usuario": "SIEMPRE español de Colombia natural",
     "regla_modelos": "Antes de arrancar cada fase o sub-actividad, indicar el modelo Gemini recomendado y esperar confirmación",
+    "operacion_local_first": "Todo el desarrollo, arranque (scripts/start_local.ps1) y CI (scripts/run_local_ci.ps1) se ejecuta 100 % en local",
     "arnes_multiagente": "EPISODIC_MEMORY.json activo (umbral >= 0.90, máx 3 reintentos, MoA, cascada LOW/MID/HIGH)",
     "estrategia_100_gemini": {
       "LOW": "Gemini 4 Hydrogen",
       "MID": "Gemini 4 Neon (Medium)",
       "HIGH": "Gemini 4 Neon (High) / Gemini 4 Carbon"
     },
-    "bd_y_hosting": "Supabase Free en la nube (Postgres + RLS + Realtime + Storage + Auth)",
-    "motor_horarios": "Solver propio en Python con OR-Tools (Apache-2.0) replicando restricciones de UniTime",
+    "bd_y_hosting": "Local Docker PostgreSQL 15 (localhost:54322) listo para migrar a Supabase Free cuando se publique",
+    "motor_horarios": "Solver propio en Python con OR-Tools CP-SAT (scheduler/ortools_solver.py)",
     "google_stitch_url": "https://stitch.google.com/u/1/"
   },
-  "updated_at": "2026-12-21T23:31:00-05:00"
+  "updated_at": "2026-12-22T08:18:00-05:00"
 }
