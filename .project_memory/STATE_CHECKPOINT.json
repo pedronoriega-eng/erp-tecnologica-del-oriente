@@ -1,40 +1,39 @@
 {
-  "fase_actual": "FASE_2_ANALYZE",
-  "estado": "FASE_2_COMPLETED_PENDING_FASE_3",
-  "actividad_completada": "2.3",
-  "siguiente_actividad_exacta": "3.1",
+  "fase_actual": "FASE_3_PLAN",
+  "estado": "FASE_3_COMPLETED_PENDING_FASE_4",
+  "actividad_completada": "3.2",
+  "siguiente_actividad_exacta": "4.1",
   "archivos_generados": [
     ".gitignore",
-    ".agents/skills/to-supabase-rls/SKILL.md",
-    ".agents/skills/to-zero-trust-auth/SKILL.md",
-    ".agents/skills/to-fastapi-ortools/SKILL.md",
-    ".agents/skills/to-mcp-governance/SKILL.md",
-    ".agents/skills/to-stitch-ui/SKILL.md",
-    ".agents/skills/to-react-realtime-dashboard/SKILL.md",
-    ".agents/skills/to-qa-playwright-pytest/SKILL.md",
-    ".agents/skills/to-ci-security-devops/SKILL.md",
-    ".agents/skills/to-erp-architecture/SKILL.md",
-    ".agents/skills/to-siac-sgi-habeas-data/SKILL.md",
-    "docs/skills_adaptation.md",
-    "docs/ARCHITECTURE.md",
-    "docs/KPI_CATALOG.json",
-    "docs/SIAC_SGI_MATRIX.md",
-    "docs/ROADMAP_2027_2030_MAESTRIAS.md",
-    "docs/RBAC_MATRIX.md",
+    ".stitch/DESIGN.md",
+    ".stitch/SITE.md",
+    ".project_memory/STITCH_SPECS.json",
+    "db/schema.sql",
+    "contracts/openapi.yaml",
+    "contracts/mcp.json",
     ".project_memory/STATE_CHECKPOINT.json",
     ".project_memory/MEMORY_HANDOFF.md",
     ".project_memory/EVIDENCE_AND_SKILLS_INDEX.json",
     ".project_memory/DECISIONS_LOG.md"
   ],
-  "esquema_bd_version": null,
-  "esquema_bd_sha256": null,
-  "contratos_vigentes": [],
-  "pendientes_bloqueantes": [
-    "Conciliar en operación los 4 puntos DISC-01..DISC-04 (estudiantes 664 vs 1.106, docentes 45 vs 54, permanencia 95% vs 91.59%, virtualización Marketing Digital)",
-    "Confirmar nómina total (docentes + administrativos) para fijar 60 vs 21 estándares mínimos Res. 0312/2019",
-    "Ejecutar Fase 3: diseño en Google Stitch (https://stitch.google.com/u/1/) y contratos db/schema.sql, openapi.yaml, mcp.json"
+  "esquema_bd_version": "1.0.0",
+  "esquema_bd_sha256": "4c9136d57bb4864647b264bfb95f75fef4897fc7bbc42e75a04850f77f2f5414",
+  "contratos_vigentes": [
+    "db/schema.sql (v1.0.0, 34 tablas, 38 políticas RLS, 4 triggers)",
+    "contracts/openapi.yaml (OpenAPI 3.1.0, 23 paths, 9 schemas)",
+    "contracts/mcp.json (erp-to-mcp v1.0.0, 5 herramientas sin PII)"
   ],
-  "porcentaje_avance": 45,
+  "stitch": {
+    "project_id": "4300676001313299052",
+    "design_system_id": "assets/6942850409043938191",
+    "screens_count": 5
+  },
+  "pendientes_bloqueantes": [
+    "Conectar URL/keys del proyecto Supabase Free en Fase 4 (o levantar Postgres local en Docker para pruebas E2E antes de desplegar)",
+    "Conciliar en operación DISC-01..DISC-04 y nómina total para Res. 0312 (60 vs 21 estándares)",
+    "Iniciar Fase 4 (EXECUTE): migraciones/seeds Argon2id (Act 4.1), FastAPI + OR-Tools + FastMCP (Act 4.2) y Frontend React/TS + Realtime (Act 4.3)"
+  ],
+  "porcentaje_avance": 60,
   "decisiones_aprobadas": {
     "idioma_usuario": "SIEMPRE español de Colombia natural",
     "bd_y_hosting": "Supabase Free en la nube (Postgres + RLS + Realtime + Storage + Auth)",
@@ -55,5 +54,5 @@
     "stitch_mcp_autenticado": true,
     "clean_room": "Tomar modelos de datos y lógica, nunca copiar código de openeducat (LGPL-3) ni UniTime"
   },
-  "updated_at": "2026-12-21T22:58:00-05:00"
+  "updated_at": "2026-12-21T23:08:00-05:00"
 }

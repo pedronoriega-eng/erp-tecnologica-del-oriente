@@ -1,0 +1,481 @@
+openapi: 3.1.0
+info:
+  title: API ERP Integral — Corporación Escuela Tecnológica del Oriente
+  version: 1.0.0
+  description: >
+    Contrato REST v1 del ERP institucional (NIT 890.206.758-5, código ICFES 5801).
+    Implementa autenticación Zero-Trust (Argon2id + JWT de corta vida + refresh rotativo),
+    autorización RBAC para 9 roles y 16 alcances de programa, carga de evidencias con
+    actualización inmediata del Dashboard vía Supabase Realtime, motor OR-Tools CP-SAT
+    (clean-room UniTime/cpsolver), SIAC-SGI (ISO 9001:2026, ISO 14001:2026, ISO 45001:2018,
+    Dec. 1072/2015, Res. 0312/2019), Acuerdo 01/2025 CESU, Decreto 1330/2019 y Ley 1581/2012.
+servers:
+  - url: http://localhost:8000
+    description: Desarrollo local
+  - url: https://api.erp.tecnologicadeloriente.edu.co
+    description: Producción (Render/Koyeb Free o Docker institucional)
+security:
+  - bearerAuth: []
+paths:
+  /api/v1/health:
+    get:
+      summary: Verificación de estado del servicio
+      security: []
+      responses:
+        '200':
+          description: Servicio operativo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, version]
+                properties:
+                  status: { type: string, example: ok }
+                  version: { type: string, example: 1.0.0 }
+                  db_connected: { type: boolean }
+  /api/v1/auth/login:
+    post:
+      summary: Inicio de sesión por correo institucional y contraseña (Argon2id)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+      responses:
+        '200':
+          description: Sesión iniciada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/auth/refresh:
+    post:
+      summary: Rotación de refresh token opaco
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [refresh_token]
+              properties:
+                refresh_token: { type: string }
+      responses:
+        '200':
+          description: Nuevo par de tokens
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TokenResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/auth/logout:
+    post:
+      summary: Revocación de sesión actual
+      responses:
+        '204': { description: Sesión cerrada }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/auth/change-password:
+    post:
+      summary: Cambio obligatorio de contraseña en primer ingreso o actualización voluntaria
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [current_password, new_password]
+              properties:
+                current_password: { type: string }
+                new_password: { type: string, minLength: 12 }
+      responses:
+        '200': { description: Contraseña actualizada }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/auth/me:
+    get:
+      summary: Perfil autenticado, rol y alcances de programa RLS
+      responses:
+        '200':
+          description: Perfil actual
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserProfile' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/dashboard/summary:
+    get:
+      summary: Resumen ejecutivo en tiempo real para el Dashboard
+      parameters:
+        - name: period_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: program_id
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Indicadores agregados por proceso, programa y meta 2027-2030
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DashboardSummary' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/dashboard/snapshots:
+    get:
+      summary: Instantáneas de KPIs (sin PII) sincronizadas con kpi_snapshots
+      parameters:
+        - name: process_code
+          in: query
+          schema: { type: string }
+        - name: program_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: semaphore
+          in: query
+          schema: { type: string, enum: [verde, amarillo, rojo, sin_dato] }
+      responses:
+        '200':
+          description: Lista de snapshots
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/KpiSnapshot' }
+  /api/v1/kpis:
+    get:
+      summary: Catálogo maestro de los 48 KPIs (SGI, SIAC y PDI 2027-2030)
+      parameters:
+        - name: dimension
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Definiciones KPI
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/KpiDefinition' }
+  /api/v1/measurements:
+    post:
+      summary: Registrar medición cuantitativa (dispara trigger hacia kpi_snapshots y Realtime)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MeasurementCreate' }
+      responses:
+        '201':
+          description: Medición registrada y snapshot recalculado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/KpiSnapshot' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+  /api/v1/evidences/upload-url:
+    post:
+      summary: Solicitar URL firmada temporal (<=10 min) para subir evidencia al bucket privado
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [filename, mime_type, size_bytes, sha256_hex]
+              properties:
+                filename: { type: string, maxLength: 180 }
+                mime_type:
+                  type: string
+                  enum:
+                    - application/pdf
+                    - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+                    - application/vnd.openxmlformats-officedocument.wordprocessingml.document
+                    - image/png
+                    - image/jpeg
+                size_bytes: { type: integer, minimum: 1, maximum: 10485760 }
+                sha256_hex: { type: string, minLength: 64, maxLength: 64 }
+      responses:
+        '200':
+          description: URL firmada emitida
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [upload_url, storage_path, expires_in_seconds]
+                properties:
+                  upload_url: { type: string, format: uri }
+                  storage_path: { type: string }
+                  expires_in_seconds: { type: integer, example: 600 }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/evidences:
+    get:
+      summary: Listar evidencias visibles según rol y alcance RLS
+      parameters:
+        - name: program_id
+          in: query
+          schema: { type: string, format: uuid }
+        - name: status
+          in: query
+          schema: { type: string, enum: [borrador, enviado, en_revision, aprobado, devuelto] }
+      responses:
+        '200': { description: Lista de evidencias }
+    post:
+      summary: Registrar envío de evidencia vinculado a un KPI y marco normativo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EvidenceCreate' }
+      responses:
+        '201': { description: Evidencia registrada y auditada }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/evidences/{evidence_id}/review:
+    post:
+      summary: Aprobar o devolver evidencia (solo calidad_siac_sgi, vicerrectoria_academica o admin)
+      parameters:
+        - name: evidence_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status: { type: string, enum: [en_revision, aprobado, devuelto] }
+                review_notes: { type: string, maxLength: 1000 }
+      responses:
+        '200': { description: Estado actualizado }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/programs:
+    get:
+      summary: Catálogo de programas académicos (16 vigentes + en trámite + futuras maestrías)
+      responses:
+        '200': { description: Lista de programas }
+  /api/v1/programs/{program_id}:
+    get:
+      summary: Detalle de un programa académico y su estado de acreditación
+      parameters:
+        - name: program_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Detalle del programa }
+        '404': { description: No encontrado }
+  /api/v1/timetable/solve:
+    post:
+      summary: Ejecutar motor de horarios y carga docente OR-Tools CP-SAT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TimetableSolveRequest' }
+      responses:
+        '200':
+          description: Resultado de optimización
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TimetableRunResult' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/timetable/runs/{run_id}:
+    get:
+      summary: Consultar estado y asignaciones de una corrida OR-Tools
+      parameters:
+        - name: run_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Detalle de la corrida }
+  /api/v1/siac/gaps:
+    get:
+      summary: Diagnóstico de brechas Acuerdo 01/2025 (12 factores / 49 características) y Decreto 1330
+      parameters:
+        - name: program_id
+          in: query
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Brechas calculadas }
+  /api/v1/improvement-plans:
+    get:
+      summary: Listar planes de mejoramiento F-SIAC-03
+      responses:
+        '200': { description: Lista F-SIAC-03 }
+    post:
+      summary: Crear acción de mejoramiento F-SIAC-03
+      responses:
+        '201': { description: Acción creada }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/sgi/sst-standards:
+    get:
+      summary: Estándares mínimos SG-SST (Res. 0312/2019 — 60 o 21 estándares)
+      parameters:
+        - name: regime
+          in: query
+          schema: { type: integer, enum: [21, 60], default: 60 }
+      responses:
+        '200': { description: Estado de cumplimiento PHVA }
+  /api/v1/audit:
+    get:
+      summary: Consultar audit trail inmutable SHA-256 (admin, rectoria, calidad_siac_sgi)
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+      responses:
+        '200': { description: Registros de auditoría }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/habeas-data/consent:
+    post:
+      summary: Registrar autorización previa e informada (Ley 1581/2012)
+      responses:
+        '201': { description: Autorización registrada }
+  /api/v1/habeas-data/arco:
+    post:
+      summary: Radicar solicitud ARCO (consulta <=10 días hábiles, reclamo <=15 días hábiles)
+      responses:
+        '201': { description: Solicitud ARCO radicada }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthorized:
+      description: No autenticado o token inválido/expirado
+    Forbidden:
+      description: Rol o alcance de programa insuficiente
+    ValidationError:
+      description: Datos de entrada inválidos
+    RateLimited:
+      description: Límite de intentos excedido
+  schemas:
+    TokenResponse:
+      type: object
+      required: [access_token, refresh_token, token_type, expires_in, must_change_password]
+      properties:
+        access_token: { type: string }
+        refresh_token: { type: string }
+        token_type: { type: string, example: bearer }
+        expires_in: { type: integer, example: 1800 }
+        must_change_password: { type: boolean }
+    UserProfile:
+      type: object
+      required: [id, email, full_name, role_code, program_scopes]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        full_name: { type: string }
+        role_code: { type: string }
+        process_code: { type: string, nullable: true }
+        program_scopes:
+          type: array
+          items: { type: string, format: uuid }
+        must_change_password: { type: boolean }
+    KpiDefinition:
+      type: object
+      required: [id, code, name, dimension, process_code, owner_role_code, target_label, frequency]
+      properties:
+        id: { type: string, format: uuid }
+        code: { type: string }
+        name: { type: string }
+        dimension: { type: string }
+        process_code: { type: string }
+        owner_role_code: { type: string }
+        normative_framework: { type: string }
+        target_label: { type: string }
+        frequency: { type: string }
+    KpiSnapshot:
+      type: object
+      required: [kpi_id, scope_key, period_id, process_code, semaphore, evidences_count, updated_at]
+      properties:
+        kpi_id: { type: string, format: uuid }
+        program_id: { type: string, format: uuid, nullable: true }
+        scope_key: { type: string }
+        period_id: { type: string, format: uuid }
+        process_code: { type: string }
+        current_value: { type: number, nullable: true }
+        target_value: { type: number, nullable: true }
+        progress_pct: { type: number, nullable: true }
+        semaphore: { type: string, enum: [verde, amarillo, rojo, sin_dato] }
+        evidences_count: { type: integer }
+        updated_at: { type: string, format: date-time }
+    DashboardSummary:
+      type: object
+      required: [updated_at, totals_by_semaphore, processes, programs, target_2027, target_2030]
+      properties:
+        updated_at: { type: string, format: date-time }
+        totals_by_semaphore:
+          type: object
+          properties:
+            verde: { type: integer }
+            amarillo: { type: integer }
+            rojo: { type: integer }
+            sin_dato: { type: integer }
+        processes: { type: array, items: { type: object } }
+        programs: { type: array, items: { type: object } }
+        target_2027: { type: integer, example: 5000 }
+        target_2030: { type: integer, example: 300000 }
+    MeasurementCreate:
+      type: object
+      additionalProperties: false
+      required: [kpi_id, period_id, process_code, measured_value]
+      properties:
+        kpi_id: { type: string, format: uuid }
+        program_id: { type: string, format: uuid, nullable: true }
+        period_id: { type: string, format: uuid }
+        process_code: { type: string }
+        numerator: { type: number, nullable: true }
+        denominator: { type: number, nullable: true }
+        measured_value: { type: number }
+        evidence_submission_id: { type: string, format: uuid, nullable: true }
+        notes: { type: string, maxLength: 1000 }
+    EvidenceCreate:
+      type: object
+      additionalProperties: false
+      required: [kpi_id, period_id, process_code, title, normative_ref]
+      properties:
+        kpi_id: { type: string, format: uuid }
+        program_id: { type: string, format: uuid, nullable: true }
+        period_id: { type: string, format: uuid }
+        process_code: { type: string }
+        evidence_file_id: { type: string, format: uuid, nullable: true }
+        title: { type: string, minLength: 3, maxLength: 200 }
+        description: { type: string, maxLength: 2000 }
+        normative_ref: { type: string, maxLength: 120 }
+    TimetableSolveRequest:
+      type: object
+      additionalProperties: false
+      required: [period_id, sections, rooms, instructors]
+      properties:
+        period_id: { type: string, format: uuid }
+        max_seconds: { type: integer, minimum: 1, maximum: 60, default: 15 }
+        max_group_size: { type: integer, minimum: 1, maximum: 70, default: 70 }
+        sections: { type: array, items: { type: object } }
+        rooms: { type: array, items: { type: object } }
+        instructors: { type: array, items: { type: object } }
+    TimetableRunResult:
+      type: object
+      required: [run_id, status, hard_conflicts, assignments]
+      properties:
+        run_id: { type: string, format: uuid }
+        status: { type: string, enum: [optimo, factible, infactible, error] }
+        hard_conflicts: { type: integer }
+        objective_value: { type: number, nullable: true }
+        solve_duration_ms: { type: integer }
+        assignments: { type: array, items: { type: object } }

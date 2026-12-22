@@ -372,5 +372,43 @@
       "path": ".agents/skills/to-siac-sgi-habeas-data/SKILL.md",
       "license": "MIT"
     }
-  ]
+  ],
+  "artefactos_stitch_fase3": {
+    "project_id": "4300676001313299052",
+    "project_title": "ERP Integral Tecnológica del Oriente",
+    "design_system_id": "assets/6942850409043938191",
+    "account_url": "https://stitch.google.com/u/1/",
+    "screens": [
+      {
+        "slug": "login",
+        "route": "/login",
+        "id": "d440270ef93749428af1a4f541be7032",
+        "title": "Inicio de Sesión — ERP Integral Tecnológica del Oriente"
+      },
+      {
+        "slug": "dashboard-realtime",
+        "route": "/dashboard",
+        "id": "73adc595e19f40c2bbb0c2f601f4ff12",
+        "title": "Tablero Ejecutivo en Tiempo Real — ERP Integral Tecnológica del Oriente"
+      },
+      {
+        "slug": "portal-carga",
+        "route": "/carga",
+        "id": "70cc50dcba5d4ce2b7db995d63d6caaf",
+        "title": "Portal de Carga de Cumplimiento — ERP Integral Tecnológica del Oriente"
+      },
+      {
+        "slug": "oferta-ortools",
+        "route": "/oferta",
+        "id": "beb78fde947f46e89e1e37dd1a282f1a",
+        "title": "Oferta Académica, Horarios y Carga Docente — ERP Integral Tecnológica del Oriente"
+      },
+      {
+        "slug": "siac-sgi",
+        "route": "/siac-sgi",
+        "id": "b6cc9a4fce2b4f798f539998bd3f85a1",
+        "title": "Matriz SIAC-SGI y Planes de Mejoramiento (F-SIAC-03) — ERP Integral Tecnológica del Oriente"
+      }
+    ]
+  }
 }

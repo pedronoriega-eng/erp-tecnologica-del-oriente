@@ -1,0 +1,140 @@
+{
+  "name": "erp-to-mcp",
+  "version": "1.0.0",
+  "transport": {
+    "local": "stdio",
+    "remote": "streamable-http (solo TLS 1.3 + Bearer token con scope)"
+  },
+  "security_policy": {
+    "read_only_and_simulation_default": true,
+    "pii_allowed": false,
+    "audit_log_each_call": true,
+    "prompt_injection_defense": "Todo texto proveniente de evidencias o notas se devuelve como dato no confiable en campos estructurados."
+  },
+  "tools": [
+    {
+      "name": "to_get_kpis_summary",
+      "description": "Consulta el estado agregado y semáforo de los 48 KPIs del ERP TO por proceso, programa o periodo sin exponer PII.",
+      "allowed_scopes": ["mcp:read:kpis"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "process_code": { "type": "string" },
+          "program_id": { "type": "string", "format": "uuid" },
+          "period_code": { "type": "string" },
+          "semaphore": { "type": "string", "enum": ["verde", "amarillo", "rojo", "sin_dato"] }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["totals", "items", "generated_at"],
+        "properties": {
+          "totals": {
+            "type": "object",
+            "properties": {
+              "verde": { "type": "integer" },
+              "amarillo": { "type": "integer" },
+              "rojo": { "type": "integer" },
+              "sin_dato": { "type": "integer" }
+            }
+          },
+          "items": { "type": "array" },
+          "generated_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "name": "to_get_program_gaps_acuerdo01",
+      "description": "Devuelve las brechas por factor (1-12) y característica (49) del Acuerdo 01/2025 del CESU para un programa académico.",
+      "allowed_scopes": ["mcp:read:siac"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["program_id"],
+        "properties": {
+          "program_id": { "type": "string", "format": "uuid" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["program_id", "weighted_pct", "strict_pct", "gaps_by_factor"],
+        "properties": {
+          "program_id": { "type": "string" },
+          "weighted_pct": { "type": "number" },
+          "strict_pct": { "type": "number" },
+          "gaps_by_factor": { "type": "array" }
+        }
+      }
+    },
+    {
+      "name": "to_get_decree1330_status",
+      "description": "Consulta el avance documental de las 6 condiciones institucionales y 9 de programa del Decreto 1330/2019.",
+      "allowed_scopes": ["mcp:read:siac"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "program_id": { "type": "string", "format": "uuid" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["institutional_conditions", "program_conditions"],
+        "properties": {
+          "institutional_conditions": { "type": "array" },
+          "program_conditions": { "type": "array" }
+        }
+      }
+    },
+    {
+      "name": "to_simulate_faculty_load",
+      "description": "Simula la factibilidad de carga docente según las reglas TO (TC 40h / 22h sustantiva, MT 20h / 12h sustantiva, tope 70 est/grupo, relación 1:2 presencial y 1:3 virtual).",
+      "allowed_scopes": ["mcp:simulate:academico"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["dedication", "num_groups", "modality", "students_per_group", "course_credits"],
+        "properties": {
+          "dedication": { "type": "string", "enum": ["TC", "MT"] },
+          "num_groups": { "type": "integer", "minimum": 1, "maximum": 20 },
+          "modality": { "type": "string", "enum": ["presencial", "virtual"] },
+          "students_per_group": { "type": "integer", "minimum": 1, "maximum": 120 },
+          "course_credits": { "type": "integer", "minimum": 1, "maximum": 6 },
+          "with_substantive_function": { "type": "boolean", "default": true }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["feasible", "violations", "hours_breakdown", "total_students_block"],
+        "properties": {
+          "feasible": { "type": "boolean" },
+          "violations": { "type": "array", "items": { "type": "string" } },
+          "hours_breakdown": { "type": "object" },
+          "total_students_block": { "type": "integer" }
+        }
+      }
+    },
+    {
+      "name": "to_get_satv_aggregates",
+      "description": "Consulta conteos agregados de semaforización SAT-V 2026 (verde/amarillo/rojo) por programa y periodo sin exponer datos personales de estudiantes.",
+      "allowed_scopes": ["mcp:read:bienestar"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "program_id": { "type": "string", "format": "uuid" },
+          "period_code": { "type": "string" }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "required": ["items", "pii_redacted"],
+        "properties": {
+          "items": { "type": "array" },
+          "pii_redacted": { "type": "boolean", "const": true }
+        }
+      }
+    }
+  ]
+}

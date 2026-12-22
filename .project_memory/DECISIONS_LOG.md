@@ -37,4 +37,13 @@ Solo se agregan nuevas entradas; no editar decisiones cerradas.
 - **Fecha:** 2026-12-21 (Fase 2 · Act 2.3)
 - **Decisión:** `docs/KPI_CATALOG.json` consolida 26 KPIs SGI, 16 KPIs SIAC y 6 KPIs estratégicos PDI 2027–2030 (48 KPIs en total), marcando explícitamente los 4 conflictos documentales (`DISC-01` a `DISC-04`) para no inventar líneas base ni ocultar discrepancias.
 
+## ADR-009: Identidad visual en Google Stitch (`projects/4300676001313299052`)
+- **Fecha:** 2026-12-21 (Fase 3 · Act 3.1)
+- **Decisión:** Se creó el proyecto Stitch `ERP Integral Tecnológica del Oriente` (`assets/6942850409043938191`) con 5 pantallas DESKTOP (Login, Dashboard en Tiempo Real, Portal de Carga, Oferta/OR-Tools y Matriz SIAC-SGI) bajo modo claro ejecutivo (`#f39200` / `#0f172a`, Hanken Grotesk + Inter, contraste WCAG AA). En Fase 4 todos los datos mostrados saldrán de BD/catálogos verificados.
+
+## ADR-010: Contratos congelados SQL, OpenAPI 3.1 y MCP
+- **Fecha:** 2026-12-21 (Fase 3 · Act 3.2)
+- **Decisión:** Se congela `db/schema.sql` v1.0.0 (34 tablas, 38 políticas RLS forzadas, 4 triggers incluyendo `audit_logs` inmutable SHA-256 y `kpi_snapshots` -> Supabase Realtime; SHA-256 `4c9136d57bb4864647b264bfb95f75fef4897fc7bbc42e75a04850f77f2f5414`), `contracts/openapi.yaml` (23 rutas) y `contracts/mcp.json` (5 herramientas solo lectura/simulación sin PII).
+
+
 
