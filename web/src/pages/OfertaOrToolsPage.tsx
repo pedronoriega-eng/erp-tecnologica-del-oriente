@@ -13,6 +13,7 @@ import {
   Trash2,
   Upload,
   UserCheck,
+  UserPlus,
 } from 'lucide-react'
 import { AppShell } from '../components/AppShell'
 import { SemaphoreBadge } from '../components/SemaphoreBadge'
@@ -94,6 +95,17 @@ interface InstructorProjectionRow {
   semester_cost_cop: number
 }
 
+interface HiringRecommendationRow {
+  motivo: string
+  programa: string
+  modalidad: string
+  perfil_requerido: string
+  vinculacion_recomendada: string
+  asignaturas_a_asignar: string[]
+  horas_semanales_reales: number
+  costo_semestral_estimado_cop: number
+}
+
 interface ProjectionResponse {
   run_id: string | null
   status: string
@@ -103,6 +115,7 @@ interface ProjectionResponse {
   projected_sections: Array<{ section_id: string; expected_enrollment: number; weekly_blocks: number }>
   assignments: ProjectedAssignment[]
   instructor_summary: InstructorProjectionRow[]
+  hiring_recommendations?: HiringRecommendationRow[]
   financial_summary: {
     estimated_cohort_students: number
     projected_revenue_cop: number
@@ -513,6 +526,31 @@ export function OfertaOrToolsPage() {
       ),
       '3_Balance_Carga_Docente',
     )
+    const hiringRows = result.hiring_recommendations ?? []
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.json_to_sheet(
+        hiringRows.length > 0
+          ? hiringRows.map((h, idx) => ({
+              Prioridad: idx + 1,
+              Programa: h.programa,
+              Modalidad: h.modalidad,
+              Perfil_Docente_Por_Contratar: h.perfil_requerido,
+              Vinculacion_Recomendada: h.vinculacion_recomendada,
+              Asignaturas_y_Grupos_a_Asignar: h.asignaturas_a_asignar.join(' | '),
+              Horas_Semanales_Reales: h.horas_semanales_reales,
+              Costo_Semestral_Estimado_COP: h.costo_semestral_estimado_cop,
+              Motivo_Tecnico: h.motivo,
+            }))
+          : [
+              {
+                Estado: 'Planta docente suficiente',
+                Observacion: 'No se requieren nuevas contrataciones para cubrir la oferta proyectada.',
+              },
+            ],
+      ),
+      '4_Perfiles_Por_Contratar',
+    )
     XLSX.writeFile(wb, `Oferta_Proyectada_${programCode || 'ERP_TO'}.xlsx`)
   }
 
@@ -694,7 +732,7 @@ export function OfertaOrToolsPage() {
       {/* Paso 2 y Paso 3 en paralelo: Demanda por Asignatura + Capacidades de Salones */}
       <div className="grid gap-5 lg:grid-cols-5 mb-5">
         <section className="lg:col-span-3 rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center justify-between mb-1">
             <h2 className="font-display text-sm font-bold text-[#0f172a]">
               2. Demanda Proyectada por Asignatura (auto-divide grupos según aforo)
             </h2>
@@ -718,6 +756,9 @@ export function OfertaOrToolsPage() {
               <Plus className="h-3.5 w-3.5" /> Añadir
             </button>
           </div>
+          <p className="mb-3 text-[11px] text-[#475569]">
+            Los semestres con celda vacía en la proyección oficial 2027 se omiten automáticamente (no se ofertan).
+          </p>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
@@ -1130,6 +1171,77 @@ export function OfertaOrToolsPage() {
                     {result.hard_conflicts} choques · {result.solve_duration_ms} ms
                   </p>
                 </div>
+              </section>
+
+              {/* Análisis de Brechas y Perfiles Docentes por Contratar */}
+              <section
+                data-testid="hiring-recommendations-section"
+                className="rounded-xl border border-slate-200 bg-white p-5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#0f172a]">
+                    <UserPlus className="h-4 w-4 text-[#8a5100]" />
+                    Análisis de Brechas y Perfiles Docentes por Contratar (Optimización de Costos 2027-1)
+                  </h3>
+                  {(result.hiring_recommendations?.length ?? 0) === 0 ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-[#047857]">
+                      <CheckCircle2 className="h-3.5 w-3.5" /> Planta suficiente
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-[#8a5100]">
+                      <AlertCircle className="h-3.5 w-3.5" /> {result.hiring_recommendations?.length} perfil(es) por contratar
+                    </span>
+                  )}
+                </div>
+
+                {(result.hiring_recommendations?.length ?? 0) === 0 ? (
+                  <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-[#047857]">
+                    Planta docente suficiente y balanceada: no se requieren nuevas contrataciones para cubrir los semestres ofertados de este programa.
+                  </p>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr className="border-b border-slate-200 text-[#475569]">
+                          <th className="py-2 pr-3">Programa / Modalidad</th>
+                          <th className="py-2 pr-3">Perfil Profesional Requerido</th>
+                          <th className="py-2 pr-3">Vinculación Recomendada</th>
+                          <th className="py-2 pr-3">Asignatura(s) / Grupo(s) a Asignar</th>
+                          <th className="py-2 pr-3">Horas / Sem</th>
+                          <th className="py-2 text-right">Costo Semestral Est.</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {result.hiring_recommendations!.map((h, idx) => (
+                          <tr key={idx}>
+                            <td className="py-2.5 pr-3">
+                              <p className="font-mono font-bold text-[#0f172a]">{h.programa}</p>
+                              <p className="text-[11px] capitalize text-[#475569]">{h.modalidad}</p>
+                            </td>
+                            <td className="py-2.5 pr-3">
+                              <p className="font-semibold text-[#0f172a]">{h.perfil_requerido}</p>
+                              <p className="text-[11px] text-[#8a5100]">{h.motivo}</p>
+                            </td>
+                            <td className="py-2.5 pr-3">
+                              <span className="inline-block rounded-md bg-slate-100 px-2 py-0.5 font-semibold text-[#0f172a]">
+                                {h.vinculacion_recomendada}
+                              </span>
+                            </td>
+                            <td className="py-2.5 pr-3 text-[#0f172a]">
+                              {h.asignaturas_a_asignar.length > 0 ? h.asignaturas_a_asignar.join(', ') : 'Por asignar'}
+                            </td>
+                            <td className="py-2.5 pr-3 tabular-nums font-semibold text-[#0f172a]">
+                              {h.horas_semanales_reales} h
+                            </td>
+                            <td className="py-2.5 text-right font-mono font-semibold text-[#0f172a]">
+                              {fmtCOP(h.costo_semestral_estimado_cop)}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </section>
 
               {/* Tabla de Horarios y Salones Asignados */}

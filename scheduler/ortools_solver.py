@@ -500,6 +500,7 @@ def project_academic_offer(
             "projected_sections": [],
             "assignments": [],
             "instructor_summary": [],
+            "hiring_recommendations": [],
             "financial_summary": {},
         }
 
@@ -554,7 +555,8 @@ def project_academic_offer(
                 "density_verdict": density_label,
             }
 
-    # 2) Optimizar con OR-Tools CP-SAT
+    # 2) Optimizar con OR-Tools CP-SAT; si falta planta docente, calcular brechas exactas de contratación
+    hiring_recommendations: list[dict[str, Any]] = []
     solved = solve_timetable(
         sections=projected_sections,
         rooms=eligible_rooms,
@@ -562,6 +564,38 @@ def project_academic_offer(
         max_seconds=max_seconds,
         max_group_size=max_group_size,
     )
+
+    # Análisis de brechas: (a) si el solver dio infactible por falta de capacidad docente, agregar perfiles virtuales
+    # por contratar (optimizando costo: Cátedra <= 10h, MT <= 14h, TC > 14h) y re-resolver;
+    # (b) aunque sea factible, detectar docentes en sobrecarga (>100% uso) o baja afinidad de área (<60).
+    working_instructors = list(instructors)
+    if solved["status"] == "infactible" and projected_sections and eligible_rooms:
+        areas_needed = sorted({s.get("knowledge_area") or "General" for s in projected_sections})
+        total_groups = len(projected_sections)
+        extra_needed = max(1, math.ceil(total_groups / 4))
+        for idx in range(extra_needed):
+            area = areas_needed[idx % len(areas_needed)]
+            # Escoger vinculación más costo-eficiente según volumen remanente
+            ded = "MT" if total_groups <= 6 else "TC"
+            working_instructors.append({
+                "instructor_id": f"VACANTE-2027-{idx + 1:02d}",
+                "name": f"PERFIL POR CONTRATAR #{idx + 1} · {area}",
+                "dedication": ded,
+                "academic_level": "Magister",
+                "specialty_area": area,
+                "real_sector_years": 5,
+                "academic_years": 3,
+                "with_substantive_function": True,
+                "hourly_cost_cop": 62000 if ded == "MT" else 68000,
+                "_is_vacancy": True,
+            })
+        solved = solve_timetable(
+            sections=projected_sections,
+            rooms=eligible_rooms,
+            instructors=working_instructors,
+            max_seconds=max_seconds,
+            max_group_size=max_group_size,
+        )
 
     # Enriquecer cada asignación con minutos de clase y dictamen pedagógico de densidad
     for a in solved.get("assignments", []):
@@ -571,9 +605,10 @@ def project_academic_offer(
         a["density_verdict"] = sm.get("density_verdict", "Óptimo internacional (26 a 48)")
 
     # 3) Consolidar carga por docente con Ingeniería de Tiempos (hora real 60 min y académica 45 min)
-    inst_map = {str(i["instructor_id"]): i for i in instructors}
+    inst_map = {str(i["instructor_id"]): i for i in working_instructors}
     inst_acc: dict[str, dict[str, Any]] = {}
     seen_sections_per_inst: dict[str, set[str]] = {}
+    courses_per_inst: dict[str, list[str]] = {}
 
     for a in solved.get("assignments", []):
         iid = a["instructor_id"]
@@ -622,6 +657,7 @@ def project_academic_offer(
         inst_acc[iid]["avg_profile_match"].append(a["profile_match_score"])
         if a["section_id"] not in seen_sections_per_inst[iid]:
             seen_sections_per_inst[iid].add(a["section_id"])
+            courses_per_inst.setdefault(iid, []).append(f"{a['section_id']} ({a['course_name']})")
             sm = sec_meta_map.get(a["section_id"], {})
             est = int(a["expected_enrollment"])
             tasks = int(sm.get("manual_tasks", 4))
@@ -671,6 +707,45 @@ def project_academic_offer(
         total_faculty_cost += sem_cost
         instructor_summary.append(item)
 
+        # Generar recomendación explícita de contratación si es vacante nueva o si hay sobrecarga/baja afinidad
+        is_vac = bool(inst_map.get(item["instructor_id"], {}).get("_is_vacancy", False))
+        assigned_list = courses_per_inst.get(item["instructor_id"], [])
+        if is_vac:
+            hiring_recommendations.append({
+                "motivo": "Déficit de capacidad docente para cubrir los grupos proyectados sin choques",
+                "programa": program_code,
+                "modalidad": mod,
+                "perfil_requerido": f"Magíster o Especialista en {item['specialty_area']} (mín. 3 años sector real + 2 años academia)",
+                "vinculacion_recomendada": "Tiempo Completo" if item["total_real_hours_week"] > 20 else ("Medio Tiempo" if item["total_real_hours_week"] > 10 else "Prestación de Servicios"),
+                "asignaturas_a_asignar": assigned_list,
+                "horas_semanales_reales": item["total_real_hours_week"],
+                "costo_semestral_estimado_cop": sem_cost,
+            })
+        elif item["contract_usage_pct"] > 100.0:
+            excess_h = round(item["total_real_hours_week"] - item["contract_hours_week"], 2)
+            rec_vin = "Tiempo Completo" if excess_h > 20 else ("Medio Tiempo" if excess_h > 10 else "Prestación de Servicios")
+            hiring_recommendations.append({
+                "motivo": f"Sobrecarga contractual en {item['name']} ({item['contract_usage_pct']}% uso · exceso {excess_h} h/sem)",
+                "programa": program_code,
+                "modalidad": mod,
+                "perfil_requerido": f"Magíster o Especialista en {item['specialty_area']} para descargar exceso de grupos",
+                "vinculacion_recomendada": rec_vin,
+                "asignaturas_a_asignar": assigned_list[-1:] if assigned_list else [],
+                "horas_semanales_reales": excess_h,
+                "costo_semestral_estimado_cop": int(excess_h * 16 * item["hourly_cost_cop"]),
+            })
+        elif item["avg_profile_match"] < 65.0:
+            hiring_recommendations.append({
+                "motivo": f"Baja afinidad disciplinar en {item['name']} ({item['avg_profile_match']}/100)",
+                "programa": program_code,
+                "modalidad": mod,
+                "perfil_requerido": f"Especialista o Magíster específico del área del programa ({program_code})",
+                "vinculacion_recomendada": "Prestación de Servicios" if item["direct_hours_week"] <= 10 else "Medio Tiempo",
+                "asignaturas_a_asignar": assigned_list,
+                "horas_semanales_reales": item["total_real_hours_week"],
+                "costo_semestral_estimado_cop": sem_cost,
+            })
+
     projected_revenue = total_unique_students_est * tuition_per_student_cop
     cost_ratio = round((total_faculty_cost / max(1, projected_revenue)) * 100, 2)
     avg_occ = round(
@@ -686,6 +761,7 @@ def project_academic_offer(
         **solved,
         "projected_sections": projected_sections,
         "instructor_summary": instructor_summary,
+        "hiring_recommendations": hiring_recommendations,
         "financial_summary": {
             "estimated_cohort_students": total_unique_students_est,
             "projected_revenue_cop": projected_revenue,
