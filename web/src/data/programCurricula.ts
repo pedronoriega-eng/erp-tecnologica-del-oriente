@@ -1399,20 +1399,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_name": "Electiva IV",
       "knowledge_area": "Derecho",
       "credits": 2
-    },
-    {
-      "semester": 9,
-      "course_code": "DER-906",
-      "course_name": "Cada estudiante elige una ruta y la cursa en sus 3 electivas de profundización (semestres VI, VII, VIII y IX), conectando los 3 pilares del programa con una decisión académica concreta.",
-      "knowledge_area": "Derecho",
-      "credits": 2
-    },
-    {
-      "semester": 9,
-      "course_code": "DER-907",
-      "course_name": "Rutas de profundización",
-      "knowledge_area": "Derecho",
-      "credits": 3
     }
   ],
   "ESP-PROY-VIRT": [
@@ -1483,13 +1469,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "semester": 2,
       "course_code": "EGPV-205",
       "course_name": "Formación complementaria:",
-      "knowledge_area": "Gerencia de Proyectos",
-      "credits": 2
-    },
-    {
-      "semester": 2,
-      "course_code": "EGPV-206",
-      "course_name": "Asignaturas enfocadas en Bioética y Globalización y Economía para garantizar una visión gerencial integral",
       "knowledge_area": "Gerencia de Proyectos",
       "credits": 2
     },
@@ -1947,13 +1926,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "credits": 3
     },
     {
-      "semester": 1,
-      "course_code": "ISW-107",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "Ingeniería de Software",
-      "credits": 3
-    },
-    {
       "semester": 2,
       "course_code": "ISW-201",
       "course_name": "Diversidad e Inclusión",
@@ -1985,13 +1957,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "semester": 2,
       "course_code": "ISW-205",
       "course_name": "Fundamentos de Software Estructura de Datos",
-      "knowledge_area": "Ingeniería de Software",
-      "credits": 3
-    },
-    {
-      "semester": 2,
-      "course_code": "ISW-206",
-      "course_name": "Total créditos del semestre",
       "knowledge_area": "Ingeniería de Software",
       "credits": 3
     },
@@ -2038,13 +2003,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "credits": 3
     },
     {
-      "semester": 3,
-      "course_code": "ISW-307",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "Ingeniería de Software",
-      "credits": 3
-    },
-    {
       "semester": 4,
       "course_code": "ISW-401",
       "course_name": "Competencias Investigativas",
@@ -2083,13 +2041,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "semester": 4,
       "course_code": "ISW-406",
       "course_name": "Redes y Comunicaciones",
-      "knowledge_area": "Ingeniería de Software",
-      "credits": 3
-    },
-    {
-      "semester": 4,
-      "course_code": "ISW-407",
-      "course_name": "Total créditos del semestre",
       "knowledge_area": "Ingeniería de Software",
       "credits": 3
     },
@@ -2136,13 +2087,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "credits": 2
     },
     {
-      "semester": 5,
-      "course_code": "ISW-507",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "Ingeniería de Software",
-      "credits": 3
-    },
-    {
       "semester": 6,
       "course_code": "ISW-601",
       "course_name": "Inteligencia de Negocios",
@@ -2178,13 +2122,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "credits": 2
     },
     {
-      "semester": 6,
-      "course_code": "ISW-606",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "Ingeniería de Software",
-      "credits": 3
-    },
-    {
       "semester": 7,
       "course_code": "ISW-701",
       "course_name": "Gestión de Proyectos de Software",
@@ -2202,13 +2139,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "semester": 7,
       "course_code": "ISW-703",
       "course_name": "Gestión del Software Inglés III",
-      "knowledge_area": "Ingeniería de Software",
-      "credits": 2
-    },
-    {
-      "semester": 7,
-      "course_code": "ISW-704",
-      "course_name": "Electiva II Total créditos del semestre",
       "knowledge_area": "Ingeniería de Software",
       "credits": 2
     },
@@ -2244,27 +2174,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "semester": 8,
       "course_code": "ISW-805",
       "course_name": "Pensamiento Estratégico y Prospectivo",
-      "knowledge_area": "Ingeniería de Software",
-      "credits": 3
-    },
-    {
-      "semester": 8,
-      "course_code": "ISW-806",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "Ingeniería de Software",
-      "credits": 3
-    },
-    {
-      "semester": 8,
-      "course_code": "ISW-807",
-      "course_name": "Cada estudiante elige una ruta y la cursa en sus 3 electivas profesionales (semestres VI, VII y VIII), conectando los pilares del programa con una decisión académica concreta:",
-      "knowledge_area": "Ingeniería de Software",
-      "credits": 2
-    },
-    {
-      "semester": 8,
-      "course_code": "ISW-808",
-      "course_name": "Rutas de profundización",
       "knowledge_area": "Ingeniería de Software",
       "credits": 3
     }
@@ -3020,20 +2929,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_name": "Práctica Pedagógica VI",
       "knowledge_area": "Educación y Pedagogía",
       "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "LEIV-904",
-      "course_name": "Rutas de Profundización",
-      "knowledge_area": "Educación y Pedagogía",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "LEIV-905",
-      "course_name": "Cada estudiante elige una ruta y la cursa en sus electivas de profundización, conectando los pilares pedagógicos del programa con decisiones de desarrollo profesional específicas y demandas reales del sector educativo.",
-      "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
     }
   ],
   "LEI-PRES": [
@@ -3237,20 +3132,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "semester": 4,
       "course_code": "LEIP-407",
       "course_name": "Electiva 2 de contexto: Familia y educación",
-      "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
-    },
-    {
-      "semester": 4,
-      "course_code": "LEIP-408",
-      "course_name": "Rutas de Profundización",
-      "knowledge_area": "Educación y Pedagogía",
-      "credits": 3
-    },
-    {
-      "semester": 4,
-      "course_code": "LEIP-409",
-      "course_name": "Cada estudiante elige una ruta y la cursa en sus electivas de profundización, conectando los pilares pedagógicos del programa con decisiones de desarrollo profesional específicas y demandas reales del sector educativo.",
       "knowledge_area": "Educación y Pedagogía",
       "credits": 2
     },
@@ -3463,20 +3344,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_name": "Práctica Pedagógica VI",
       "knowledge_area": "Educación y Pedagogía",
       "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "LEIP-904",
-      "course_name": "Rutas de Profundización",
-      "knowledge_area": "Educación y Pedagogía",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "LEIP-905",
-      "course_name": "Cada estudiante elige una ruta y la cursa en sus electivas de profundización, conectando los pilares pedagógicos del programa con decisiones de desarrollo profesional específicas y demandas reales del sector educativo.",
-      "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
     }
   ],
   "SST-VIRT": [
@@ -3530,13 +3397,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "credits": 3
     },
     {
-      "semester": 1,
-      "course_code": "SSTV-108",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "SST",
-      "credits": 3
-    },
-    {
       "semester": 2,
       "course_code": "SSTV-201",
       "course_name": "Química Básica",
@@ -3575,13 +3435,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "semester": 2,
       "course_code": "SSTV-206",
       "course_name": "Comunicación y Trabajo en Equipo",
-      "knowledge_area": "SST",
-      "credits": 3
-    },
-    {
-      "semester": 2,
-      "course_code": "SSTV-207",
-      "course_name": "Total créditos del semestre",
       "knowledge_area": "SST",
       "credits": 3
     },
@@ -3628,13 +3481,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "credits": 3
     },
     {
-      "semester": 3,
-      "course_code": "SSTV-307",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "SST",
-      "credits": 3
-    },
-    {
       "semester": 4,
       "course_code": "SSTV-401",
       "course_name": "Inglés IV",
@@ -3673,13 +3519,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "semester": 4,
       "course_code": "SSTV-406",
       "course_name": "Gestión del Riesgo I",
-      "knowledge_area": "SST",
-      "credits": 3
-    },
-    {
-      "semester": 4,
-      "course_code": "SSTV-407",
-      "course_name": "Total créditos del semestre",
       "knowledge_area": "SST",
       "credits": 3
     },
@@ -3726,13 +3565,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "credits": 3
     },
     {
-      "semester": 5,
-      "course_code": "SSTV-507",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "SST",
-      "credits": 3
-    },
-    {
       "semester": 6,
       "course_code": "SSTV-601",
       "course_name": "Inglés VI",
@@ -3771,13 +3603,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "semester": 6,
       "course_code": "SSTV-606",
       "course_name": "Habilidades gerenciales y pedagógicas",
-      "knowledge_area": "SST",
-      "credits": 3
-    },
-    {
-      "semester": 6,
-      "course_code": "SSTV-607",
-      "course_name": "Total créditos del semestre",
       "knowledge_area": "SST",
       "credits": 3
     },
@@ -3824,13 +3649,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "credits": 3
     },
     {
-      "semester": 7,
-      "course_code": "SSTV-707",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "SST",
-      "credits": 3
-    },
-    {
       "semester": 8,
       "course_code": "SSTV-801",
       "course_name": "Seguridad vial en el entorno laboral",
@@ -3873,13 +3691,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "credits": 3
     },
     {
-      "semester": 8,
-      "course_code": "SSTV-807",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "SST",
-      "credits": 3
-    },
-    {
       "semester": 9,
       "course_code": "SSTV-901",
       "course_name": "Trabajo en el sector minero",
@@ -3911,27 +3722,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "semester": 9,
       "course_code": "SSTV-905",
       "course_name": "Proyecto aplicativo II",
-      "knowledge_area": "SST",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "SSTV-906",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "SST",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "SSTV-907",
-      "course_name": "El programa incluye 2 asignaturas de electiva de profundización",
-      "knowledge_area": "SST",
-      "credits": 2
-    },
-    {
-      "semester": 9,
-      "course_code": "SSTV-908",
-      "course_name": "(semestres VIII y IX) para especializar el perfil profesional:",
       "knowledge_area": "SST",
       "credits": 3
     }
@@ -4312,20 +4102,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "semester": 9,
       "course_code": "SSTP-906",
       "course_name": "Investigación Aplicada II",
-      "knowledge_area": "SST",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "SSTP-907",
-      "course_name": "El programa incluye 2 asignaturas de electiva de profundización",
-      "knowledge_area": "SST",
-      "credits": 2
-    },
-    {
-      "semester": 9,
-      "course_code": "SSTP-908",
-      "course_name": "(semestres VIII y IX) para especializar el perfil profesional:",
       "knowledge_area": "SST",
       "credits": 3
     }
