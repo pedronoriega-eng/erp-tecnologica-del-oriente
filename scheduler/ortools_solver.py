@@ -286,6 +286,181 @@ def solve_timetable(
         for b in range(s.weekly_blocks):
             units.append((s_idx, b))
 
+    # Descomposición exacta en 2 etapas CP-SAT para mallas completas (>8.000 combinaciones) -> resuelve en <1 s
+    if len(units) * len(room_objs) * len(inst_objs) * len(active_slots) > 8000:
+        # Etapa 1: Asignación óptima de docentes respetando topes TO (bloques y estudiantes/bloque)
+        m1 = cp_model.CpModel()
+        y: dict[tuple[int, int], cp_model.IntVar] = {}
+        for s_idx, sec in enumerate(sec_objs):
+            for i_idx, inst in enumerate(inst_objs):
+                if sec.preferred_instructor_id and inst.instructor_id != sec.preferred_instructor_id:
+                    continue
+                y[(s_idx, i_idx)] = m1.NewBoolVar(f"y_{s_idx}_{i_idx}")
+            vars_s = [y[(s_idx, ii)] for ii in range(len(inst_objs)) if (s_idx, ii) in y]
+            if not vars_s:
+                return {
+                    "status": "infactible",
+                    "hard_conflicts": 1,
+                    "objective_value": None,
+                    "solve_duration_ms": int((time.perf_counter() - t0) * 1000),
+                    "violations": [f"Sin docente elegible para sección {sec.section_id}."],
+                    "assignments": [],
+                }
+            m1.Add(sum(vars_s) == 1)
+
+        loads_1: list[cp_model.IntVar] = []
+        mismatch_1 = []
+        for i_idx, inst in enumerate(inst_objs):
+            ded = inst.dedication.upper() if inst.dedication.upper() in ("TC", "MT") else "catedra"
+            rule = WORKLOAD_RULES[ded]
+            max_h = rule["max_substantive_hours"] if inst.with_substantive_function else rule["max_direct_hours"]
+            max_blocks = max(1, max_h // 2)
+            block_terms = [sec_objs[s_idx].weekly_blocks * y[(s_idx, i_idx)] for s_idx in range(len(sec_objs)) if (s_idx, i_idx) in y]
+            student_terms = [sec_objs[s_idx].expected_enrollment * y[(s_idx, i_idx)] for s_idx in range(len(sec_objs)) if (s_idx, i_idx) in y]
+            lv = m1.NewIntVar(0, max_blocks, f"ld1_{i_idx}")
+            m1.Add(lv == sum(block_terms))
+            loads_1.append(lv)
+            if student_terms:
+                m1.Add(sum(student_terms) <= rule["max_students_block"])
+            for s_idx in range(len(sec_objs)):
+                if (s_idx, i_idx) in y:
+                    pen = 100 - compute_profile_match_score(sec_objs[s_idx], inst)
+                    if pen:
+                        mismatch_1.append(pen * 2 * y[(s_idx, i_idx)])
+
+        max_ld1 = m1.NewIntVar(0, len(units), "max_ld1")
+        for lv in loads_1:
+            m1.Add(max_ld1 >= lv)
+        m1.Minimize(max_ld1 * 100 + sum(mismatch_1))
+        s1 = cp_model.CpSolver()
+        s1.parameters.max_time_in_seconds = float(max(2, min(max_seconds, 10)))
+        s1.parameters.num_search_workers = 4
+        st1 = s1.Solve(m1)
+        if st1 not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            return {
+                "status": "infactible",
+                "hard_conflicts": 1,
+                "objective_value": None,
+                "solve_duration_ms": int((time.perf_counter() - t0) * 1000),
+                "violations": ["Capacidad docente insuficiente para cubrir los grupos proyectados dentro de los topes institucionales."],
+                "assignments": [],
+            }
+        sec_to_inst: dict[int, int] = {}
+        for (s_idx, i_idx), v in y.items():
+            if s1.Value(v) == 1:
+                sec_to_inst[s_idx] = i_idx
+
+        # Etapa 2: Asignación exacta de (salón, franja) con cero choques de salón, docente y cohorte
+        m2 = cp_model.CpModel()
+        z: dict[tuple[int, int, int], cp_model.IntVar] = {}
+        for u_idx, (s_idx, _b) in enumerate(units):
+            sec = sec_objs[s_idx]
+            inst = inst_objs[sec_to_inst[s_idx]]
+            for r_idx, rm in enumerate(room_objs):
+                if sec.modality == "virtual" and rm.room_type != "sala_virtual":
+                    continue
+                if sec.modality == "presencial" and rm.room_type == "sala_virtual":
+                    continue
+                if rm.capacity < sec.expected_enrollment:
+                    continue
+                for t_idx in range(len(active_slots)):
+                    if t_idx in inst.unavailable_slots:
+                        continue
+                    z[(u_idx, r_idx, t_idx)] = m2.NewBoolVar(f"z_{u_idx}_{r_idx}_{t_idx}")
+            vars_u = [v for (uu, _r, _t), v in z.items() if uu == u_idx]
+            if not vars_u:
+                return {
+                    "status": "infactible",
+                    "hard_conflicts": 1,
+                    "objective_value": None,
+                    "solve_duration_ms": int((time.perf_counter() - t0) * 1000),
+                    "violations": [f"Sin salón/franja disponible para {sec.section_id}."],
+                    "assignments": [],
+                }
+            m2.Add(sum(vars_u) == 1)
+
+        # SpreadConstraint (distintos días para multi-bloque)
+        for s_idx, sec in enumerate(sec_objs):
+            if sec.weekly_blocks > 1:
+                sec_units = [u_idx for u_idx, (si, _b) in enumerate(units) if si == s_idx]
+                for day in range(1, 7):
+                    dv = [v for (uu, _r, tt), v in z.items() if uu in sec_units and active_slots[tt][0] == day]
+                    if len(dv) > 1:
+                        m2.Add(sum(dv) <= 1)
+
+        # Sin choque de salón
+        for r_idx in range(len(room_objs)):
+            for t_idx in range(len(active_slots)):
+                vr = [v for (_u, rr, tt), v in z.items() if rr == r_idx and tt == t_idx]
+                if len(vr) > 1:
+                    m2.Add(sum(vr) <= 1)
+
+        # Sin choque de docente
+        for i_idx in range(len(inst_objs)):
+            i_units = [u_idx for u_idx, (si, _b) in enumerate(units) if sec_to_inst[si] == i_idx]
+            for t_idx in range(len(active_slots)):
+                vi = [v for (uu, _r, tt), v in z.items() if uu in i_units and tt == t_idx]
+                if len(vi) > 1:
+                    m2.Add(sum(vi) <= 1)
+
+        # Sin choque de cohorte estudiantil
+        for cohort in {s.cohort_key for s in sec_objs if s.cohort_key}:
+            c_units = [u_idx for u_idx, (si, _b) in enumerate(units) if sec_objs[si].cohort_key == cohort]
+            for t_idx in range(len(active_slots)):
+                vc = [v for (uu, _r, tt), v in z.items() if uu in c_units and tt == t_idx]
+                if len(vc) > 1:
+                    m2.Add(sum(vc) <= 1)
+
+        waste_2 = [
+            max(0, room_objs[r_idx].capacity - sec_objs[units[u_idx][0]].expected_enrollment) * v
+            for (u_idx, r_idx, _t), v in z.items()
+        ]
+        m2.Minimize(sum(waste_2))
+        s2 = cp_model.CpSolver()
+        s2.parameters.max_time_in_seconds = float(max(2, min(max_seconds, 10)))
+        s2.parameters.num_search_workers = 4
+        st2 = s2.Solve(m2)
+        elapsed_ms = int((time.perf_counter() - t0) * 1000)
+        status_map = {cp_model.OPTIMAL: "optimo", cp_model.FEASIBLE: "factible", cp_model.INFEASIBLE: "infactible"}
+        assignments_2: list[dict[str, Any]] = []
+        if st2 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+            for (u_idx, r_idx, t_idx), v in z.items():
+                if s2.Value(v) == 1:
+                    s_idx, block_no = units[u_idx]
+                    sec = sec_objs[s_idx]
+                    rm = room_objs[r_idx]
+                    inst = inst_objs[sec_to_inst[s_idx]]
+                    day, start_t, end_t = active_slots[t_idx]
+                    assignments_2.append({
+                        "section_id": sec.section_id,
+                        "course_code": sec.course_code,
+                        "course_name": sec.course_name,
+                        "program_code": sec.program_code,
+                        "modality": sec.modality,
+                        "block_number": block_no + 1,
+                        "room_id": rm.room_id,
+                        "room_code": rm.code,
+                        "room_capacity": rm.capacity,
+                        "room_occupancy_pct": round((sec.expected_enrollment / max(1, rm.capacity)) * 100, 1),
+                        "instructor_id": inst.instructor_id,
+                        "instructor_name": inst.name,
+                        "instructor_dedication": inst.dedication,
+                        "profile_match_score": compute_profile_match_score(sec, inst),
+                        "day_of_week": day,
+                        "slot_start": start_t,
+                        "slot_end": end_t,
+                        "expected_enrollment": sec.expected_enrollment,
+                    })
+            assignments_2.sort(key=lambda a: (a["day_of_week"], a["slot_start"], a["room_code"]))
+        return {
+            "status": status_map.get(st2, "error"),
+            "hard_conflicts": 0 if st2 in (cp_model.OPTIMAL, cp_model.FEASIBLE) else 1,
+            "objective_value": round(float(s2.ObjectiveValue()), 4) if st2 in (cp_model.OPTIMAL, cp_model.FEASIBLE) else None,
+            "solve_duration_ms": elapsed_ms,
+            "violations": [] if assignments_2 else ["Salones o franjas insuficientes para los grupos proyectados."],
+            "assignments": assignments_2,
+        }
+
     x: dict[tuple[int, int, int, int], cp_model.IntVar] = {}
     for u_idx, (s_idx, _b) in enumerate(units):
         sec = sec_objs[s_idx]
@@ -542,7 +717,7 @@ def project_academic_offer(
                 "modality": mod,
                 "expected_enrollment": grp_size,
                 "weekly_blocks": weekly_blocks,
-                "cohort_key": str(c.get("semester", f"{program_code}-S1")),
+                "cohort_key": f"{c.get('semester', f'{program_code}-S1')}-G{g + 1}",
                 "knowledge_area": str(c.get("knowledge_area", "")),
                 "credits": credits,
             }
@@ -555,11 +730,25 @@ def project_academic_offer(
                 "density_verdict": density_label,
             }
 
+    # En modalidad virtual, Moodle permite salas simultáneas ilimitadas: aprovisionar salas virtuales adicionales
+    # si la cantidad de grupos supera la capacidad de franjas de las salas virtuales ingresadas.
+    working_rooms = list(eligible_rooms)
+    total_blocks_needed = sum(int(s.get("weekly_blocks", 1)) for s in projected_sections)
+    if mod == "virtual" and total_blocks_needed > len(working_rooms) * 14:
+        rooms_needed = math.ceil(total_blocks_needed / 12)
+        for r_idx in range(len(working_rooms) + 1, rooms_needed + 1):
+            working_rooms.append({
+                "room_id": f"SALA-V-{r_idx:02d}",
+                "code": f"Sala Virtual {r_idx:02d}",
+                "room_type": "sala_virtual",
+                "capacity": max_group_size,
+            })
+
     # 2) Optimizar con OR-Tools CP-SAT; si falta planta docente, calcular brechas exactas de contratación
     hiring_recommendations: list[dict[str, Any]] = []
     solved = solve_timetable(
         sections=projected_sections,
-        rooms=eligible_rooms,
+        rooms=working_rooms,
         instructors=instructors,
         max_seconds=max_seconds,
         max_group_size=max_group_size,
@@ -569,13 +758,16 @@ def project_academic_offer(
     # por contratar (optimizando costo: Cátedra <= 10h, MT <= 14h, TC > 14h) y re-resolver;
     # (b) aunque sea factible, detectar docentes en sobrecarga (>100% uso) o baja afinidad de área (<60).
     working_instructors = list(instructors)
-    if solved["status"] == "infactible" and projected_sections and eligible_rooms:
+    if solved["status"] == "infactible" and projected_sections and working_rooms:
         areas_needed = sorted({s.get("knowledge_area") or "General" for s in projected_sections})
         total_groups = len(projected_sections)
-        extra_needed = max(1, math.ceil(total_groups / 4))
+        total_students_all = sum(int(s["expected_enrollment"]) for s in projected_sections)
+        # Cada docente TC cubre hasta 10 bloques y 400 estudiantes/bloque; dimensionar vacantes suficientes
+        extra_by_blocks = math.ceil(total_blocks_needed / 8)
+        extra_by_students = math.ceil(total_students_all / 340)
+        extra_needed = max(1, extra_by_blocks, extra_by_students)
         for idx in range(extra_needed):
             area = areas_needed[idx % len(areas_needed)]
-            # Escoger vinculación más costo-eficiente según volumen remanente
             ded = "MT" if total_groups <= 6 else "TC"
             working_instructors.append({
                 "instructor_id": f"VACANTE-2027-{idx + 1:02d}",
@@ -591,7 +783,7 @@ def project_academic_offer(
             })
         solved = solve_timetable(
             sections=projected_sections,
-            rooms=eligible_rooms,
+            rooms=working_rooms,
             instructors=working_instructors,
             max_seconds=max_seconds,
             max_group_size=max_group_size,

@@ -19,6 +19,7 @@ import { AppShell } from '../components/AppShell'
 import { SemaphoreBadge } from '../components/SemaphoreBadge'
 import { useAuth } from '../context/AuthContext'
 import { getProjectionForProgram } from '../data/enrollmentProjection'
+import { PROGRAM_CURRICULA } from '../data/programCurricula'
 import { ApiError, apiFetch } from '../lib/api'
 import type { DashboardSummary, ProgramSummary, Semaphore } from '../types/erp'
 
@@ -206,28 +207,54 @@ export function OfertaOrToolsPage() {
 
   const applyProgramProjection = (code: string, withMetaS1: boolean) => {
     const proj = getProjectionForProgram(code)
-    if (!proj) return
-    setModality(proj.modality)
+    const curriculum = PROGRAM_CURRICULA[code] ?? []
+    if (proj) {
+      setModality(proj.modality)
+    }
+
     const rows: CourseInputRow[] = []
-    for (let sem = 1; sem <= 9; sem++) {
-      const baseQty = proj.semesters[sem] ?? 0
-      const qty = sem === 1 && withMetaS1 && proj.metaNuevos > 0 ? proj.metaNuevos : baseQty
-      if (qty > 0) {
+    if (curriculum.length > 0) {
+      for (const course of curriculum) {
+        const sem = course.semester
+        let qty = 30
+        if (proj) {
+          const baseQty = proj.semesters[sem] ?? 0
+          qty = sem === 1 && withMetaS1 && proj.metaNuevos > 0 ? proj.metaNuevos : baseQty
+          // Regla oficial 2027: si el semestre está vacío en la proyección, NO se ofertan sus asignaturas
+          if (qty <= 0) continue
+        }
         rows.push({
-          course_code: `${proj.sigla}-S${sem}`,
-          course_name: `${proj.name} — Cohorte Semestre ${sem}`,
-          knowledge_area: proj.knowledgeArea,
-          credits: 3,
+          course_code: course.course_code,
+          course_name: course.course_name,
+          knowledge_area: course.knowledge_area,
+          credits: course.credits,
           projected_students: qty,
           semester: `S${sem}`,
         })
       }
+    } else if (proj) {
+      for (let sem = 1; sem <= 9; sem++) {
+        const baseQty = proj.semesters[sem] ?? 0
+        const qty = sem === 1 && withMetaS1 && proj.metaNuevos > 0 ? proj.metaNuevos : baseQty
+        if (qty > 0) {
+          rows.push({
+            course_code: `${proj.sigla}-S${sem}`,
+            course_name: `${proj.name} — Cohorte Semestre ${sem}`,
+            knowledge_area: proj.knowledgeArea,
+            credits: 3,
+            projected_students: qty,
+            semester: `S${sem}`,
+          })
+        }
+      }
     }
+
     if (rows.length > 0) {
       setCourses(rows)
-      const totalEst = rows.reduce((acc, r) => acc + r.projected_students, 0)
+      const activeSems = new Set(rows.map((r) => r.semester)).size
+      const progLabel = proj?.name ?? code
       setExcelNotice(
-        `Proyección oficial cargada para ${proj.name} (${proj.sigla}): ${rows.length} semestres activos · ${totalEst} estudiantes${withMetaS1 ? ` (Sem 1 con Meta ${proj.metaNuevos})` : ' (Sem 1–9 actual)'}.`,
+        `Malla curricular real cargada para ${progLabel}: ${rows.length} asignaturas oficiales en ${activeSems} semestres activos${proj ? (withMetaS1 ? ` (Sem 1 con Meta ${proj.metaNuevos}; semestres vacíos omitidos)` : ' (proyección 2027-1; semestres vacíos omitidos)') : ' (plan completo)'}.`,
       )
     }
   }
@@ -602,8 +629,10 @@ export function OfertaOrToolsPage() {
         setPeriodId(sum.period_id ?? '')
         setPrograms(progs)
         if (progs.length > 0) {
-          setProgramCode(progs[0].code)
-          setModality(progs[0].modality.toLowerCase() === 'virtual' ? 'virtual' : 'presencial')
+          const defaultProg = progs.find((p) => p.code === 'DERECHO-VIRT') ?? progs[0]
+          setProgramCode(defaultProg.code)
+          setModality(defaultProg.modality.toLowerCase() === 'virtual' ? 'virtual' : 'presencial')
+          applyProgramProjection(defaultProg.code, false)
         }
       })
       .catch(() => {})
