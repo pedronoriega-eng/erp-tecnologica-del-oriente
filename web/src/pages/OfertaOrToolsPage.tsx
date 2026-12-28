@@ -17,6 +17,7 @@ import {
 import { AppShell } from '../components/AppShell'
 import { SemaphoreBadge } from '../components/SemaphoreBadge'
 import { useAuth } from '../context/AuthContext'
+import { getProjectionForProgram } from '../data/enrollmentProjection'
 import { ApiError, apiFetch } from '../lib/api'
 import type { DashboardSummary, ProgramSummary, Semaphore } from '../types/erp'
 
@@ -187,7 +188,36 @@ export function OfertaOrToolsPage() {
   const [result, setResult] = useState<ProjectionResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [excelNotice, setExcelNotice] = useState<string | null>(null)
+  const [useMetaForSem1, setUseMetaForSem1] = useState<boolean>(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+  const applyProgramProjection = (code: string, withMetaS1: boolean) => {
+    const proj = getProjectionForProgram(code)
+    if (!proj) return
+    setModality(proj.modality)
+    const rows: CourseInputRow[] = []
+    for (let sem = 1; sem <= 9; sem++) {
+      const baseQty = proj.semesters[sem] ?? 0
+      const qty = sem === 1 && withMetaS1 && proj.metaNuevos > 0 ? proj.metaNuevos : baseQty
+      if (qty > 0) {
+        rows.push({
+          course_code: `${proj.sigla}-S${sem}`,
+          course_name: `${proj.name} — Cohorte Semestre ${sem}`,
+          knowledge_area: proj.knowledgeArea,
+          credits: 3,
+          projected_students: qty,
+          semester: `S${sem}`,
+        })
+      }
+    }
+    if (rows.length > 0) {
+      setCourses(rows)
+      const totalEst = rows.reduce((acc, r) => acc + r.projected_students, 0)
+      setExcelNotice(
+        `Proyección oficial cargada para ${proj.name} (${proj.sigla}): ${rows.length} semestres activos · ${totalEst} estudiantes${withMetaS1 ? ` (Sem 1 con Meta ${proj.metaNuevos})` : ' (Sem 1–9 actual)'}.`,
+      )
+    }
+  }
 
   const handleDownloadTemplate = () => {
     const wb = XLSX.utils.book_new()
@@ -512,6 +542,7 @@ export function OfertaOrToolsPage() {
     if (found) {
       setModality(found.modality.toLowerCase() === 'virtual' ? 'virtual' : 'presencial')
     }
+    applyProgramProjection(code, useMetaForSem1)
   }
 
   const handleProject = async () => {
@@ -589,11 +620,26 @@ export function OfertaOrToolsPage() {
       )}
       {/* Paso 1: Programa y parámetros financieros */}
       <section className="rounded-xl border border-slate-200 bg-white p-5 mb-5">
-        <div className="flex items-center gap-2 mb-4">
-          <Calculator className="h-4 w-4 text-[#8a5100]" />
-          <h2 className="font-display text-base font-bold text-[#0f172a]">
-            1. Insumos del Programa e Indicadores Financieros Institucionales
-          </h2>
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <div className="flex items-center gap-2">
+            <Calculator className="h-4 w-4 text-[#8a5100]" />
+            <h2 className="font-display text-base font-bold text-[#0f172a]">
+              1. Insumos del Programa e Indicadores Financieros Institucionales
+            </h2>
+          </div>
+          <label className="inline-flex items-center gap-2 text-xs font-medium text-[#0f172a] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={useMetaForSem1}
+              onChange={(e) => {
+                const next = e.target.checked
+                setUseMetaForSem1(next)
+                applyProgramProjection(programCode, next)
+              }}
+              className="accent-[#f39200]"
+            />
+            Usar Meta de nuevos en Semestre 1 (685 Virtual / 60 Presencial)
+          </label>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 text-xs">
           <div className="lg:col-span-2">
