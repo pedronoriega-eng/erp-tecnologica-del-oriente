@@ -68,11 +68,11 @@ WORKLOAD_RULES: dict[str, dict[str, Any]] = {
     },
 }
 
-# Franjas horarias institucionales reales TO:
+# Franjas horarias institucionales reales TO (ESTRICTAMENTE LUNES A VIERNES — SIN SÁBADOS):
 # Jornada Diurna (Mañana): 07:00 a 10:30 | Jornada Nocturna (Noche): 18:30 a 21:45
 DEFAULT_SLOTS: list[tuple[int, str, str]] = [
     (d, s, e)
-    for d in range(1, 7)  # Lunes (1) a Sábado (6)
+    for d in range(1, 6)  # Lunes (1) a Viernes (5) — NUNCA Sábado
     for (s, e) in [
         ("07:00", "09:15"),
         ("08:15", "10:30"),
@@ -312,7 +312,7 @@ def _slots_for_duration(duration_min: int, modality: str) -> list[tuple[int, str
     return [
         (day, st, en, jor)
         for (st, en, jor) in windows
-        for day in range(1, 7)  # Lunes (1) a Sábado (6)
+        for day in range(1, 6)  # Estrictamente Lunes (1) a Viernes (5) — sin sábados
     ]
 
 
