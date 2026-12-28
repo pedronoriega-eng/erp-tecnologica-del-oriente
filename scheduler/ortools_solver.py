@@ -68,17 +68,16 @@ WORKLOAD_RULES: dict[str, dict[str, Any]] = {
     },
 }
 
+# Franjas horarias institucionales reales extraídas de Ocupación de salones 2026-2.xlsx (Sede A, B y C)
 DEFAULT_SLOTS: list[tuple[int, str, str]] = [
     (d, s, e)
     for d in range(1, 7)  # Lunes (1) a Sábado (6)
     for (s, e) in [
-        ("07:00", "09:00"),
-        ("09:00", "11:00"),
-        ("11:00", "13:00"),
-        ("14:00", "16:00"),
-        ("16:00", "18:00"),
-        ("18:00", "20:00"),
-        ("20:00", "22:00"),
+        ("07:00", "08:30"),
+        ("08:45", "10:15"),
+        ("10:15", "11:45"),
+        ("18:30", "20:00"),
+        ("20:00", "21:45"),
     ]
 ]
 

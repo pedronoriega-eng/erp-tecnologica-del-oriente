@@ -20,6 +20,7 @@ import { SemaphoreBadge } from '../components/SemaphoreBadge'
 import { useAuth } from '../context/AuthContext'
 import { getProjectionForProgram } from '../data/enrollmentProjection'
 import { PROGRAM_CURRICULA } from '../data/programCurricula'
+import { REAL_FACULTY_2027_1, REAL_INSTITUTIONAL_ROOMS } from '../data/realRoomsAndFaculty'
 import { ApiError, apiFetch } from '../lib/api'
 import type { DashboardSummary, ProgramSummary, Semaphore } from '../types/erp'
 
@@ -138,48 +139,24 @@ const INITIAL_COURSES: CourseInputRow[] = [
   { course_code: 'ADM-105', course_name: 'Planeación y Gestión Financiera', knowledge_area: 'Administración', credits: 2, projected_students: 36, semester: 'S1' },
 ]
 
-const INITIAL_ROOMS: RoomInputRow[] = [
-  { room_id: 'AULA-201', code: 'Aula 201', room_type: 'aula', capacity: 40 },
-  { room_id: 'AULA-202', code: 'Aula 202', room_type: 'aula', capacity: 45 },
-  { room_id: 'LAB-SST-01', code: 'Lab. Higiene SST', room_type: 'laboratorio', capacity: 35 },
-  { room_id: 'SALA-V-01', code: 'Sala Virtual 01', room_type: 'sala_virtual', capacity: 70 },
-]
+const INITIAL_ROOMS: RoomInputRow[] = REAL_INSTITUTIONAL_ROOMS.map((r) => ({
+  room_id: r.room_id,
+  code: r.code,
+  room_type: r.room_type,
+  capacity: r.capacity,
+}))
 
-const INITIAL_INSTRUCTORS: InstructorInputRow[] = [
-  {
-    instructor_id: 'DOC-TC-01',
-    name: 'Perfil TC · Esp./Mg. SST (Sector Real)',
-    dedication: 'TC',
-    academic_level: 'Magister',
-    specialty_area: 'SST',
-    real_sector_years: 8,
-    academic_years: 5,
-    with_substantive_function: true,
-    hourly_cost_cop: 68000,
-  },
-  {
-    instructor_id: 'DOC-MT-01',
-    name: 'Perfil MT · Mg. Administración y Finanzas',
-    dedication: 'MT',
-    academic_level: 'Magister',
-    specialty_area: 'Administración',
-    real_sector_years: 6,
-    academic_years: 4,
-    with_substantive_function: true,
-    hourly_cost_cop: 62000,
-  },
-  {
-    instructor_id: 'DOC-CAT-01',
-    name: 'Perfil Cátedra · Dr. Riesgos y Normativa',
-    dedication: 'catedra',
-    academic_level: 'Doctor',
-    specialty_area: 'SST',
-    real_sector_years: 10,
-    academic_years: 7,
-    with_substantive_function: false,
-    hourly_cost_cop: 75000,
-  },
-]
+const INITIAL_INSTRUCTORS: InstructorInputRow[] = REAL_FACULTY_2027_1.map((f) => ({
+  instructor_id: f.instructor_id,
+  name: f.name,
+  dedication: f.dedication,
+  academic_level: f.academic_level,
+  specialty_area: f.specialty_area,
+  real_sector_years: f.real_sector_years,
+  academic_years: f.academic_years,
+  with_substantive_function: f.with_substantive_function,
+  hourly_cost_cop: f.hourly_cost_cop,
+}))
 
 const fmtCOP = (v: number) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(v)
@@ -251,10 +228,29 @@ export function OfertaOrToolsPage() {
 
     if (rows.length > 0) {
       setCourses(rows)
+      // Filtrar planta docente 2027-1 afin al área del programa (si existe) para proyección realista por programa
+      const targetArea = rows[0].knowledge_area.toLowerCase()
+      const matchingFaculty = REAL_FACULTY_2027_1.filter(
+        (f) => f.specialty_area.toLowerCase() === targetArea,
+      )
+      const selectedFaculty = matchingFaculty.length > 0 ? matchingFaculty : REAL_FACULTY_2027_1.slice(0, 8)
+      setInstructors(
+        selectedFaculty.map((f) => ({
+          instructor_id: f.instructor_id,
+          name: f.name,
+          dedication: f.dedication,
+          academic_level: f.academic_level,
+          specialty_area: f.specialty_area,
+          real_sector_years: f.real_sector_years,
+          academic_years: f.academic_years,
+          with_substantive_function: f.with_substantive_function,
+          hourly_cost_cop: f.hourly_cost_cop,
+        })),
+      )
       const activeSems = new Set(rows.map((r) => r.semester)).size
       const progLabel = proj?.name ?? code
       setExcelNotice(
-        `Malla curricular real cargada para ${progLabel}: ${rows.length} asignaturas oficiales en ${activeSems} semestres activos${proj ? (withMetaS1 ? ` (Sem 1 con Meta ${proj.metaNuevos}; semestres vacíos omitidos)` : ' (proyección 2027-1; semestres vacíos omitidos)') : ' (plan completo)'}.`,
+        `Malla real cargada para ${progLabel}: ${rows.length} asignaturas oficiales (${activeSems} semestres activos) · 31 salones reales (Sede A, B, C) + 6 salas virtuales · ${matchingFaculty.length} docentes 2027-1 del área ${rows[0].knowledge_area}.`,
       )
     }
   }
