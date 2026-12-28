@@ -68,18 +68,83 @@ WORKLOAD_RULES: dict[str, dict[str, Any]] = {
     },
 }
 
-# Franjas horarias institucionales reales extraídas de Ocupación de salones 2026-2.xlsx (Sede A, B y C)
+# Franjas horarias institucionales reales TO:
+# Jornada Diurna (Mañana): 07:00 a 10:30 | Jornada Nocturna (Noche): 18:30 a 21:45
 DEFAULT_SLOTS: list[tuple[int, str, str]] = [
     (d, s, e)
     for d in range(1, 7)  # Lunes (1) a Sábado (6)
     for (s, e) in [
-        ("07:00", "08:30"),
-        ("08:45", "10:15"),
-        ("10:15", "11:45"),
-        ("18:30", "20:00"),
-        ("20:00", "21:45"),
+        ("07:00", "09:15"),
+        ("08:15", "10:30"),
+        ("18:30", "20:45"),
+        ("19:30", "21:45"),
     ]
 ]
+
+
+def _hhmm_to_min(hhmm: str) -> int:
+    h, m = hhmm.split(":")
+    return int(h) * 60 + int(m)
+
+
+def _intervals_overlap(s1: int, e1: int, s2: int, e2: int) -> bool:
+    return s1 < e2 and s2 < e1
+
+
+def _presencial_8w_plan(credits: int) -> tuple[int, int, int]:
+    """Regla oficial 8 semanas (Momento 1 o 2) en Modalidad Presencial:
+    1 cr = 16 h acad (45 min) en 8 sem -> 90 min/sem  -> 1 sesión de 90 min (1 día)
+    2 cr = 32 h acad (45 min) en 8 sem -> 180 min/sem -> 1 sesión de 180 min (1 día)
+    3 cr = 48 h acad (45 min) en 8 sem -> 270 min/sem -> 2 sesiones de 135 min (2 días distintos)
+    4 cr = 64 h acad (45 min) en 8 sem -> 360 min/sem -> 2 sesiones de 180 min (2 días distintos)
+    Retorna: (minutos_totales_semana, sesiones_por_semana, minutos_por_sesion)
+    """
+    cr = max(1, int(credits))
+    if cr == 1:
+        return 90, 1, 90
+    if cr == 2:
+        return 180, 1, 180
+    if cr == 3:
+        return 270, 2, 135
+    return cr * 90, 2, (cr * 90) // 2
+
+
+def _slots_for_duration(duration_min: int, modality: str) -> list[tuple[int, str, str, str]]:
+    """Devuelve franjas válidas (dia, inicio, fin, jornada) estrictamente dentro de:
+    Mañana: 07:00 a 10:30 | Noche: 18:30 a 21:45 (priorizando Nocturna y luego Diurna).
+    """
+    if modality == "virtual":
+        windows = [
+            ("18:30", "19:30", "Nocturna"),
+            ("19:30", "20:30", "Nocturna"),
+            ("20:30", "21:30", "Nocturna"),
+            ("07:00", "08:00", "Diurna"),
+            ("08:30", "09:30", "Diurna"),
+        ]
+    elif duration_min <= 90:
+        windows = [
+            ("18:30", "20:00", "Nocturna"),
+            ("20:00", "21:30", "Nocturna"),
+            ("07:00", "08:30", "Diurna"),
+            ("08:45", "10:15", "Diurna"),
+        ]
+    elif duration_min <= 135:
+        windows = [
+            ("18:30", "20:45", "Nocturna"),
+            ("19:30", "21:45", "Nocturna"),
+            ("07:00", "09:15", "Diurna"),
+            ("08:15", "10:30", "Diurna"),
+        ]
+    else:  # 180 min agrupados en 1 solo día (2 cr en 1 día o 4 cr en 2 días)
+        windows = [
+            ("18:30", "21:30", "Nocturna"),
+            ("07:00", "10:00", "Diurna"),
+        ]
+    return [
+        (day, st, en, jor)
+        for (st, en, jor) in windows
+        for day in range(1, 7)  # Lunes (1) a Sábado (6)
+    ]
 
 
 def simulate_faculty_load(
@@ -772,9 +837,11 @@ def project_academic_offer(
         credits = max(1, int(c.get("credits", 3)))
         manual_tasks = max(1, int(c.get("manual_tasks", 4)))
         sync_hours = float(c.get("sync_hours_week", 1.0))
-        class_minutes_week = credits * 45 if mod == "presencial" else int(round(sync_hours * 60))
-        # Bloques en el solver para evitar choques de salón/docente
-        weekly_blocks = max(1, min(3, math.ceil(class_minutes_week / 90))) if mod == "presencial" else 1
+        class_minutes_week, weekly_blocks, _sess_m = (
+            _presencial_8w_plan(credits)
+            if mod == "presencial"
+            else (int(round(sync_hours * 60)), 1, int(round(sync_hours * 60)))
+        )
         num_groups = math.ceil(demand / max_room_cap)
         base_size = demand // num_groups
         rem = demand % num_groups
@@ -1107,8 +1174,10 @@ def project_consolidated_offer_2027(
                 momento_label = "Momento 1 (Sem 1–8)" if momento == 1 else "Momento 2 (Sem 9–16)"
                 demand = int(c.get("projected_students", 0))
                 credits = max(1, int(c.get("credits", 3)))
-                class_mins = credits * 45 if mod == "presencial" else 60
-                weekly_blocks = max(1, min(3, math.ceil(class_mins / 90))) if mod == "presencial" else 1
+                if mod == "presencial":
+                    class_mins, weekly_blocks, session_mins = _presencial_8w_plan(credits)
+                else:
+                    class_mins, weekly_blocks, session_mins = 60, 1, 60
                 num_groups = math.ceil(demand / cap_lim)
                 base_sz = demand // num_groups
                 rem = demand % num_groups
@@ -1128,57 +1197,61 @@ def project_consolidated_offer_2027(
                         "knowledge_area": str(c.get("knowledge_area", "General")),
                         "credits": credits,
                         "class_minutes_week": class_mins,
+                        "session_minutes": session_mins,
                         "weekly_blocks": weekly_blocks,
                         "expected_enrollment": grp_sz,
                     })
 
-    # Ordenar secciones: Momento 1 y luego Momento 2; presenciales primero (salones físicos finitos), luego mayor demanda
+    # Ordenar secciones: Momento 1 y luego Momento 2; presenciales primero (salones físicos finitos), luego mayor duración y demanda
     all_sections.sort(
-        key=lambda s: (s["momento"], 0 if s["modality"] == "presencial" else 1, -s["expected_enrollment"], s["program_code"], s["semester"], s["course_code"])
+        key=lambda s: (s["momento"], 0 if s["modality"] == "presencial" else 1, -s["session_minutes"], -s["expected_enrollment"], s["program_code"], s["semester"], s["course_code"])
     )
 
-    # Estado global de docentes POR MOMENTO (un docente dicta en M1 y también puede dictar en M2 sin sobrecarga)
+    # Estado global de docentes POR MOMENTO y seguimiento EXACTO por intervalo [start_min, end_min)
     working_insts = [dict(i, _is_vacancy=False) for i in instructors]
-    inst_blocks_used: dict[tuple[str, int], int] = {}
+    inst_hours_used: dict[tuple[str, int], float] = {}
     inst_students_used: dict[tuple[str, int], int] = {}
-    used_rt: set[tuple[int, str, int]] = set()  # (momento, room_id, slot_idx)
-    used_it: set[tuple[int, str, int]] = set()  # (momento, inst_id, slot_idx)
-    used_ct: set[tuple[int, str, int]] = set()  # (momento, cohort_key, slot_idx)
+    room_intervals: dict[tuple[int, str, int], list[tuple[int, int]]] = {}    # (mom, room_id, day) -> [(s, e)]
+    inst_intervals: dict[tuple[int, str, int], list[tuple[int, int]]] = {}    # (mom, inst_id, day) -> [(s, e)]
+    cohort_intervals: dict[tuple[int, str, int], list[tuple[int, int]]] = {}  # (mom, cohort_key, day) -> [(s, e)]
     vac_counter = 0
 
-    def inst_limits(inst: dict[str, Any]) -> tuple[int, int, int]:
+    def has_overlap(intervals_dict: dict[tuple[int, str, int], list[tuple[int, int]]], key: tuple[int, str, int], s_m: int, e_m: int) -> bool:
+        return any(_intervals_overlap(s_m, e_m, os_, oe_) for os_, oe_ in intervals_dict.get(key, ()))
+
+    def inst_limits(inst: dict[str, Any]) -> tuple[float, int, int]:
         ded = str(inst.get("dedication", "MT")).upper()
         ded = ded if ded in ("TC", "MT") else "catedra"
         rule = WORKLOAD_RULES[ded]
-        max_h = rule["max_substantive_hours"] if inst.get("with_substantive_function", True) else rule["max_direct_hours"]
-        return max(1, max_h // 2), int(rule["max_students_block"]), int(rule["max_students_semester"])
+        max_h = float(rule["max_substantive_hours"] if inst.get("with_substantive_function", True) else rule["max_direct_hours"])
+        return max_h, int(rule["max_students_block"]), int(rule["max_students_semester"])
 
     def find_or_create_instructor(sec: dict[str, Any]) -> dict[str, Any]:
         nonlocal vac_counter
         sec_area = sec["knowledge_area"].lower()
         sec_mod = sec["modality"].lower()
         mom = int(sec["momento"])
-        candidates: list[tuple[int, int, dict[str, Any]]] = []
+        sec_real_h = sec["class_minutes_week"] / 60.0
+        candidates: list[tuple[int, float, dict[str, Any]]] = []
         for inst in working_insts:
             iid = inst["instructor_id"]
-            max_b, max_st_mom, max_st_sem = inst_limits(inst)
-            cur_b = inst_blocks_used.get((iid, mom), 0)
+            max_h, max_st_mom, max_st_sem = inst_limits(inst)
+            cur_h = inst_hours_used.get((iid, mom), 0.0)
             cur_st_mom = inst_students_used.get((iid, mom), 0)
             cur_st_sem = inst_students_used.get((iid, 1), 0) + inst_students_used.get((iid, 2), 0)
-            if cur_b + sec["weekly_blocks"] > max_b:
+            if cur_h + sec_real_h > max_h:
                 continue
             if cur_st_mom + sec["expected_enrollment"] > max_st_mom:
                 continue
             if cur_st_sem + sec["expected_enrollment"] > max_st_sem:
                 continue
             i_area = str(inst.get("specialty_area", "")).lower()
-            area_match = 0 if (sec_area and (sec_area in i_area or i_area in sec_area)) else 1
-            if area_match == 1:
+            if not (sec_area and (sec_area in i_area or i_area in sec_area)):
                 continue
             m_scope = str(inst.get("modality_scope", "Virtual/Presencial")).lower()
             mod_pen = 0 if (sec_mod in m_scope or "virtual/presencial" in m_scope or "presencial/ virtual" in m_scope) else 1
             vac_pen = 2 if inst.get("_is_vacancy") else 0
-            candidates.append((vac_pen + mod_pen, cur_b, inst))
+            candidates.append((vac_pen + mod_pen, cur_h, inst))
 
         if candidates:
             candidates.sort(key=lambda x: (x[0], x[1], x[2]["instructor_id"]))
@@ -1206,12 +1279,6 @@ def project_consolidated_offer_2027(
     courses_per_inst: dict[str, list[str]] = {}
     programs_per_inst: dict[str, set[str]] = {}
 
-    # Orden de franjas: en Presencial preferir Nocturna (18:30-21:45, horario principal TO) y luego Diurna (07:00-11:45)
-    slot_order = sorted(
-        range(len(DEFAULT_SLOTS)),
-        key=lambda idx: (0 if DEFAULT_SLOTS[idx][1] >= "18:00" else 1, DEFAULT_SLOTS[idx][0], DEFAULT_SLOTS[idx][1]),
-    )
-
     for sec in all_sections:
         inst = find_or_create_instructor(sec)
         iid = inst["instructor_id"]
@@ -1220,31 +1287,31 @@ def project_consolidated_offer_2027(
             r for r in phys_rooms if int(r["capacity"]) >= sec["expected_enrollment"]
         ]
         elig_rooms.sort(key=lambda r: (int(r["capacity"]) - sec["expected_enrollment"], r["room_id"]))
+        cand_slots = _slots_for_duration(sec["session_minutes"], sec["modality"])
 
         placed_days: set[int] = set()
         placed_blocks = 0
         for b in range(sec["weekly_blocks"]):
-            for t_idx in slot_order:
-                day, start_t, end_t = DEFAULT_SLOTS[t_idx]
-                if (mom, iid, t_idx) in used_it:
-                    continue
-                if (mom, sec["cohort_key"], t_idx) in used_ct:
-                    continue
+            for day, start_t, end_t, jornada in cand_slots:
+                s_m, e_m = _hhmm_to_min(start_t), _hhmm_to_min(end_t)
                 if sec["weekly_blocks"] > 1 and day in placed_days:
+                    continue
+                if has_overlap(inst_intervals, (mom, iid, day), s_m, e_m):
+                    continue
+                if has_overlap(cohort_intervals, (mom, sec["cohort_key"], day), s_m, e_m):
                     continue
                 chosen_rm = None
                 for rm in elig_rooms:
-                    if (mom, rm["room_id"], t_idx) not in used_rt:
+                    if not has_overlap(room_intervals, (mom, rm["room_id"], day), s_m, e_m):
                         chosen_rm = rm
                         break
                 if chosen_rm is None:
                     continue
-                used_rt.add((mom, chosen_rm["room_id"], t_idx))
-                used_it.add((mom, iid, t_idx))
-                used_ct.add((mom, sec["cohort_key"], t_idx))
+                room_intervals.setdefault((mom, chosen_rm["room_id"], day), []).append((s_m, e_m))
+                inst_intervals.setdefault((mom, iid, day), []).append((s_m, e_m))
+                cohort_intervals.setdefault((mom, sec["cohort_key"], day), []).append((s_m, e_m))
                 placed_days.add(day)
                 placed_blocks += 1
-                jornada = "Diurna" if start_t < "13:00" else "Nocturna"
                 assignments.append({
                     "program_code": sec["program_code"],
                     "program_name": sec["program_name"],
@@ -1259,6 +1326,7 @@ def project_consolidated_offer_2027(
                     "knowledge_area": sec["knowledge_area"],
                     "credits": sec["credits"],
                     "class_minutes_week": sec["class_minutes_week"],
+                    "session_minutes": sec["session_minutes"],
                     "expected_enrollment": sec["expected_enrollment"],
                     "block_number": b + 1,
                     "day_of_week": day,
@@ -1276,31 +1344,32 @@ def project_consolidated_offer_2027(
                 })
                 break
 
-        inst_blocks_used[(iid, mom)] = inst_blocks_used.get((iid, mom), 0) + placed_blocks
+        inst_hours_used[(iid, mom)] = inst_hours_used.get((iid, mom), 0.0) + (sec["class_minutes_week"] / 60.0)
         inst_students_used[(iid, mom)] = inst_students_used.get((iid, mom), 0) + sec["expected_enrollment"]
         courses_per_inst.setdefault(iid, []).append(f"[M{mom}] {sec['program_code']} · {sec['section_id']} ({sec['course_name']})")
         programs_per_inst.setdefault(iid, set()).add(sec["program_name"])
 
-    # Auditoría matemática post-hoc de CERO CRUCES por Momento (M1 y M2) en toda la institución
-    room_slot_seen: set[tuple[int, str, int, str]] = set()
-    inst_slot_seen: set[tuple[int, str, int, str]] = set()
-    cohort_slot_seen: set[tuple[int, str, str, int, str]] = set()
+    # Auditoría matemática post-hoc por intervalo exacto [start_min, end_min) en M1 y M2
+    chk_room: dict[tuple[int, str, int], list[tuple[int, int]]] = {}
+    chk_inst: dict[tuple[int, str, int], list[tuple[int, int]]] = {}
+    chk_coh: dict[tuple[int, str, int], list[tuple[int, int]]] = {}
     room_conflicts = 0
     inst_conflicts = 0
     cohort_conflicts = 0
     for a in assignments:
-        rk = (a["momento"], a["room_id"], a["day_of_week"], a["slot_start"])
-        ik = (a["momento"], a["instructor_id"], a["day_of_week"], a["slot_start"])
-        ck = (a["momento"], a["program_code"], a["section_id"].rsplit("-", 1)[-1] + a["semester"], a["day_of_week"], a["slot_start"])
-        if rk in room_slot_seen:
+        s_m, e_m = _hhmm_to_min(a["slot_start"]), _hhmm_to_min(a["slot_end"])
+        rk = (a["momento"], a["room_id"], a["day_of_week"])
+        ik = (a["momento"], a["instructor_id"], a["day_of_week"])
+        ck = (a["momento"], f"{a['program_code']}-{a['semester']}-{a['section_id'].rsplit('-', 1)[-1]}", a["day_of_week"])
+        if has_overlap(chk_room, rk, s_m, e_m):
             room_conflicts += 1
-        room_slot_seen.add(rk)
-        if ik in inst_slot_seen:
+        chk_room.setdefault(rk, []).append((s_m, e_m))
+        if has_overlap(chk_inst, ik, s_m, e_m):
             inst_conflicts += 1
-        inst_slot_seen.add(ik)
-        if ck in cohort_slot_seen:
+        chk_inst.setdefault(ik, []).append((s_m, e_m))
+        if has_overlap(chk_coh, ck, s_m, e_m):
             cohort_conflicts += 1
-        cohort_slot_seen.add(ck)
+        chk_coh.setdefault(ck, []).append((s_m, e_m))
 
     # Consolidar carga por docente diferenciando Momento 1 (Sem 1-8) y Momento 2 (Sem 9-16)
     inst_map = {i["instructor_id"]: i for i in working_insts}

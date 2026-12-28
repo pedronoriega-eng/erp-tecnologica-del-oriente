@@ -1,5 +1,4 @@
-// Mallas curriculares oficiales extraídas de los 16 planes de estudio de tecnologicadeloriente.edu.co
-// Generado de fuentes reales sin datos inventados.
+// Mallas curriculares oficiales con créditos exactos de Documentos Maestros (Anexo 3 Administración, Malla Ing. Industrial, Syllabus SST) y planes oficiales de tecnologicadeloriente.edu.co.
 
 export interface CurriculumCourse {
   semester: number
@@ -14,406 +13,336 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
     {
       "semester": 1,
       "course_code": "ADMV-101",
-      "course_name": "Fundamentos de administración",
+      "course_name": "Álgebra Lineal",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ADMV-102",
-      "course_name": "Matemáticas básicas",
+      "course_name": "Comunicación Oral y Escrita",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ADMV-103",
-      "course_name": "Constitución y democracia",
+      "course_name": "Cátedra de la Paz y Resolución de Conflictos",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ADMV-104",
-      "course_name": "Fundamentos de economía",
+      "course_name": "Fundamentos de Administración",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ADMV-105",
-      "course_name": "Fundamentos contables",
+      "course_name": "Fundamentos Contables y Financieros",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ADMV-106",
-      "course_name": "Expresión oral y escrita",
+      "course_name": "Fundamentos de mercadeo",
       "knowledge_area": "Administración",
-      "credits": 2
-    },
-    {
-      "semester": 1,
-      "course_code": "ADMV-107",
-      "course_name": "Inglés I",
-      "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ADMV-201",
-      "course_name": "Cálculo",
+      "course_name": "Cálculo Diferencial",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ADMV-202",
-      "course_name": "Legislación laboral",
+      "course_name": "Estadística Descriptiva",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ADMV-203",
-      "course_name": "Costos",
+      "course_name": "Inglés I",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ADMV-204",
-      "course_name": "Teoría organizacional",
+      "course_name": "Microeconomía",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ADMV-205",
-      "course_name": "Microeconomía",
+      "course_name": "Legislación Comercial",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ADMV-206",
-      "course_name": "Metodología de la investigación Inglés II",
+      "course_name": "Costos y Presupuestos",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "ADMV-301",
-      "course_name": "Estadística descriptiva",
+      "course_name": "Estadística Inferencial",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "ADMV-302",
-      "course_name": "Derecho administrativo",
+      "course_name": "Inglés II",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "ADMV-303",
-      "course_name": "Administración de procesos",
+      "course_name": "Macroeconomía",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "ADMV-304",
-      "course_name": "Macroeconomía Cultura emprendedora",
+      "course_name": "Análisis Financiero",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 3,
       "course_code": "ADMV-305",
-      "course_name": "Electiva de profundización I Inglés III",
+      "course_name": "Procesos Administrativos",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 3,
+      "course_code": "ADMV-306",
+      "course_name": "Teoría Organizacional",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
       "course_code": "ADMV-401",
-      "course_name": "Estadística inferencial",
+      "course_name": "Competencias Investigativas",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
       "course_code": "ADMV-402",
-      "course_name": "Legislación tributaria",
+      "course_name": "Inglés III",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
       "course_code": "ADMV-403",
-      "course_name": "Entorno económico colombiano e internacional",
+      "course_name": "Investigación de Mercados",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
       "course_code": "ADMV-404",
-      "course_name": "Creatividad e innovación",
+      "course_name": "Matemática Financiera",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
       "course_code": "ADMV-405",
-      "course_name": "Liderazgo",
+      "course_name": "Economía Colombiana e Internacional",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
       "course_code": "ADMV-406",
-      "course_name": "Electiva humanística l Inglés IV",
+      "course_name": "Derecho Laboral y Seguridad Social",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 5,
       "course_code": "ADMV-501",
-      "course_name": "Investigación de operaciones",
+      "course_name": "Gerencia del Talento Humano",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 5,
       "course_code": "ADMV-502",
-      "course_name": "Fundamentos de mercadeo",
+      "course_name": "Administración Financiera",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 5,
       "course_code": "ADMV-503",
-      "course_name": "Matemática financiera",
+      "course_name": "Gestión de Operaciones",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 5,
       "course_code": "ADMV-504",
-      "course_name": "Modelos de desarrollo económico",
+      "course_name": "Sistemas Integrados de Gestión (HSEQ)",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 5,
       "course_code": "ADMV-505",
-      "course_name": "Administración de salarios",
+      "course_name": "Negocios y Gerencia Internacional",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 5,
       "course_code": "ADMV-506",
-      "course_name": "Electiva de profundización II",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMV-507",
-      "course_name": "Inglés V",
+      "course_name": "Electiva Profesional I",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
       "course_code": "ADMV-601",
-      "course_name": "Legislación comercial",
+      "course_name": "Big Data y Analítica de Datos",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
       "course_code": "ADMV-602",
-      "course_name": "Gerencia de mercadeo",
+      "course_name": "Métodos Cualitativos y Cuantitativos",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
       "course_code": "ADMV-603",
-      "course_name": "E-Commerce",
+      "course_name": "Gerencia de Marketing",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
       "course_code": "ADMV-604",
-      "course_name": "Tecnología e innovación",
+      "course_name": "Legislación Tributaria",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
       "course_code": "ADMV-605",
-      "course_name": "Electiva humanística II",
+      "course_name": "Modelos de emprendimiento",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
       "course_code": "ADMV-606",
-      "course_name": "Métodos cuantitativos y cualitativos",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 6,
-      "course_code": "ADMV-607",
-      "course_name": "Inglés VI",
+      "course_name": "Electiva Profesional II",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
       "course_code": "ADMV-701",
-      "course_name": "Fundamentos de administración pública",
+      "course_name": "Pensamiento Estratégico y Prospectivo",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
       "course_code": "ADMV-702",
-      "course_name": "Electiva de profundización III Gestión de la calidad",
+      "course_name": "Formulación y Evaluación de Proyectos",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
       "course_code": "ADMV-703",
-      "course_name": "Presupuesto",
+      "course_name": "Gerencia de Ventas y Canales de Distribución",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
       "course_code": "ADMV-704",
-      "course_name": "Gerencia del talento humano",
+      "course_name": "Gerencia de Producción",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
       "course_code": "ADMV-705",
-      "course_name": "Sistemas de información gerencial",
+      "course_name": "E-comerce",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
       "course_code": "ADMV-706",
-      "course_name": "Proyecto empresarial",
+      "course_name": "Electiva Profesional III",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "ADMV-801",
-      "course_name": "Habilidades gerenciales",
+      "course_name": "Inteligencia artificial",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "ADMV-802",
-      "course_name": "Gerencia de producción",
+      "course_name": "Laboratorio de Innovación y Emprendimiento",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "ADMV-803",
-      "course_name": "Investigación de mercados",
+      "course_name": "Juego Gerencial (Simulación de Negocios)",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "ADMV-804",
-      "course_name": "Gerencia financiera",
+      "course_name": "Habilidades gerenciales y liderazgo",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "ADMV-805",
-      "course_name": "Deontología",
+      "course_name": "Gerencia de Calidad",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "ADMV-806",
-      "course_name": "Proyecto de grado I",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMV-901",
-      "course_name": "Planeación y prospectiva",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMV-902",
-      "course_name": "Distribución física y logística",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMV-903",
-      "course_name": "Gerencia del servicio",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMV-904",
-      "course_name": "Evaluación de proyectos de inversión",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMV-905",
-      "course_name": "Responsabilidad social empresarial",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMV-906",
-      "course_name": "Gobierno corporativo",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMV-907",
-      "course_name": "Proyecto de grado II",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMV-908",
-      "course_name": "Cada estudiante elige una ruta y la cursa en sus electivas de profundización, conectando los pilares del programa con una decisión académica concreta y con la posibilidad de articular con nuestras especializaciones institucionales.",
+      "course_name": "Proyecto de Grado",
       "knowledge_area": "Administración",
       "credits": 3
     }
@@ -422,406 +351,336 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
     {
       "semester": 1,
       "course_code": "ADMP-101",
-      "course_name": "Fundamentos de administración",
+      "course_name": "Álgebra Lineal",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ADMP-102",
-      "course_name": "Matemáticas básicas",
+      "course_name": "Comunicación Oral y Escrita",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ADMP-103",
-      "course_name": "Constitución y democracia",
+      "course_name": "Cátedra de la Paz y Resolución de Conflictos",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ADMP-104",
-      "course_name": "Fundamentos de economía",
+      "course_name": "Fundamentos de Administración",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ADMP-105",
-      "course_name": "Fundamentos contables",
+      "course_name": "Fundamentos Contables y Financieros",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ADMP-106",
-      "course_name": "Expresión oral y escrita",
+      "course_name": "Fundamentos de mercadeo",
       "knowledge_area": "Administración",
-      "credits": 2
-    },
-    {
-      "semester": 1,
-      "course_code": "ADMP-107",
-      "course_name": "Inglés I",
-      "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ADMP-201",
-      "course_name": "Cálculo",
+      "course_name": "Cálculo Diferencial",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ADMP-202",
-      "course_name": "Legislación laboral",
+      "course_name": "Estadística Descriptiva",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ADMP-203",
-      "course_name": "Costos",
+      "course_name": "Inglés I",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ADMP-204",
-      "course_name": "Teoría organizacional",
+      "course_name": "Microeconomía",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ADMP-205",
-      "course_name": "Microeconomía",
+      "course_name": "Legislación Comercial",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ADMP-206",
-      "course_name": "Metodología de la investigación Inglés II",
+      "course_name": "Costos y Presupuestos",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "ADMP-301",
-      "course_name": "Estadística descriptiva",
+      "course_name": "Estadística Inferencial",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "ADMP-302",
-      "course_name": "Derecho administrativo",
+      "course_name": "Inglés II",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "ADMP-303",
-      "course_name": "Administración de procesos",
+      "course_name": "Macroeconomía",
       "knowledge_area": "Administración",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "ADMP-304",
-      "course_name": "Macroeconomía Cultura emprendedora",
+      "course_name": "Análisis Financiero",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 3,
       "course_code": "ADMP-305",
-      "course_name": "Electiva de profundización I Inglés III",
+      "course_name": "Procesos Administrativos",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 3,
+      "course_code": "ADMP-306",
+      "course_name": "Teoría Organizacional",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
       "course_code": "ADMP-401",
-      "course_name": "Estadística inferencial",
+      "course_name": "Competencias Investigativas",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
       "course_code": "ADMP-402",
-      "course_name": "Legislación tributaria",
+      "course_name": "Inglés III",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
       "course_code": "ADMP-403",
-      "course_name": "Entorno económico colombiano e internacional",
+      "course_name": "Investigación de Mercados",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
       "course_code": "ADMP-404",
-      "course_name": "Creatividad e innovación",
+      "course_name": "Matemática Financiera",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
       "course_code": "ADMP-405",
-      "course_name": "Liderazgo",
+      "course_name": "Economía Colombiana e Internacional",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
       "course_code": "ADMP-406",
-      "course_name": "Electiva humanística l Inglés IV",
+      "course_name": "Derecho Laboral y Seguridad Social",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 5,
       "course_code": "ADMP-501",
-      "course_name": "Investigación de operaciones",
+      "course_name": "Gerencia del Talento Humano",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 5,
       "course_code": "ADMP-502",
-      "course_name": "Fundamentos de mercadeo",
+      "course_name": "Administración Financiera",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 5,
       "course_code": "ADMP-503",
-      "course_name": "Matemática financiera",
+      "course_name": "Gestión de Operaciones",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 5,
       "course_code": "ADMP-504",
-      "course_name": "Modelos de desarrollo económico",
+      "course_name": "Sistemas Integrados de Gestión (HSEQ)",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 5,
       "course_code": "ADMP-505",
-      "course_name": "Administración de salarios",
+      "course_name": "Negocios y Gerencia Internacional",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 5,
       "course_code": "ADMP-506",
-      "course_name": "Electiva de profundización II",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMP-507",
-      "course_name": "Inglés V",
+      "course_name": "Electiva Profesional I",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
       "course_code": "ADMP-601",
-      "course_name": "Legislación comercial",
+      "course_name": "Big Data y Analítica de Datos",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
       "course_code": "ADMP-602",
-      "course_name": "Gerencia de mercadeo",
+      "course_name": "Métodos Cualitativos y Cuantitativos",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
       "course_code": "ADMP-603",
-      "course_name": "E-Commerce",
+      "course_name": "Gerencia de Marketing",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
       "course_code": "ADMP-604",
-      "course_name": "Tecnología e innovación",
+      "course_name": "Legislación Tributaria",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
       "course_code": "ADMP-605",
-      "course_name": "Electiva humanística II",
+      "course_name": "Modelos de emprendimiento",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
       "course_code": "ADMP-606",
-      "course_name": "Métodos cuantitativos y cualitativos",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 6,
-      "course_code": "ADMP-607",
-      "course_name": "Inglés VI",
+      "course_name": "Electiva Profesional II",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
       "course_code": "ADMP-701",
-      "course_name": "Fundamentos de administración pública",
+      "course_name": "Pensamiento Estratégico y Prospectivo",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
       "course_code": "ADMP-702",
-      "course_name": "Electiva de profundización III Gestión de la calidad",
+      "course_name": "Formulación y Evaluación de Proyectos",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
       "course_code": "ADMP-703",
-      "course_name": "Presupuesto",
+      "course_name": "Gerencia de Ventas y Canales de Distribución",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
       "course_code": "ADMP-704",
-      "course_name": "Gerencia del talento humano",
+      "course_name": "Gerencia de Producción",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
       "course_code": "ADMP-705",
-      "course_name": "Sistemas de información gerencial",
+      "course_name": "E-comerce",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
       "course_code": "ADMP-706",
-      "course_name": "Proyecto empresarial",
+      "course_name": "Electiva Profesional III",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "ADMP-801",
-      "course_name": "Habilidades gerenciales",
+      "course_name": "Inteligencia artificial",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "ADMP-802",
-      "course_name": "Gerencia de producción",
+      "course_name": "Laboratorio de Innovación y Emprendimiento",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "ADMP-803",
-      "course_name": "Investigación de mercados",
+      "course_name": "Juego Gerencial (Simulación de Negocios)",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "ADMP-804",
-      "course_name": "Gerencia financiera",
+      "course_name": "Habilidades gerenciales y liderazgo",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "ADMP-805",
-      "course_name": "Deontología",
+      "course_name": "Gerencia de Calidad",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "ADMP-806",
-      "course_name": "Proyecto de grado I",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMP-901",
-      "course_name": "Planeación y prospectiva",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMP-902",
-      "course_name": "Distribución física y logística",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMP-903",
-      "course_name": "Gerencia del servicio",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMP-904",
-      "course_name": "Evaluación de proyectos de inversión",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMP-905",
-      "course_name": "Responsabilidad social empresarial",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMP-906",
-      "course_name": "Gobierno corporativo",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMP-907",
-      "course_name": "Proyecto de grado II",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 9,
-      "course_code": "ADMP-908",
-      "course_name": "Cada estudiante elige una ruta y la cursa en sus electivas de profundización, conectando los pilares del programa con una decisión académica concreta y con la posibilidad de articular con nuestras especializaciones institucionales.",
+      "course_name": "Proyecto de Grado",
       "knowledge_area": "Administración",
       "credits": 3
     }
@@ -832,7 +691,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "DER-101",
       "course_name": "Pensamiento Algorítmico",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
@@ -846,84 +705,84 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "DER-103",
       "course_name": "Introducción al Derecho",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "DER-104",
       "course_name": "Competencias Digitales",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "DER-105",
       "course_name": "Derecho Civil, General Personas",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "DER-106",
       "course_name": "Fundamentación Jurídica",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "DER-201",
       "course_name": "Lógica Matemática",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "DER-202",
       "course_name": "Big Data y Analítica de Datos",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "DER-203",
       "course_name": "Teoría del Estado",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "DER-204",
       "course_name": "Fundamentos de Investigación en Ciencias",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "DER-205",
       "course_name": "Sociales",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "DER-206",
       "course_name": "Civil Bienes",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "DER-207",
       "course_name": "Filosofía del Derecho",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "DER-301",
       "course_name": "Desarrollo Sostenible y Sustentable",
       "knowledge_area": "Derecho",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
@@ -937,7 +796,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "DER-303",
       "course_name": "Ética Jurídica",
       "knowledge_area": "Derecho",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 3,
@@ -1042,7 +901,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "DER-506",
       "course_name": "Inglés I",
       "knowledge_area": "Derecho",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 6,
@@ -1077,14 +936,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "DER-605",
       "course_name": "Electiva I",
       "knowledge_area": "Derecho",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 6,
       "course_code": "DER-606",
       "course_name": "Inglés II",
       "knowledge_area": "Derecho",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 7,
@@ -1119,14 +978,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "DER-705",
       "course_name": "Electiva II",
       "knowledge_area": "Derecho",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 7,
       "course_code": "DER-706",
       "course_name": "Inglés III",
       "knowledge_area": "Derecho",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 8,
@@ -1175,7 +1034,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "DER-807",
       "course_name": "Electiva III",
       "knowledge_area": "Derecho",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 8,
@@ -1217,14 +1076,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "DER-905",
       "course_name": "Electiva IV",
       "knowledge_area": "Derecho",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 9,
       "course_code": "DER-906",
       "course_name": "Cada estudiante elige una ruta y la cursa en sus 3 electivas de profundización (semestres VI, VII, VIII y IX), conectando los 3 pilares del programa con una decisión académica concreta.",
       "knowledge_area": "Derecho",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 9,
@@ -1735,77 +1594,77 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "ISW-102",
       "course_name": "Introducción a la Ingeniería",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ISW-103",
       "course_name": "Competencias Digitales",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ISW-104",
       "course_name": "Matemáticas",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ISW-105",
       "course_name": "Pensamiento Algorítmico",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ISW-106",
       "course_name": "Fundamentos de Programación",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "ISW-107",
       "course_name": "Total créditos del semestre",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ISW-201",
       "course_name": "Diversidad e Inclusión",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ISW-202",
       "course_name": "Inteligencia Artificial",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ISW-203",
       "course_name": "Cálculo I",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ISW-204",
       "course_name": "Big Data y Analítica de Datos",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "ISW-205",
       "course_name": "Fundamentos de Software Estructura de Datos",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
@@ -1826,7 +1685,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "ISW-302",
       "course_name": "Bioética / Globalización y Economía",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 3,
@@ -1952,7 +1811,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "ISW-506",
       "course_name": "Inglés I",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 5,
@@ -1994,7 +1853,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "ISW-605",
       "course_name": "Inglés II Electiva I",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 6,
@@ -2022,14 +1881,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "ISW-703",
       "course_name": "Gestión del Software Inglés III",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 7,
       "course_code": "ISW-704",
       "course_name": "Electiva II Total créditos del semestre",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 8,
@@ -2057,7 +1916,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "ISW-804",
       "course_name": "Electiva III",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 8,
@@ -2078,7 +1937,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "ISW-807",
       "course_name": "Cada estudiante elige una ruta y la cursa en sus 3 electivas profesionales (semestres VI, VII y VIII), conectando los pilares del programa con una decisión académica concreta:",
       "knowledge_area": "Ingeniería de Software",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 8,
@@ -2094,257 +1953,208 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "IIND-101",
       "course_name": "Cálculo Diferencial",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "IIND-102",
       "course_name": "Álgebra Lineal",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "IIND-103",
       "course_name": "Introducción a la Ing. Industrial y Pensamiento de Diseño",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "IIND-104",
       "course_name": "Fundamentos de Programación",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "IIND-105",
-      "course_name": "Cátedra de la Paz y Resolución de Conflictos",
+      "course_name": "Cátedra de la Paz y resolución de Conflictos",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "IIND-106",
       "course_name": "Dibujo Industrial",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
-    },
-    {
-      "semester": 1,
-      "course_code": "IIND-107",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "IIND-201",
       "course_name": "Cálculo Integral",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "IIND-202",
       "course_name": "Física I (Mecánica)",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "IIND-203",
       "course_name": "Estadística Descriptiva",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "IIND-204",
       "course_name": "Fundamentos Contables y Financieros",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "IIND-205",
       "course_name": "Procesos Industriales y de Manufactura",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "IIND-206",
       "course_name": "Inglés I",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
-    },
-    {
-      "semester": 2,
-      "course_code": "IIND-207",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "IIND-301",
       "course_name": "Cálculo Multivariado",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "IIND-302",
       "course_name": "Física II (Electromagnetismo)",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "IIND-303",
       "course_name": "Estadística Inferencial",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "IIND-304",
       "course_name": "Inteligencia Artificial",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "IIND-305",
       "course_name": "Teoría Organizacional",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "IIND-306",
       "course_name": "Inglés II",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
-    },
-    {
-      "semester": 3,
-      "course_code": "IIND-307",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "IIND-401",
       "course_name": "Ecuaciones Diferenciales",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "IIND-402",
       "course_name": "Gerencia de la Calidad (Six Sigma)",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "IIND-403",
-      "course_name": "Investigación de Operaciones I (Programación",
+      "course_name": "Investigación de Operaciones I (Programación Lineal)",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "IIND-404",
-      "course_name": "Lineal)",
+      "course_name": "Competencias Investigativas",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "IIND-405",
-      "course_name": "Competencias Investigativas",
+      "course_name": "Gerencia del talento Humano",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "IIND-406",
-      "course_name": "Gerencia del Talento Humano",
-      "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
-    },
-    {
-      "semester": 4,
-      "course_code": "IIND-407",
       "course_name": "Inglés III",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
-    },
-    {
-      "semester": 4,
-      "course_code": "IIND-408",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "IIND-501",
       "course_name": "Termodinámica",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "IIND-502",
-      "course_name": "Investigación de Operaciones II (Modelos",
+      "course_name": "Investigación de Operaciones II (Modelos Estocásticos)",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "IIND-503",
-      "course_name": "Estocásticos)",
+      "course_name": "Gerencia de la Producción I",
       "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "IIND-504",
-      "course_name": "Gerencia de la Producción I",
-      "knowledge_area": "Ingeniería Industrial",
-      "credits": 2
-    },
-    {
-      "semester": 5,
-      "course_code": "IIND-505",
       "course_name": "Ingeniería Económica y Evaluación Financiera",
       "knowledge_area": "Ingeniería Industrial",
       "credits": 3
     },
     {
       "semester": 5,
-      "course_code": "IIND-506",
+      "course_code": "IIND-505",
       "course_name": "Sistemas Integrados de Gestión",
       "knowledge_area": "Ingeniería Industrial",
       "credits": 3
     },
     {
       "semester": 5,
-      "course_code": "IIND-507",
+      "course_code": "IIND-506",
       "course_name": "Costos y Presupuestos",
-      "knowledge_area": "Ingeniería Industrial",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "IIND-508",
-      "course_name": "Total créditos del semestre",
       "knowledge_area": "Ingeniería Industrial",
       "credits": 3
     },
@@ -2365,7 +2175,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
     {
       "semester": 6,
       "course_code": "IIND-603",
-      "course_name": "Investigación de Mercados",
+      "course_name": "Investigación de mercados",
       "knowledge_area": "Ingeniería Industrial",
       "credits": 3
     },
@@ -2391,13 +2201,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "credits": 3
     },
     {
-      "semester": 6,
-      "course_code": "IIND-607",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "Ingeniería Industrial",
-      "credits": 3
-    },
-    {
       "semester": 7,
       "course_code": "IIND-701",
       "course_name": "Modelación y Simulación",
@@ -2407,7 +2210,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
     {
       "semester": 7,
       "course_code": "IIND-702",
-      "course_name": "Diseño de Planta y Distribución de Planta",
+      "course_name": "Diseño de Planta y distribución de planta",
       "knowledge_area": "Ingeniería Industrial",
       "credits": 3
     },
@@ -2440,13 +2243,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "credits": 3
     },
     {
-      "semester": 7,
-      "course_code": "IIND-707",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "Ingeniería Industrial",
-      "credits": 3
-    },
-    {
       "semester": 8,
       "course_code": "IIND-801",
       "course_name": "Laboratorio de Innovación y Emprendimiento",
@@ -2456,14 +2252,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
     {
       "semester": 8,
       "course_code": "IIND-802",
-      "course_name": "Gestión de la Higiene y Seguridad Industrial",
+      "course_name": "Gestión de la Higiene y seguridad industrial",
       "knowledge_area": "Ingeniería Industrial",
       "credits": 3
     },
     {
       "semester": 8,
       "course_code": "IIND-803",
-      "course_name": "Legislación Empresarial",
+      "course_name": "Legislación empresarial",
       "knowledge_area": "Ingeniería Industrial",
       "credits": 3
     },
@@ -2485,20 +2281,6 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "semester": 8,
       "course_code": "IIND-806",
       "course_name": "Diseño de Experimentos",
-      "knowledge_area": "Ingeniería Industrial",
-      "credits": 3
-    },
-    {
-      "semester": 8,
-      "course_code": "IIND-807",
-      "course_name": "Total créditos del semestre",
-      "knowledge_area": "Ingeniería Industrial",
-      "credits": 3
-    },
-    {
-      "semester": 8,
-      "course_code": "IIND-808",
-      "course_name": "Cada estudiante elige una ruta y la cursa en sus 3 electivas profesionales (semestres VI, VII y VIII), conectando los pilares del programa con las demandas del sector industrial:",
       "knowledge_area": "Ingeniería Industrial",
       "credits": 3
     }
@@ -2551,7 +2333,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-107",
       "course_name": "Proyecto de vida e identidad institucional",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 2,
@@ -2572,7 +2354,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-203",
       "course_name": "Inglés I",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 2,
@@ -2607,7 +2389,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-208",
       "course_name": "Electiva 1 de contexto: Ofimática y multimedia educativa",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 3,
@@ -2621,7 +2403,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-302",
       "course_name": "Inglés II",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 3,
@@ -2670,7 +2452,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-402",
       "course_name": "Taller de Diseño de Materiales de Apoyo Para la Educación Infantil I",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
@@ -2684,21 +2466,21 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-404",
       "course_name": "Desarrollo Socioafectivo y Vínculo",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "LEIV-405",
       "course_name": "Práctica Pedagógica I",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "LEIV-406",
       "course_name": "Didácticas Específicas en Educación (Lenguaje y Literatura)",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
@@ -2712,14 +2494,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-501",
       "course_name": "Metodología de la Investigación I",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "LEIV-502",
       "course_name": "Taller de Diseño de Materiales de Apoyo Para la Educación Infantil II",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
@@ -2733,42 +2515,42 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-504",
       "course_name": "Estilos y Alteraciones del Aprendizaje",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "LEIV-505",
       "course_name": "Práctica Pedagógica II",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "LEIV-506",
       "course_name": "Didácticas Específicas en Educación",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "LEIV-507",
       "course_name": "(Pensamiento Matemático)",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
       "course_code": "LEIV-601",
       "course_name": "Metodología de la Investigación II",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
       "course_code": "LEIV-602",
       "course_name": "Taller de Herramientas Tecnológicas Para la Pedagogía",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
@@ -2782,7 +2564,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-604",
       "course_name": "Higiene y Seguridad en el Trabajo con Infantes",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
@@ -2796,14 +2578,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-606",
       "course_name": "Infantil",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
       "course_code": "LEIV-607",
       "course_name": "Práctica Pedagógica III",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
@@ -2817,14 +2599,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-701",
       "course_name": "Investigación Educativa",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "LEIV-702",
       "course_name": "Proyecto de Emprendimiento",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
@@ -2838,28 +2620,28 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-704",
       "course_name": "Principios Éticos y Valores",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "LEIV-705",
       "course_name": "Práctica Pedagógica lV",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "LEIV-706",
       "course_name": "Didácticas Específicas en Educación (Ciencias",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "LEIV-707",
       "course_name": "Naturales y Sociales)",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
@@ -2873,56 +2655,56 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIV-801",
       "course_name": "Proyecto I",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 8,
       "course_code": "LEIV-802",
       "course_name": "Gestión y Administración Escolar I",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 8,
       "course_code": "LEIV-803",
       "course_name": "Inclusión",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 8,
       "course_code": "LEIV-804",
       "course_name": "Práctica Pedagógica V",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
       "course_code": "LEIV-901",
       "course_name": "Proyecto lI",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
       "course_code": "LEIV-902",
       "course_name": "Gestión y Administración Escolar lI",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
       "course_code": "LEIV-903",
       "course_name": "Práctica Pedagógica VI",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
       "course_code": "LEIV-904",
       "course_name": "Rutas de Profundización",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
@@ -2980,7 +2762,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-107",
       "course_name": "Proyecto de vida e identidad institucional",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 2,
@@ -3001,7 +2783,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-203",
       "course_name": "Inglés I",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 2,
@@ -3036,7 +2818,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-208",
       "course_name": "Electiva 1 de contexto: Ofimática y multimedia educativa",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 3,
@@ -3050,7 +2832,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-302",
       "course_name": "Inglés II",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 3,
@@ -3071,35 +2853,35 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-305",
       "course_name": "NeuroPedagogía",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "LEIP-306",
       "course_name": "Didácticas específicas en educación (juego y recreación infantil)",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "LEIP-307",
       "course_name": "Dimensiones y competencias en educación preescolar",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "LEIP-401",
       "course_name": "Primeros Auxilios e Infancia",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "LEIP-402",
       "course_name": "Taller de Diseño de Materiales de Apoyo Para la Educación Infantil I",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
@@ -3113,21 +2895,21 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-404",
       "course_name": "Desarrollo Socioafectivo y Vínculo",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "LEIP-405",
       "course_name": "Práctica Pedagógica I",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "LEIP-406",
       "course_name": "Didácticas Específicas en Educación (Lenguaje y Literatura)",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
@@ -3141,7 +2923,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-408",
       "course_name": "Rutas de Profundización",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
@@ -3155,14 +2937,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-501",
       "course_name": "Metodología de la Investigación I",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "LEIP-502",
       "course_name": "Taller de Diseño de Materiales de Apoyo Para la Educación Infantil II",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
@@ -3176,42 +2958,42 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-504",
       "course_name": "Estilos y Alteraciones del Aprendizaje",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "LEIP-505",
       "course_name": "Práctica Pedagógica II",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "LEIP-506",
       "course_name": "Didácticas Específicas en Educación",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "LEIP-507",
       "course_name": "(Pensamiento Matemático)",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
       "course_code": "LEIP-601",
       "course_name": "Metodología de la Investigación II",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
       "course_code": "LEIP-602",
       "course_name": "Taller de Herramientas Tecnológicas Para la Pedagogía",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
@@ -3225,7 +3007,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-604",
       "course_name": "Higiene y Seguridad en el Trabajo con Infantes",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
@@ -3239,14 +3021,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-606",
       "course_name": "Infantil",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
       "course_code": "LEIP-607",
       "course_name": "Práctica Pedagógica III",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
@@ -3260,14 +3042,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-701",
       "course_name": "Investigación Educativa",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "LEIP-702",
       "course_name": "Proyecto de Emprendimiento",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
@@ -3281,28 +3063,28 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-704",
       "course_name": "Principios Éticos y Valores",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "LEIP-705",
       "course_name": "Práctica Pedagógica lV",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "LEIP-706",
       "course_name": "Didácticas Específicas en Educación (Ciencias",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "LEIP-707",
       "course_name": "Naturales y Sociales)",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
@@ -3316,56 +3098,56 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "LEIP-801",
       "course_name": "Proyecto I",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 8,
       "course_code": "LEIP-802",
       "course_name": "Gestión y Administración Escolar I",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 8,
       "course_code": "LEIP-803",
       "course_name": "Inclusión",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 8,
       "course_code": "LEIP-804",
       "course_name": "Práctica Pedagógica V",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
       "course_code": "LEIP-901",
       "course_name": "Proyecto lI",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
       "course_code": "LEIP-902",
       "course_name": "Gestión y Administración Escolar lI",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
       "course_code": "LEIP-903",
       "course_name": "Práctica Pedagógica VI",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
       "course_code": "LEIP-904",
       "course_name": "Rutas de Profundización",
       "knowledge_area": "Educación y Pedagogía",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
@@ -3395,14 +3177,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTV-103",
       "course_name": "Técnicas de expresión oral y escrita",
       "knowledge_area": "SST",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 1,
       "course_code": "SSTV-104",
       "course_name": "Inglés I",
       "knowledge_area": "SST",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 1,
@@ -3451,7 +3233,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTV-203",
       "course_name": "Inglés II",
       "knowledge_area": "SST",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 2,
@@ -3486,7 +3268,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTV-301",
       "course_name": "Inglés III",
       "knowledge_area": "SST",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 3,
@@ -3535,7 +3317,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTV-401",
       "course_name": "Inglés IV",
       "knowledge_area": "SST",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 4,
@@ -3556,28 +3338,28 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTV-404",
       "course_name": "Trabajo con Exposición a Radiaciones",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "SSTV-405",
       "course_name": "Medicina Preventiva",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "SSTV-406",
       "course_name": "Gestión del Riesgo I",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 4,
       "course_code": "SSTV-407",
       "course_name": "Total créditos del semestre",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
@@ -3591,42 +3373,42 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTV-502",
       "course_name": "Seguridad en el trabajo de Alto Riesgo II",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "SSTV-503",
       "course_name": "Toxicología Ocupacional",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "SSTV-504",
       "course_name": "Mediciones Ambientales",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "SSTV-505",
       "course_name": "Ergonomía",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "SSTV-506",
       "course_name": "Gestión del Riesgo II",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 5,
       "course_code": "SSTV-507",
       "course_name": "Total créditos del semestre",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
@@ -3640,119 +3422,119 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTV-602",
       "course_name": "Análisis y procesos industriales",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
       "course_code": "SSTV-603",
       "course_name": "Salud mental y desarrollo humano",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
       "course_code": "SSTV-604",
       "course_name": "Gestión del riesgo III",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
       "course_code": "SSTV-605",
       "course_name": "Sistema de gestión de seguridad y salud en el trabajo",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
       "course_code": "SSTV-606",
       "course_name": "Habilidades gerenciales y pedagógicas",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 6,
       "course_code": "SSTV-607",
       "course_name": "Total créditos del semestre",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "SSTV-701",
       "course_name": "Trabajo en alturas y Riesgo eléctrico",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "SSTV-702",
       "course_name": "Prevención del consumo de sustancias psicoactivas",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "SSTV-703",
       "course_name": "Planificación y realización de simulacros",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "SSTV-704",
       "course_name": "Estadísticas e indicadores en seguridad y salud en el trabajo",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "SSTV-705",
       "course_name": "Investigación de incidentes, accidentes de trabajo y enfermedades laborales",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "SSTV-706",
       "course_name": "Metodología de la investigación",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 7,
       "course_code": "SSTV-707",
       "course_name": "Total créditos del semestre",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 8,
       "course_code": "SSTV-801",
       "course_name": "Seguridad vial en el entorno laboral",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 8,
       "course_code": "SSTV-802",
       "course_name": "Sistemas de vigilancia epidemiológica",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 8,
       "course_code": "SSTV-803",
       "course_name": "Sistema integrado de gestión",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 8,
       "course_code": "SSTV-804",
       "course_name": "Planeación estratégica",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 8,
@@ -3766,35 +3548,35 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTV-806",
       "course_name": "Proyecto aplicativo I",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 8,
       "course_code": "SSTV-807",
       "course_name": "Total créditos del semestre",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
       "course_code": "SSTV-901",
       "course_name": "Trabajo en el sector minero",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
       "course_code": "SSTV-902",
       "course_name": "Medicina del trabajo",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 4
     },
     {
       "semester": 9,
       "course_code": "SSTV-903",
       "course_name": "Práctica profesional",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
@@ -3808,14 +3590,14 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTV-905",
       "course_name": "Proyecto aplicativo II",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
       "course_code": "SSTV-906",
       "course_name": "Total créditos del semestre",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 9,
@@ -3829,7 +3611,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTV-908",
       "course_name": "(semestres VIII y IX) para especializar el perfil profesional:",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     }
   ],
   "SST-PRES": [
@@ -3845,84 +3627,84 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTP-102",
       "course_name": "Química Básica",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "SSTP-103",
       "course_name": "Riesgo Físico",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "SSTP-104",
       "course_name": "Anatomía y Fisiología",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "SSTP-105",
       "course_name": "Ética Profesional",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
       "course_code": "SSTP-106",
       "course_name": "Fundamentos y Ámbito Jurídico de la Salud y Seguridad en el trabajo",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "SSTP-201",
       "course_name": "Brigadas de Emergencia",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "SSTP-202",
       "course_name": "Riesgo Químico",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "SSTP-203",
       "course_name": "Seguridad Social en el Ámbito Empresarial",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "SSTP-204",
       "course_name": "Medicina Preventiva",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "SSTP-205",
       "course_name": "Prevención y Control de Riesgos",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 2,
       "course_code": "SSTP-206",
       "course_name": "Metodología de la Investigación",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
       "course_code": "SSTP-301",
       "course_name": "Comunicación y Trabajo en Equipo Orientado a la SST",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 3,
@@ -3985,7 +3767,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTP-403",
       "course_name": "Seguridad en el Trabajo de Alto Riesgo",
       "knowledge_area": "SST",
-      "credits": 3
+      "credits": 4
     },
     {
       "semester": 4,
@@ -4027,7 +3809,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTP-503",
       "course_name": "Medicina del Trabajo",
       "knowledge_area": "SST",
-      "credits": 3
+      "credits": 4
     },
     {
       "semester": 5,
@@ -4167,7 +3949,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTP-805",
       "course_name": "Derecho Constitucional y Laboral",
       "knowledge_area": "SST",
-      "credits": 3
+      "credits": 4
     },
     {
       "semester": 9,
@@ -4216,7 +3998,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "SSTP-907",
       "course_name": "El programa incluye 2 asignaturas de electiva de profundización",
       "knowledge_area": "SST",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 9,
@@ -4232,7 +4014,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "THST-101",
       "course_name": "Matemática",
       "knowledge_area": "SST",
-      "credits": 2
+      "credits": 3
     },
     {
       "semester": 1,
@@ -4281,7 +4063,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "THST-203",
       "course_name": "Electiva de Profundización I",
       "knowledge_area": "SST",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 2,
@@ -4302,7 +4084,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "THST-206",
       "course_name": "Ética Profesional",
       "knowledge_area": "SST",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 3,
@@ -4323,7 +4105,7 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
       "course_code": "THST-303",
       "course_name": "Electiva de Profundización II",
       "knowledge_area": "SST",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 3,
