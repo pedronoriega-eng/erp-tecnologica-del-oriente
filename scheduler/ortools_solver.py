@@ -82,6 +82,175 @@ DEFAULT_SLOTS: list[tuple[int, str, str]] = [
 ]
 
 
+DOMAIN_PROFILE_LABELS: dict[str, str] = {
+    "ciencias_basicas_matematicas": "Matemático, Estadístico o Ingeniero con Posgrado en Ciencias Básicas",
+    "idiomas_ingles": "Licenciado en Lenguas Extranjeras / Inglés (Nivel C1)",
+    "derecho_legislacion": "Abogado con Especialización o Maestría en Derecho",
+    "contabilidad_finanzas": "Contador Público o Profesional en Finanzas con Posgrado Financiero",
+    "economia": "Economista con Maestría en Economía o Finanzas",
+    "mercadeo": "Profesional en Mercadeo / Administración con Maestría en Marketing",
+    "administracion_gerencia": "Administrador de Empresas o MBA con Posgrado en Gerencia",
+    "sistemas_software_datos": "Ingeniero de Sistemas / Software con Posgrado en TIC o Analítica de Datos",
+    "sst_salud_riesgos": "Profesional/Especialista/Magíster en SST, Salud Ocupacional o HSEQ",
+    "educacion_pedagogia": "Licenciado en Educación Infantil / Pedagogía con Posgrado en Educación",
+    "ingenieria_industrial": "Ingeniero Industrial con Maestría en Operaciones, Calidad o Logística",
+    "investigacion_humanidades": "Magíster/Doctor en Educación, Ciencias Sociales o Metodología de la Investigación",
+}
+
+
+def classify_course_domain(course_name: str, fallback_area: str = "") -> tuple[str, str]:
+    """Determina el dominio disciplinar exacto que exige el syllabus de una asignatura (regla dura sin excepciones)."""
+    n = course_name.lower()
+    # 1) Idiomas (estricto: solo Licenciado en Idiomas / Inglés)
+    if any(k in n for k in ("inglés", "ingles", "english", "lengua extranjera", "bilingü")):
+        d = "idiomas_ingles"
+    # 2) Ciencias Básicas / Matemáticas / Cálculo / Estadística / Física / Química
+    elif any(k in n for k in (
+        "cálculo", "calculo", "matemática", "matematica", "álgebra", "algebra",
+        "estadística", "estadistica", "física", "fisica", "lógica matemática",
+        "logica matematica", "geometría", "geometria", "probabilidad", "química", "quimica",
+        "ecuaciones", "métodos cuantitativos", "metodos cuantitativos", "estocástico", "estocastico",
+    )) and "financiera" not in n:
+        d = "ciencias_basicas_matematicas"
+    # 3) Derecho y Legislación (estricto: solo Abogados)
+    elif any(k in n for k in (
+        "derecho", "legislación", "legislacion", "constitución", "constitucion",
+        "jurídic", "juridic", "penal", "civil", "procesal", "contratación estatal",
+        "contratacion estatal", "políticas públicas", "politicas publicas", "litigio",
+        "teoría del estado", "teoria del estado", "bienes", "obligaciones", "consultorio jurídico",
+        "laboral", "tributaria", "comercial", "administración pública", "administracion publica",
+        "normatividad", "normativa", "marco legal",
+    )):
+        d = "derecho_legislacion"
+    # 4) Contabilidad y Finanzas
+    elif any(k in n for k in (
+        "contab", "costos", "presupuesto", "financiera", "finanzas", "evaluación de proyectos",
+        "evaluacion de proyectos", "matemática financiera", "matematica financiera",
+        "ingeniería económica", "ingenieria economica", "estados financieros", "auditoría financiera",
+    )):
+        d = "contabilidad_finanzas"
+    # 5) Economía
+    elif any(k in n for k in ("economía", "economia", "microeconom", "macroeconom", "entorno económico", "desarrollo económico")):
+        d = "economia"
+    # 6) Mercadeo / Marketing
+    elif any(k in n for k in ("mercadeo", "marketing", "e-commerce", "ecommerce", "investigación de mercados", "investigacion de mercados", "gerencia del servicio", "ventas")):
+        d = "mercadeo"
+    # 7) Software / Sistemas / Datos / TIC
+    elif any(k in n for k in (
+        "software", "programación", "programacion", "algorítm", "algoritm", "base de datos",
+        "bases de datos", "big data", "analítica", "analitica", "inteligencia artificial",
+        "sistemas de información", "sistemas de informacion", "redes", "arquitectura de software",
+        "ciberseguridad", "cloud", "nube", "web", "móvil", "movil", "competencias digitales",
+        "tecnología e innovación", "tecnologia e innovacion", "compiladores", "estructuras de datos",
+    )):
+        d = "sistemas_software_datos"
+    # 8) Ingeniería Industrial / Operaciones / Producción / Logística
+    elif any(k in n for k in (
+        "investigación de operaciones", "investigacion de operaciones", "gerencia de producción",
+        "gerencia de produccion", "logística", "logistica", "distribución física", "distribucion fisica",
+        "dibujo industrial", "procesos industriales", "six sigma", "manufactura", "cadena de suministro",
+        "gestión de operaciones", "gestion de operaciones", "ing. industrial", "ingeniería industrial",
+        "control de calidad industrial", "termodinámica", "termodinamica", "mecánica", "mecanica",
+    )):
+        d = "ingenieria_industrial"
+    # 9) SST / Salud Ocupacional / Higiene / Medicina / Riesgos
+    elif any(k in n for k in (
+        "seguridad y salud", "sst", "salud ocupacional", "higiene", "ergonom", "riesgo",
+        "medicina preventiva", "anatomía", "anatomia", "fisiología", "fisiologia",
+        "brigada", "emergencia", "accidente", "enfermedad laboral", "toxicolog", "seguridad industrial",
+        "alturas", "hseq", "ambiental", "bioseguridad", "epidemiolog", "saneamiento",
+    )):
+        d = "sst_salud_riesgos"
+    # 10) Investigación / Humanidades / Comunicación / Ética / Cátedra
+    elif any(k in n for k in (
+        "metodología de la investigación", "metodologia de la investigacion", "proyecto de grado",
+        "competencias investigativas", "seminario de investigación", "seminario de investigacion",
+        "expresión oral", "expresion oral", "comunicación", "comunicacion", "lectura",
+        "ética", "etica", "deontolog", "cátedra de la paz", "catedra de la paz",
+        "proyecto de vida", "humanística", "humanistica", "responsabilidad social", "filosofía", "filosofia",
+    )):
+        d = "investigacion_humanidades"
+    # 11) Educación y Pedagogía
+    elif any(k in n for k in (
+        "infantil", "pedagog", "didáctic", "didactic", "educación", "educacion",
+        "psicolog", "desarrollo infantil", "lúdic", "ludic", "currícul", "curricul",
+        "práctica pedagógica", "practica pedagogica", "inclusión", "inclusion", "niñez", "primera infancia",
+    )):
+        d = "educacion_pedagogia"
+    # 12) Administración y Gerencia
+    elif any(k in n for k in (
+        "administración", "administracion", "gerencia", "organizacional", "liderazgo",
+        "talento humano", "salarios", "planeación", "planeacion", "prospectiva", "calidad",
+        "emprended", "creatividad", "gobierno corporativo", "proyecto empresarial", "habilidades gerenciales",
+        "electiva de profundización", "electiva de profundizacion", "procesos administrativos",
+    )):
+        d = "administracion_gerencia"
+    else:
+        fb = fallback_area.lower()
+        if "derecho" in fb:
+            d = "derecho_legislacion"
+        elif "software" in fb:
+            d = "sistemas_software_datos"
+        elif "industrial" in fb:
+            d = "ingenieria_industrial"
+        elif "sst" in fb:
+            d = "sst_salud_riesgos"
+        elif "educaci" in fb or "pedagog" in fb:
+            d = "educacion_pedagogia"
+        else:
+            d = "administracion_gerencia"
+    return d, DOMAIN_PROFILE_LABELS[d]
+
+
+def classify_faculty_domains(title_text: str, assigned_program: str = "", specialty_area: str = "") -> set[str]:
+    """Mapea el TÍTULO ACADÉMICO REAL del docente a los dominios disciplinares que está habilitado para dictar."""
+    t = f"{title_text}".lower()
+    domains: set[str] = set()
+
+    if any(k in t for k in ("inglés", "ingles", "lenguas extranjeras", "idiomas", "biling")):
+        domains.add("idiomas_ingles")
+    if any(k in t for k in ("matemátic", "matematic", "estadístic", "estadistic", "físic", "fisic", "ciencias básicas")):
+        domains.add("ciencias_basicas_matematicas")
+    if any(k in t for k in ("derecho", "jurídic", "juridic", "abogad", "contratación pública", "contratacion publica", "derechos humanos")):
+        domains.add("derecho_legislacion")
+    if any(k in t for k in ("finanzas", "contad", "contadur", "evaluación de proyectos", "evaluacion de proyectos", "tributar")):
+        domains.add("contabilidad_finanzas")
+    if any(k in t for k in ("economía", "economia", "economista", "finanzas")):
+        domains.add("economia")
+    if any(k in t for k in ("marketing", "mercadeo")):
+        domains.add("mercadeo")
+    if any(k in t for k in ("administración", "administracion", "adminsitración", "mba", "gerencia", "negocios", "proyectos", "coaching", "organizaciones")):
+        domains.add("administracion_gerencia")
+    if any(k in t for k in ("software", "sistemas", "big data", "ciencia de datos", "datos", "analitica", "analítica", "tic ", "tecnología educativa", "tecnologia educativa", "inteligenciar negocios")):
+        domains.add("sistemas_software_datos")
+    if any(k in t for k in ("ingeniero industrial", "ingeniería industrial", "operaciones", "producción", "logística")):
+        domains.add("ingenieria_industrial")
+    if any(k in t for k in ("salud ocupacional", "riesgo", "seguridad y salud", "seguridad - salud", "hseq", "ambiental", "desarrollo sostenible", "higiene")):
+        domains.add("sst_salud_riesgos")
+    if any(k in t for k in ("educación", "educacion", "pedagog", "didáctic", "didactic", "psicopedagog", "neuropsicolog", "docencia", "inclusión", "inclusion")):
+        domains.add("educacion_pedagogia")
+        domains.add("investigacion_humanidades")
+
+    # Si un docente tiene Maestría/Doctorado en cualquier área, puede apoyar Metodología de Investigación en su campo,
+    # pero NUNCA Cálculo/Matemáticas ni Inglés ni Derecho ni SST sin título habilitante.
+    if not domains:
+        # Fallback solo para vacantes virtuales o títulos genéricos sin detalle
+        sp = (specialty_area or assigned_program).lower()
+        if "derecho" in sp:
+            domains.add("derecho_legislacion")
+        elif "software" in sp:
+            domains.add("sistemas_software_datos")
+        elif "industrial" in sp:
+            domains.add("ingenieria_industrial")
+        elif "sst" in sp:
+            domains.add("sst_salud_riesgos")
+        elif "educaci" in sp or "pedagog" in sp:
+            domains.add("educacion_pedagogia")
+        else:
+            domains.add("administracion_gerencia")
+    return domains
+
+
 def _hhmm_to_min(hhmm: str) -> int:
     h, m = hhmm.split(":")
     return int(h) * 60 + int(m)
@@ -1183,6 +1352,7 @@ def project_consolidated_offer_2027(
                 rem = demand % num_groups
                 for g in range(num_groups):
                     grp_sz = base_sz + (1 if g < rem else 0)
+                    c_domain, req_profile = classify_course_domain(c["course_name"], str(c.get("knowledge_area", "")))
                     all_sections.append({
                         "section_id": f"{c['course_code']}-G{g + 1}",
                         "program_code": p_code,
@@ -1195,6 +1365,8 @@ def project_consolidated_offer_2027(
                         "course_code": c["course_code"],
                         "course_name": c["course_name"],
                         "knowledge_area": str(c.get("knowledge_area", "General")),
+                        "course_domain": c_domain,
+                        "required_profile": req_profile,
                         "credits": credits,
                         "class_minutes_week": class_mins,
                         "session_minutes": session_mins,
@@ -1208,7 +1380,15 @@ def project_consolidated_offer_2027(
     )
 
     # Estado global de docentes POR MOMENTO y seguimiento EXACTO por intervalo [start_min, end_min)
-    working_insts = [dict(i, _is_vacancy=False) for i in instructors]
+    working_insts = []
+    for i in instructors:
+        copy_i = dict(i, _is_vacancy=False)
+        copy_i["allowed_domains"] = classify_faculty_domains(
+            str(i.get("academic_title") or i.get("name") or ""),
+            str(i.get("assigned_program") or ""),
+            str(i.get("specialty_area") or ""),
+        )
+        working_insts.append(copy_i)
     inst_hours_used: dict[tuple[str, int], float] = {}
     inst_students_used: dict[tuple[str, int], int] = {}
     room_intervals: dict[tuple[int, str, int], list[tuple[int, int]]] = {}    # (mom, room_id, day) -> [(s, e)]
@@ -1228,13 +1408,16 @@ def project_consolidated_offer_2027(
 
     def find_or_create_instructor(sec: dict[str, Any]) -> dict[str, Any]:
         nonlocal vac_counter
-        sec_area = sec["knowledge_area"].lower()
+        req_domain = sec["course_domain"]
         sec_mod = sec["modality"].lower()
         mom = int(sec["momento"])
         sec_real_h = sec["class_minutes_week"] / 60.0
         candidates: list[tuple[int, float, dict[str, Any]]] = []
         for inst in working_insts:
             iid = inst["instructor_id"]
+            # REGLA DURA DE PERFIL SYLLABUS: jamás asignar un docente cuyo título NO habilite el dominio de la asignatura
+            if req_domain not in inst.get("allowed_domains", set()):
+                continue
             max_h, max_st_mom, max_st_sem = inst_limits(inst)
             cur_h = inst_hours_used.get((iid, mom), 0.0)
             cur_st_mom = inst_students_used.get((iid, mom), 0)
@@ -1245,9 +1428,6 @@ def project_consolidated_offer_2027(
                 continue
             if cur_st_sem + sec["expected_enrollment"] > max_st_sem:
                 continue
-            i_area = str(inst.get("specialty_area", "")).lower()
-            if not (sec_area and (sec_area in i_area or i_area in sec_area)):
-                continue
             m_scope = str(inst.get("modality_scope", "Virtual/Presencial")).lower()
             mod_pen = 0 if (sec_mod in m_scope or "virtual/presencial" in m_scope or "presencial/ virtual" in m_scope) else 1
             vac_pen = 2 if inst.get("_is_vacancy") else 0
@@ -1257,14 +1437,18 @@ def project_consolidated_offer_2027(
             candidates.sort(key=lambda x: (x[0], x[1], x[2]["instructor_id"]))
             return candidates[0][2]
 
+        # Abrir nueva vacante con el PERFIL DISCIPLINAR EXACTO del syllabus
         vac_counter += 1
         vid = f"VACANTE-2027-{vac_counter:02d}"
+        req_label = sec["required_profile"]
         new_vac = {
             "instructor_id": vid,
-            "name": f"PERFIL POR CONTRATAR #{vac_counter:02d} · {sec['knowledge_area']}",
+            "name": f"PERFIL POR CONTRATAR #{vac_counter:02d} · {req_label}",
+            "academic_title": req_label,
             "dedication": "TC",
             "academic_level": "Magister",
-            "specialty_area": sec["knowledge_area"],
+            "specialty_area": req_label,
+            "allowed_domains": {req_domain},
             "modality_scope": "Virtual/Presencial",
             "real_sector_years": 5,
             "academic_years": 3,
@@ -1338,6 +1522,8 @@ def project_consolidated_offer_2027(
                     "room_occupancy_pct": round((sec["expected_enrollment"] / max(1, int(chosen_rm["capacity"]))) * 100, 1),
                     "instructor_id": iid,
                     "instructor_name": inst["name"],
+                    "instructor_title": str(inst.get("academic_title") or inst.get("specialty_area") or ""),
+                    "required_profile": sec["required_profile"],
                     "instructor_dedication": inst["dedication"],
                     "academic_level": inst.get("academic_level", "Magister"),
                     "is_vacancy": bool(inst.get("_is_vacancy", False)),

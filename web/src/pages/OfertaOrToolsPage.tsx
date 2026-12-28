@@ -326,6 +326,8 @@ export function OfertaOrToolsPage() {
           room_occupancy_pct: number
           instructor_id: string
           instructor_name: string
+          instructor_title?: string
+          required_profile?: string
           instructor_dedication: string
           academic_level: string
           is_vacancy: boolean
@@ -404,6 +406,8 @@ export function OfertaOrToolsPage() {
             Capacidad_Salon: a.room_capacity,
             Ocupacion_Pct: a.room_occupancy_pct,
             Docente_Asignado: a.instructor_name,
+            Titulo_Docente: a.instructor_title ?? '',
+            Perfil_Requerido_Syllabus: a.required_profile ?? '',
             Vinculacion:
               a.instructor_dedication === 'TC'
                 ? 'Tiempo Completo'

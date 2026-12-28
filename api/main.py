@@ -894,6 +894,7 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
         result.append({
             "instructor_id": f"DOC-2027-{seq:02d}",
             "name": clean_name or f"Docente {seq:02d}",
+            "academic_title": titulo_raw or area,
             "dedication": ded,
             "academic_level": lvl,
             "specialty_area": area,
@@ -1121,6 +1122,7 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
         result.append({
             "instructor_id": f"DOC-2027-{seq:02d}",
             "name": clean_name or f"Docente {seq:02d}",
+            "academic_title": titulo_raw or area,
             "dedication": ded,
             "academic_level": lvl,
             "specialty_area": area,
