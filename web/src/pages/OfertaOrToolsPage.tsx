@@ -456,60 +456,73 @@ export function OfertaOrToolsPage() {
   const handleExportResultExcel = () => {
     if (!result) return
     const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(
-      wb,
-      XLSX.utils.json_to_sheet([
-        {
-          Estudiantes_Cohorte_Estimada: result.financial_summary.estimated_cohort_students,
-          Ingresos_Proyectados_COP: result.financial_summary.projected_revenue_cop,
-          Costo_Docente_Semestral_COP: result.financial_summary.projected_faculty_cost_cop,
-          Margen_Neto_Academico_COP: result.financial_summary.net_academic_margin_cop,
-          Relacion_Costo_Ingreso_Pct: result.financial_summary.faculty_cost_ratio_pct,
-          Techo_Financiero_Pct: result.financial_summary.max_faculty_cost_ratio_pct,
-          Ocupacion_Promedio_Salones_Pct: result.financial_summary.avg_room_occupancy_pct,
-          Semaforo_Financiero: result.financial_summary.financial_semaphore,
-          Recomendacion: result.financial_summary.recommendation,
-        },
-      ]),
-      '1_Resumen_Financiero',
-    )
+    const activeProg = programs.find((p) => p.code === programCode)
+    const programName = activeProg?.name ?? programCode
+    const modalityLabel = modality === 'presencial' ? 'Presencial' : 'Virtual'
+    const courseByCode = new Map(courses.map((c) => [c.course_code, c]))
+    const instByName = new Map(result.instructor_summary.map((ins) => [ins.name, ins]))
+
     XLSX.utils.book_append_sheet(
       wb,
       XLSX.utils.json_to_sheet(
-        result.assignments.map((a) => ({
-          Grupo: a.section_id,
-          Codigo_Asignatura: a.course_code,
-          Asignatura: a.course_name,
-          Creditos: a.credits ?? 3,
-          Minutos_Clase_Semana: a.class_minutes_week ?? 135,
-          Dia: DAYS[a.day_of_week] ?? a.day_of_week,
-          Hora_Inicio: a.slot_start,
-          Hora_Fin: a.slot_end,
-          Salon: a.room_code,
-          Estudiantes: a.expected_enrollment,
-          Capacidad_Salon: a.room_capacity,
-          Ocupacion_Pct: a.room_occupancy_pct,
-          Dictamen_Densidad: a.density_verdict ?? '',
-          Perfil_Docente: a.instructor_name,
-          Vinculacion: a.instructor_dedication,
-          Afinidad_Perfil_100: a.profile_match_score,
-        })),
+        result.assignments.map((a) => {
+          const courseMeta = courseByCode.get(a.course_code)
+          const instMeta = instByName.get(a.instructor_name)
+          const isVacancy = a.instructor_name.toUpperCase().includes('POR CONTRATAR')
+          return {
+            Programa_Academico: programName,
+            Codigo_Programa: programCode,
+            Modalidad: modalityLabel,
+            Semestre: courseMeta?.semester ?? 'S1',
+            Grupo: a.section_id,
+            Codigo_Asignatura: a.course_code,
+            Asignatura: a.course_name,
+            Area_Conocimiento: courseMeta?.knowledge_area ?? instMeta?.specialty_area ?? 'General',
+            Creditos: a.credits ?? courseMeta?.credits ?? 3,
+            Cantidad_Estudiantes: a.expected_enrollment,
+            Minutos_Clase_Semana: a.class_minutes_week ?? (modality === 'presencial' ? 135 : 60),
+            Dia: DAYS[a.day_of_week] ?? a.day_of_week,
+            Hora_Inicio: a.slot_start,
+            Hora_Fin: a.slot_end,
+            Salon_o_Sala: a.room_code,
+            Capacidad_Salon: a.room_capacity,
+            Ocupacion_Salon_Pct: a.room_occupancy_pct,
+            Dictamen_Densidad: a.density_verdict ?? '',
+            Docente_Asignado: a.instructor_name,
+            Vinculacion_Docente:
+              a.instructor_dedication === 'TC'
+                ? 'Tiempo Completo'
+                : a.instructor_dedication === 'MT'
+                  ? 'Medio Tiempo'
+                  : 'Prestación de Servicios',
+            Nivel_Formacion: instMeta?.academic_level ?? 'Magíster',
+            Afinidad_Perfil_100: a.profile_match_score,
+            Estado_Cobertura: isVacancy ? 'Perfil por Contratar' : 'Planta Actual',
+          }
+        }),
       ),
-      '2_Horarios_y_Salones',
+      '1_Oferta_Academica_Completa',
     )
     XLSX.utils.book_append_sheet(
       wb,
       XLSX.utils.json_to_sheet(
         result.instructor_summary.map((ins) => ({
+          Programa_Academico: programName,
+          Modalidad: modalityLabel,
           Codigo_Perfil: ins.instructor_id,
-          Perfil_Docente: ins.name,
-          Vinculacion: ins.dedication,
+          Docente_o_Perfil: ins.name,
+          Vinculacion:
+            ins.dedication === 'TC'
+              ? 'Tiempo Completo'
+              : ins.dedication === 'MT'
+                ? 'Medio Tiempo'
+                : 'Prestación de Servicios',
           Formacion: ins.academic_level,
           Area_Profesional: ins.specialty_area,
           Anios_Sector_Real: ins.real_sector_years,
           Anios_Academicos: ins.academic_years,
-          Grupos: ins.groups_assigned,
-          Estudiantes: ins.students_block,
+          Grupos_Asignados: ins.groups_assigned,
+          Estudiantes_Totales: ins.students_block,
           Minutos_Clase_Semanal: ins.class_minutes_week ?? 0,
           Horas_Reales_Clase_Sem: ins.direct_hours_week,
           Horas_Preparacion_Sem: ins.prep_hours_week ?? 0,
@@ -524,7 +537,7 @@ export function OfertaOrToolsPage() {
           Costo_Semestral_COP: ins.semester_cost_cop,
         })),
       ),
-      '3_Balance_Carga_Docente',
+      '2_Balance_Carga_Docente',
     )
     const hiringRows = result.hiring_recommendations ?? []
     XLSX.utils.book_append_sheet(
@@ -533,8 +546,9 @@ export function OfertaOrToolsPage() {
         hiringRows.length > 0
           ? hiringRows.map((h, idx) => ({
               Prioridad: idx + 1,
-              Programa: h.programa,
-              Modalidad: h.modalidad,
+              Programa_Academico: programName,
+              Codigo_Programa: h.programa,
+              Modalidad: modalityLabel,
               Perfil_Docente_Por_Contratar: h.perfil_requerido,
               Vinculacion_Recomendada: h.vinculacion_recomendada,
               Asignaturas_y_Grupos_a_Asignar: h.asignaturas_a_asignar.join(' | '),
@@ -544,14 +558,35 @@ export function OfertaOrToolsPage() {
             }))
           : [
               {
+                Programa_Academico: programName,
                 Estado: 'Planta docente suficiente',
                 Observacion: 'No se requieren nuevas contrataciones para cubrir la oferta proyectada.',
               },
             ],
       ),
-      '4_Perfiles_Por_Contratar',
+      '3_Perfiles_Por_Contratar',
     )
-    XLSX.writeFile(wb, `Oferta_Proyectada_${programCode || 'ERP_TO'}.xlsx`)
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.json_to_sheet([
+        {
+          Programa_Academico: programName,
+          Codigo_Programa: programCode,
+          Modalidad: modalityLabel,
+          Estudiantes_Cohorte_Estimada: result.financial_summary.estimated_cohort_students,
+          Ingresos_Proyectados_COP: result.financial_summary.projected_revenue_cop,
+          Costo_Docente_Semestral_COP: result.financial_summary.projected_faculty_cost_cop,
+          Margen_Neto_Academico_COP: result.financial_summary.net_academic_margin_cop,
+          Relacion_Costo_Ingreso_Pct: result.financial_summary.faculty_cost_ratio_pct,
+          Techo_Financiero_Pct: result.financial_summary.max_faculty_cost_ratio_pct,
+          Ocupacion_Promedio_Salones_Pct: result.financial_summary.avg_room_occupancy_pct,
+          Semaforo_Financiero: result.financial_summary.financial_semaphore,
+          Recomendacion: result.financial_summary.recommendation,
+        },
+      ]),
+      '4_Resumen_Financiero',
+    )
+    XLSX.writeFile(wb, `Oferta_Academica_${programCode || 'ERP_TO'}.xlsx`)
   }
 
   const canProject = ['admin', 'vicerrectoria_academica', 'coordinacion_programa', 'planeacion_pdi'].includes(
@@ -642,6 +677,20 @@ export function OfertaOrToolsPage() {
           >
             <Upload className="h-3.5 w-3.5 text-[#f39200]" />
             Cargar Excel (.xlsx)
+          </button>
+          <button
+            type="button"
+            onClick={handleExportResultExcel}
+            disabled={!result || result.assignments.length === 0}
+            title={
+              result && result.assignments.length > 0
+                ? 'Descargar la oferta académica completa en Excel'
+                : 'Primero haz clic en "Proyectar Oferta Balanceada" para habilitar la descarga'
+            }
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#047857] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#065f46] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5" />
+            Descargar Oferta (.xlsx)
           </button>
         </div>
       }
