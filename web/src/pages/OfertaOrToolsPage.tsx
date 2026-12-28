@@ -1,13 +1,17 @@
-import { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
+import * as XLSX from 'xlsx'
 import {
   AlertCircle,
   Building2,
   Calculator,
   CalendarClock,
   CheckCircle2,
+  Download,
+  FileSpreadsheet,
   Plus,
   Sparkles,
   Trash2,
+  Upload,
   UserCheck,
 } from 'lucide-react'
 import { AppShell } from '../components/AppShell'
@@ -170,6 +174,173 @@ export function OfertaOrToolsPage() {
   const [running, setRunning] = useState(false)
   const [result, setResult] = useState<ProjectionResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [excelNotice, setExcelNotice] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+  const handleDownloadTemplate = () => {
+    const wb = XLSX.utils.book_new()
+    const paramsSheet = XLSX.utils.json_to_sheet([
+      {
+        program_code: programCode,
+        modality,
+        tuition_per_student_cop: tuitionCop,
+        max_faculty_cost_ratio_pct: maxCostRatio,
+        max_group_size: maxGroupSize,
+      },
+    ])
+    const coursesSheet = XLSX.utils.json_to_sheet(courses)
+    const roomsSheet = XLSX.utils.json_to_sheet(rooms)
+    const instSheet = XLSX.utils.json_to_sheet(instructors)
+
+    XLSX.utils.book_append_sheet(wb, paramsSheet, 'Parametros')
+    XLSX.utils.book_append_sheet(wb, coursesSheet, 'Asignaturas')
+    XLSX.utils.book_append_sheet(wb, roomsSheet, 'Salones')
+    XLSX.utils.book_append_sheet(wb, instSheet, 'Docentes')
+    XLSX.writeFile(wb, `Plantilla_Oferta_${programCode || 'ERP_TO'}.xlsx`)
+    setExcelNotice('Plantilla Excel descargada con 4 hojas (Parametros, Asignaturas, Salones y Docentes).')
+  }
+
+  const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setError(null)
+    setExcelNotice(null)
+    try {
+      const buf = await file.arrayBuffer()
+      const wb = XLSX.read(buf, { type: 'array' })
+      let loadedCourses = courses.length
+      let loadedRooms = rooms.length
+      let loadedInsts = instructors.length
+
+      if (wb.Sheets['Parametros']) {
+        const pRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets['Parametros'])
+        if (pRows.length > 0) {
+          const p = pRows[0]
+          if (p.program_code) setProgramCode(String(p.program_code))
+          if (p.modality === 'presencial' || p.modality === 'virtual') setModality(p.modality)
+          if (p.tuition_per_student_cop) setTuitionCop(Number(p.tuition_per_student_cop))
+          if (p.max_faculty_cost_ratio_pct) setMaxCostRatio(Number(p.max_faculty_cost_ratio_pct))
+          if (p.max_group_size) setMaxGroupSize(Math.min(70, Math.max(10, Number(p.max_group_size))))
+        }
+      }
+
+      if (wb.Sheets['Asignaturas']) {
+        const cRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets['Asignaturas'])
+        const parsedCourses: CourseInputRow[] = cRows
+          .filter((r) => r.course_code || r.course_name)
+          .map((r, i) => ({
+            course_code: String(r.course_code ?? `ASG-${i + 101}`),
+            course_name: String(r.course_name ?? r.course_code ?? `Asignatura ${i + 1}`),
+            knowledge_area: String(r.knowledge_area ?? 'General'),
+            credits: Math.max(1, Number(r.credits ?? 3)),
+            projected_students: Math.max(1, Number(r.projected_students ?? 30)),
+            semester: String(r.semester ?? 'S1'),
+          }))
+        if (parsedCourses.length > 0) {
+          setCourses(parsedCourses)
+          loadedCourses = parsedCourses.length
+        }
+      }
+
+      if (wb.Sheets['Salones']) {
+        const rRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets['Salones'])
+        const parsedRooms: RoomInputRow[] = rRows
+          .filter((r) => r.code || r.room_id)
+          .map((r, i) => {
+            const rawType = String(r.room_type ?? 'aula').toLowerCase()
+            const room_type: RoomInputRow['room_type'] =
+              rawType === 'laboratorio' || rawType === 'auditorio' || rawType === 'sala_virtual'
+                ? rawType
+                : 'aula'
+            return {
+              room_id: String(r.room_id ?? r.code ?? `AULA-${i + 1}`),
+              code: String(r.code ?? r.room_id ?? `Aula ${i + 1}`),
+              room_type,
+              capacity: Math.max(5, Number(r.capacity ?? 40)),
+            }
+          })
+        if (parsedRooms.length > 0) {
+          setRooms(parsedRooms)
+          loadedRooms = parsedRooms.length
+        }
+      }
+
+      if (wb.Sheets['Docentes']) {
+        const iRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets['Docentes'])
+        const parsedInsts: InstructorInputRow[] = iRows
+          .filter((r) => r.name || r.instructor_id)
+          .map((r, i) => {
+            const rawDed = String(r.dedication ?? 'MT')
+            const dedication: InstructorInputRow['dedication'] =
+              rawDed.toUpperCase() === 'TC' ? 'TC' : rawDed.toUpperCase() === 'MT' ? 'MT' : 'catedra'
+            const rawLvl = String(r.academic_level ?? 'Magister')
+            const academic_level: InstructorInputRow['academic_level'] =
+              rawLvl.toLowerCase().includes('doc')
+                ? 'Doctor'
+                : rawLvl.toLowerCase().includes('esp')
+                  ? 'Especialista'
+                  : 'Magister'
+            const rawSub = r.with_substantive_function
+            const withSub =
+              typeof rawSub === 'boolean'
+                ? rawSub
+                : !['false', '0', 'no', 'n'].includes(String(rawSub ?? 'true').toLowerCase())
+            return {
+              instructor_id: String(r.instructor_id ?? `DOC-${i + 1}`),
+              name: String(r.name ?? `Docente ${i + 1}`),
+              dedication,
+              academic_level,
+              specialty_area: String(r.specialty_area ?? 'General'),
+              real_sector_years: Math.max(0, Number(r.real_sector_years ?? 3)),
+              academic_years: Math.max(0, Number(r.academic_years ?? 2)),
+              with_substantive_function: withSub,
+              hourly_cost_cop: Math.max(10000, Number(r.hourly_cost_cop ?? 62000)),
+            }
+          })
+        if (parsedInsts.length > 0) {
+          setInstructors(parsedInsts)
+          loadedInsts = parsedInsts.length
+        }
+      }
+
+      setExcelNotice(
+        `Archivo "${file.name}" cargado en el ERP: ${loadedCourses} asignaturas, ${loadedRooms} salones y ${loadedInsts} perfiles docentes. Haz clic en "Proyectar Oferta Balanceada" para calcular y guardar.`,
+      )
+    } catch {
+      setError('No se pudo leer el archivo Excel. Usa la plantilla oficial (.xlsx) con las hojas Parametros, Asignaturas, Salones y Docentes.')
+    } finally {
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
+  const handleExportResultExcel = () => {
+    if (!result) return
+    const wb = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([result.financial_summary]), 'Resumen_Financiero')
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.json_to_sheet(
+        result.assignments.map((a) => ({
+          Grupo: a.section_id,
+          Codigo: a.course_code,
+          Asignatura: a.course_name,
+          Dia: DAYS[a.day_of_week] ?? a.day_of_week,
+          Inicio: a.slot_start,
+          Fin: a.slot_end,
+          Salon: a.room_code,
+          Estudiantes: a.expected_enrollment,
+          Capacidad: a.room_capacity,
+          Ocupacion_Pct: a.room_occupancy_pct,
+          Docente: a.instructor_name,
+          Contrato: a.instructor_dedication,
+          Afinidad_Perfil: a.profile_match_score,
+        })),
+      ),
+      'Horarios_y_Salones',
+    )
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(result.instructor_summary), 'Carga_Docente')
+    XLSX.writeFile(wb, `Oferta_Proyectada_${programCode || 'ERP_TO'}.xlsx`)
+  }
 
   const canProject = ['admin', 'vicerrectoria_academica', 'coordinacion_programa', 'planeacion_pdi'].includes(
     user?.role_code ?? '',
@@ -234,7 +405,44 @@ export function OfertaOrToolsPage() {
     <AppShell
       title="Proyección Inteligente de Oferta Académica, Salones y Perfiles Docentes"
       subtitle="Ingresa los insumos de demanda, aforo presencial, perfiles docentes (sector real + academia) y parámetros financieros: el motor OR-Tools proyecta la oferta balanceada"
+      rightSlot={
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadTemplate}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0f172a] hover:bg-slate-50 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5 text-[#047857]" />
+            Descargar Plantilla Excel
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".xlsx,.xls"
+            onChange={(e) => void handleImportExcel(e)}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f172a] px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+          >
+            <Upload className="h-3.5 w-3.5 text-[#f39200]" />
+            Cargar Excel (.xlsx)
+          </button>
+        </div>
+      }
     >
+      {excelNotice && (
+        <div
+          role="status"
+          data-testid="excel-notice"
+          className="mb-5 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-[#047857]"
+        >
+          <FileSpreadsheet className="h-4 w-4 shrink-0" />
+          <span>{excelNotice}</span>
+        </div>
+      )}
       {/* Paso 1: Programa y parámetros financieros */}
       <section className="rounded-xl border border-slate-200 bg-white p-5 mb-5">
         <div className="flex items-center gap-2 mb-4">
@@ -736,10 +944,20 @@ export function OfertaOrToolsPage() {
 
               {/* Tabla de Horarios y Salones Asignados */}
               <section className="rounded-xl border border-slate-200 bg-white p-5">
-                <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#0f172a] mb-3">
-                  <CalendarClock className="h-4 w-4 text-[#8a5100]" />
-                  Programación Proyectada de Grupos, Salones y Docentes (Sin Choques)
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h3 className="flex items-center gap-2 font-display text-base font-bold text-[#0f172a]">
+                    <CalendarClock className="h-4 w-4 text-[#8a5100]" />
+                    Programación Proyectada de Grupos, Salones y Docentes (Sin Choques)
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={handleExportResultExcel}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-[#047857] hover:bg-emerald-100 cursor-pointer"
+                  >
+                    <FileSpreadsheet className="h-3.5 w-3.5" />
+                    Exportar Resultado a Excel (.xlsx)
+                  </button>
+                </div>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
