@@ -62,7 +62,11 @@ from api.security import (
     sha256_text,
     verify_password,
 )
-from scheduler.ortools_solver import project_academic_offer, solve_timetable
+from scheduler.ortools_solver import (
+    project_academic_offer,
+    project_consolidated_offer_2027,
+    solve_timetable,
+)
 
 logger = logging.getLogger("erp_to.api")
 logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -826,6 +830,114 @@ def run_timetable_solver(
     return {"run_id": run_id, **result}
 
 
+def _load_local_faculty_with_names() -> list[dict[str, Any]]:
+    """Lee la planta docente real 2027-1 desde el archivo local (nunca versionado en Git) mostrando nombres reales en entorno local cerrado."""
+    import re
+    xlsx_path = Path("Relacion docentes 2027-1.xlsx")
+    if not xlsx_path.exists():
+        return []
+    try:
+        import openpyxl
+    except ImportError:
+        return []
+    wb = openpyxl.load_workbook(xlsx_path, data_only=True)
+    ws = wb[wb.sheetnames[0]]
+    result: list[dict[str, Any]] = []
+    seq = 0
+    for r in ws.iter_rows(values_only=True):
+        if not r or not isinstance(r[0], (int, float)):
+            continue
+        seq += 1
+        raw_name = str(r[1] or "").strip()
+        clean_name = re.sub(r"\(?\s*C\.?\s*C\.?.*$", "", raw_name, flags=re.IGNORECASE | re.DOTALL)
+        clean_name = re.sub(r"\s+", " ", clean_name).strip().title()
+        nivel_raw = str(r[2] or "").strip()
+        titulo_raw = re.sub(r"\s+", " ", str(r[3] or "")).strip()
+        vinc_raw = str(r[5] or "").strip()
+        prog_raw = re.sub(r"\s+", " ", str(r[6] or "")).strip()
+        exp_raw = str(r[7] or "").strip()
+        sal_raw = r[8] if len(r) > 8 else None
+        mod_raw = re.sub(r"\s+", " ", str(r[9] or "Virtual/Presencial")).strip() if len(r) > 9 else "Virtual/Presencial"
+
+        ded = "TC" if "completo" in vinc_raw.lower() or "40" in vinc_raw else (
+            "MT" if "medio" in vinc_raw.lower() or "20" in vinc_raw or "22" in vinc_raw else "catedra"
+        )
+        lvl = "Doctor" if "doctor" in nivel_raw.lower() and "doctorante" not in titulo_raw.lower() else (
+            "Especialista" if "especiali" in nivel_raw.lower() else "Magister"
+        )
+        m_yr = re.search(r"(\d+(?:\.\d+)?)\s*año", exp_raw.lower())
+        acad_years = max(1, int(round(float(m_yr.group(1))))) if m_yr else 2
+
+        p_low = prog_raw.lower()
+        if "derecho" in p_low:
+            area = "Derecho"
+        elif "software" in p_low or "sistema" in p_low:
+            area = "Ingeniería de Software"
+        elif "industrial" in p_low:
+            area = "Ingeniería Industrial"
+        elif "infantil" in p_low or "educaci" in p_low or "pedagog" in p_low:
+            area = "Educación y Pedagogía"
+        elif "seguridad" in p_low or "sst" in p_low or "higiene" in p_low or "riesgo" in p_low:
+            area = "SST"
+        elif "admin" in p_low or "proyecto" in p_low or "negocio" in p_low:
+            area = "Administración"
+        else:
+            area = "General"
+
+        weekly_h = 40 if ded == "TC" else (20 if ded == "MT" else 10)
+        try:
+            hourly_cop = int(round((float(sal_raw) / (weekly_h * 4.33)) / 1000.0) * 1000)
+            hourly_cop = max(20000, min(120000, hourly_cop))
+        except (ValueError, TypeError):
+            hourly_cop = 68000 if ded == "TC" else 62000
+
+        result.append({
+            "instructor_id": f"DOC-2027-{seq:02d}",
+            "name": clean_name or f"Docente {seq:02d}",
+            "dedication": ded,
+            "academic_level": lvl,
+            "specialty_area": area,
+            "assigned_program": prog_raw,
+            "modality_scope": mod_raw,
+            "real_sector_years": max(3, acad_years + 2),
+            "academic_years": acad_years,
+            "with_substantive_function": ded in ("TC", "MT"),
+            "hourly_cost_cop": hourly_cop,
+        })
+    return result
+
+
+@app.get("/api/v1/timetable/local-faculty")
+def get_local_faculty(
+    user: dict[str, Any] = Depends(
+        require_roles("admin", "vicerrectoria_academica", "coordinacion_programa", "planeacion_pdi")
+    ),
+):
+    """Entrega la planta docente real 2027-1 con nombres completos únicamente a usuarios autenticados en el entorno local cerrado."""
+    return {"items": _load_local_faculty_with_names()}
+
+
+@app.post("/api/v1/timetable/project-all")
+def project_all_programs_2027(
+    payload: dict[str, Any],
+    user: dict[str, Any] = Depends(
+        require_roles("admin", "vicerrectoria_academica", "coordinacion_programa", "planeacion_pdi")
+    ),
+):
+    """Proyecta de forma consolidada TODOS los programas activos 2027-1 garantizando cero cruces globales de salón, docente y cohorte."""
+    local_fac = _load_local_faculty_with_names()
+    instructors = local_fac if local_fac else payload.get("instructors", [])
+    rooms = payload.get("rooms", [])
+    programs_spec = payload.get("programs_spec", [])
+    max_group_size = int(payload.get("max_group_size", 70))
+    return project_consolidated_offer_2027(
+        programs_spec=programs_spec,
+        rooms=rooms,
+        instructors=instructors,
+        max_group_size=max_group_size,
+    )
+
+
 @app.post("/api/v1/timetable/project")
 def project_offer_endpoint(
     payload: OfferProjectionRequest,
@@ -884,6 +996,114 @@ def project_offer_endpoint(
         _handle_rls_error(exc)
 
     return {"run_id": run_id, **result}
+
+
+def _load_local_faculty_with_names() -> list[dict[str, Any]]:
+    """Lee la planta docente real 2027-1 desde el archivo local (nunca versionado en Git) mostrando nombres reales en entorno local cerrado."""
+    import re
+    xlsx_path = Path("Relacion docentes 2027-1.xlsx")
+    if not xlsx_path.exists():
+        return []
+    try:
+        import openpyxl
+    except ImportError:
+        return []
+    wb = openpyxl.load_workbook(xlsx_path, data_only=True)
+    ws = wb[wb.sheetnames[0]]
+    result: list[dict[str, Any]] = []
+    seq = 0
+    for r in ws.iter_rows(values_only=True):
+        if not r or not isinstance(r[0], (int, float)):
+            continue
+        seq += 1
+        raw_name = str(r[1] or "").strip()
+        clean_name = re.sub(r"\(?\s*C\.?\s*C\.?.*$", "", raw_name, flags=re.IGNORECASE | re.DOTALL)
+        clean_name = re.sub(r"\s+", " ", clean_name).strip().title()
+        nivel_raw = str(r[2] or "").strip()
+        titulo_raw = re.sub(r"\s+", " ", str(r[3] or "")).strip()
+        vinc_raw = str(r[5] or "").strip()
+        prog_raw = re.sub(r"\s+", " ", str(r[6] or "")).strip()
+        exp_raw = str(r[7] or "").strip()
+        sal_raw = r[8] if len(r) > 8 else None
+        mod_raw = re.sub(r"\s+", " ", str(r[9] or "Virtual/Presencial")).strip() if len(r) > 9 else "Virtual/Presencial"
+
+        ded = "TC" if "completo" in vinc_raw.lower() or "40" in vinc_raw else (
+            "MT" if "medio" in vinc_raw.lower() or "20" in vinc_raw or "22" in vinc_raw else "catedra"
+        )
+        lvl = "Doctor" if "doctor" in nivel_raw.lower() and "doctorante" not in titulo_raw.lower() else (
+            "Especialista" if "especiali" in nivel_raw.lower() else "Magister"
+        )
+        m_yr = re.search(r"(\d+(?:\.\d+)?)\s*año", exp_raw.lower())
+        acad_years = max(1, int(round(float(m_yr.group(1))))) if m_yr else 2
+
+        p_low = prog_raw.lower()
+        if "derecho" in p_low:
+            area = "Derecho"
+        elif "software" in p_low or "sistema" in p_low:
+            area = "Ingeniería de Software"
+        elif "industrial" in p_low:
+            area = "Ingeniería Industrial"
+        elif "infantil" in p_low or "educaci" in p_low or "pedagog" in p_low:
+            area = "Educación y Pedagogía"
+        elif "seguridad" in p_low or "sst" in p_low or "higiene" in p_low or "riesgo" in p_low:
+            area = "SST"
+        elif "admin" in p_low or "proyecto" in p_low or "negocio" in p_low:
+            area = "Administración"
+        else:
+            area = "General"
+
+        weekly_h = 40 if ded == "TC" else (20 if ded == "MT" else 10)
+        try:
+            hourly_cop = int(round((float(sal_raw) / (weekly_h * 4.33)) / 1000.0) * 1000)
+            hourly_cop = max(20000, min(120000, hourly_cop))
+        except (ValueError, TypeError):
+            hourly_cop = 68000 if ded == "TC" else 62000
+
+        result.append({
+            "instructor_id": f"DOC-2027-{seq:02d}",
+            "name": clean_name or f"Docente {seq:02d}",
+            "dedication": ded,
+            "academic_level": lvl,
+            "specialty_area": area,
+            "assigned_program": prog_raw,
+            "modality_scope": mod_raw,
+            "real_sector_years": max(3, acad_years + 2),
+            "academic_years": acad_years,
+            "with_substantive_function": ded in ("TC", "MT"),
+            "hourly_cost_cop": hourly_cop,
+        })
+    return result
+
+
+@app.get("/api/v1/timetable/local-faculty")
+def get_local_faculty(
+    user: dict[str, Any] = Depends(
+        require_roles("admin", "vicerrectoria_academica", "coordinacion_programa", "planeacion_pdi")
+    ),
+):
+    """Entrega la planta docente real 2027-1 con nombres completos únicamente a usuarios autenticados en el entorno local cerrado."""
+    return {"items": _load_local_faculty_with_names()}
+
+
+@app.post("/api/v1/timetable/project-all")
+def project_all_programs_2027(
+    payload: dict[str, Any],
+    user: dict[str, Any] = Depends(
+        require_roles("admin", "vicerrectoria_academica", "coordinacion_programa", "planeacion_pdi")
+    ),
+):
+    """Proyecta de forma consolidada TODOS los programas activos 2027-1 garantizando cero cruces globales de salón, docente y cohorte."""
+    local_fac = _load_local_faculty_with_names()
+    instructors = local_fac if local_fac else payload.get("instructors", [])
+    rooms = payload.get("rooms", [])
+    programs_spec = payload.get("programs_spec", [])
+    max_group_size = int(payload.get("max_group_size", 70))
+    return project_consolidated_offer_2027(
+        programs_spec=programs_spec,
+        rooms=rooms,
+        instructors=instructors,
+        max_group_size=max_group_size,
+    )
 
 
 @app.get("/api/v1/timetable/runs/{run_id}")

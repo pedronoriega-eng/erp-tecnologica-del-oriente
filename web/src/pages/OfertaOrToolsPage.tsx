@@ -18,9 +18,9 @@ import {
 import { AppShell } from '../components/AppShell'
 import { SemaphoreBadge } from '../components/SemaphoreBadge'
 import { useAuth } from '../context/AuthContext'
-import { getProjectionForProgram } from '../data/enrollmentProjection'
+import { ENROLLMENT_PROJECTION, getProjectionForProgram } from '../data/enrollmentProjection'
 import { PROGRAM_CURRICULA } from '../data/programCurricula'
-import { REAL_FACULTY_2027_1, REAL_INSTITUTIONAL_ROOMS } from '../data/realRoomsAndFaculty'
+import { REAL_FACULTY_2027_1, REAL_INSTITUTIONAL_ROOMS, type RealFacultyEntry } from '../data/realRoomsAndFaculty'
 import { ApiError, apiFetch } from '../lib/api'
 import type { DashboardSummary, ProgramSummary, Semaphore } from '../types/erp'
 
@@ -176,13 +176,16 @@ export function OfertaOrToolsPage() {
   const [instructors, setInstructors] = useState<InstructorInputRow[]>(INITIAL_INSTRUCTORS)
 
   const [running, setRunning] = useState(false)
+  const [exportingAll, setExportingAll] = useState(false)
+  const [facultyPool, setFacultyPool] = useState<RealFacultyEntry[]>(REAL_FACULTY_2027_1)
   const [result, setResult] = useState<ProjectionResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [excelNotice, setExcelNotice] = useState<string | null>(null)
   const [useMetaForSem1, setUseMetaForSem1] = useState<boolean>(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-  const applyProgramProjection = (code: string, withMetaS1: boolean) => {
+  const applyProgramProjection = (code: string, withMetaS1: boolean, poolOverride?: RealFacultyEntry[]) => {
+    const activePool = poolOverride ?? facultyPool
     const proj = getProjectionForProgram(code)
     const curriculum = PROGRAM_CURRICULA[code] ?? []
     if (proj) {
@@ -228,12 +231,12 @@ export function OfertaOrToolsPage() {
 
     if (rows.length > 0) {
       setCourses(rows)
-      // Filtrar planta docente 2027-1 afin al área del programa (si existe) para proyección realista por programa
+      // Filtrar planta docente 2027-1 afin al área del programa (con nombres reales en entorno local)
       const targetArea = rows[0].knowledge_area.toLowerCase()
-      const matchingFaculty = REAL_FACULTY_2027_1.filter(
+      const matchingFaculty = activePool.filter(
         (f) => f.specialty_area.toLowerCase() === targetArea,
       )
-      const selectedFaculty = matchingFaculty.length > 0 ? matchingFaculty : REAL_FACULTY_2027_1.slice(0, 8)
+      const selectedFaculty = matchingFaculty.length > 0 ? matchingFaculty : activePool.slice(0, 8)
       setInstructors(
         selectedFaculty.map((f) => ({
           instructor_id: f.instructor_id,
@@ -252,6 +255,247 @@ export function OfertaOrToolsPage() {
       setExcelNotice(
         `Malla real cargada para ${progLabel}: ${rows.length} asignaturas oficiales (${activeSems} semestres activos) · 31 salones reales (Sede A, B, C) + 6 salas virtuales · ${matchingFaculty.length} docentes 2027-1 del área ${rows[0].knowledge_area}.`,
       )
+    }
+  }
+
+  const handleExportAllPrograms2027 = async () => {
+    setExportingAll(true)
+    setError(null)
+    try {
+      const programsSpec = ENROLLMENT_PROJECTION.map((proj) => {
+        const cur = PROGRAM_CURRICULA[proj.programCode] ?? []
+        const activeCourses = cur
+          .map((c) => {
+            const baseQty = proj.semesters[c.semester] ?? 0
+            const qty = c.semester === 1 && useMetaForSem1 && proj.metaNuevos > 0 ? proj.metaNuevos : baseQty
+            if (qty <= 0) return null
+            return {
+              course_code: c.course_code,
+              course_name: c.course_name,
+              knowledge_area: c.knowledge_area,
+              credits: c.credits,
+              projected_students: qty,
+              semester: `S${c.semester}`,
+            }
+          })
+          .filter((x): x is NonNullable<typeof x> => x !== null)
+        return {
+          program_code: proj.programCode,
+          program_name: proj.name,
+          modality: proj.modality,
+          courses: activeCourses,
+        }
+      }).filter((p) => p.courses.length > 0)
+
+      const consolidated = await apiFetch<{
+        status: string
+        solve_duration_ms: number
+        total_programs: number
+        total_sections: number
+        total_sessions: number
+        conflict_audit: {
+          room_conflicts: number
+          instructor_conflicts: number
+          cohort_conflicts: number
+          verdict: string
+        }
+        assignments: Array<{
+          program_code: string
+          program_name: string
+          modality: string
+          semester: string
+          section_id: string
+          course_code: string
+          course_name: string
+          knowledge_area: string
+          credits: number
+          class_minutes_week: number
+          expected_enrollment: number
+          block_number: number
+          day_of_week: number
+          slot_start: string
+          slot_end: string
+          room_code: string
+          room_capacity: number
+          room_occupancy_pct: number
+          instructor_id: string
+          instructor_name: string
+          instructor_dedication: string
+          academic_level: string
+          is_vacancy: boolean
+        }>
+        instructor_summary: Array<{
+          instructor_id: string
+          name: string
+          dedication: string
+          academic_level: string
+          specialty_area: string
+          programs: string[]
+          is_vacancy: boolean
+          groups_assigned: number
+          students_total: number
+          direct_hours_week: number
+          prep_hours_week: number
+          evaluation_hours_week: number
+          friday_hours_week: number
+          research_hours_week: number
+          extension_hours_week: number
+          total_real_hours_week: number
+          total_academic_hours_week: number
+          contract_usage_pct: number
+          semester_cost_cop: number
+        }>
+        hiring_recommendations: Array<{
+          perfil_requerido: string
+          area: string
+          programas: string
+          vinculacion_recomendada: string
+          grupos_asignados: number
+          estudiantes_atendidos: number
+          asignaturas_a_asignar: string[]
+          horas_semanales_reales: number
+          costo_semestral_estimado_cop: number
+        }>
+      }>('/api/v1/timetable/project-all', {
+        method: 'POST',
+        body: JSON.stringify({
+          programs_spec: programsSpec,
+          rooms: REAL_INSTITUTIONAL_ROOMS,
+          instructors: facultyPool,
+          max_group_size: maxGroupSize,
+        }),
+      })
+
+      const wb = XLSX.utils.book_new()
+      XLSX.utils.book_append_sheet(
+        wb,
+        XLSX.utils.json_to_sheet(
+          consolidated.assignments.map((a) => ({
+            Programa_Academico: a.program_name,
+            Codigo_Programa: a.program_code,
+            Modalidad: a.modality === 'presencial' ? 'Presencial' : 'Virtual',
+            Semestre: a.semester,
+            Grupo: a.section_id,
+            Codigo_Asignatura: a.course_code,
+            Asignatura: a.course_name,
+            Area_Conocimiento: a.knowledge_area,
+            Creditos: a.credits,
+            Cantidad_Estudiantes: a.expected_enrollment,
+            Minutos_Clase_Sem: a.class_minutes_week,
+            Sesion_No: a.block_number,
+            Dia: DAYS[a.day_of_week] ?? a.day_of_week,
+            Hora_Inicio: a.slot_start,
+            Hora_Fin: a.slot_end,
+            Salon_o_Sala: a.room_code,
+            Capacidad_Salon: a.room_capacity,
+            Ocupacion_Pct: a.room_occupancy_pct,
+            Docente_Asignado: a.instructor_name,
+            Vinculacion:
+              a.instructor_dedication === 'TC'
+                ? 'Tiempo Completo'
+                : a.instructor_dedication === 'MT'
+                  ? 'Medio Tiempo'
+                  : 'Prestación de Servicios',
+            Nivel_Formacion: a.academic_level,
+            Estado_Cobertura: a.is_vacancy ? 'Perfil por Contratar' : 'Planta Actual 2027-1',
+          })),
+        ),
+        '1_Oferta_Consolidada_2027',
+      )
+
+      const byRoomOrder = [...consolidated.assignments].sort((a, b) =>
+        `${a.room_code}|${a.day_of_week}|${a.slot_start}`.localeCompare(
+          `${b.room_code}|${b.day_of_week}|${b.slot_start}`,
+        ),
+      )
+      XLSX.utils.book_append_sheet(
+        wb,
+        XLSX.utils.json_to_sheet([
+          {
+            Verificacion: consolidated.conflict_audit.verdict,
+            Cruces_de_Salon: consolidated.conflict_audit.room_conflicts,
+            Cruces_de_Docente: consolidated.conflict_audit.instructor_conflicts,
+            Cruces_de_Cohorte: consolidated.conflict_audit.cohort_conflicts,
+            Total_Programas: consolidated.total_programs,
+            Total_Grupos: consolidated.total_sections,
+            Total_Sesiones_Programadas: consolidated.total_sessions,
+            Tiempo_Calculo_ms: consolidated.solve_duration_ms,
+          },
+          ...byRoomOrder.map((a) => ({
+            Salon_o_Sala: a.room_code,
+            Dia: DAYS[a.day_of_week] ?? a.day_of_week,
+            Hora_Inicio: a.slot_start,
+            Hora_Fin: a.slot_end,
+            Programa_Academico: a.program_name,
+            Grupo: a.section_id,
+            Asignatura: a.course_name,
+            Docente_Asignado: a.instructor_name,
+            Estudiantes: a.expected_enrollment,
+            Capacidad: a.room_capacity,
+          })),
+        ]),
+        '2_Verificacion_Cero_Cruces',
+      )
+
+      XLSX.utils.book_append_sheet(
+        wb,
+        XLSX.utils.json_to_sheet(
+          consolidated.instructor_summary.map((ins) => ({
+            Codigo: ins.instructor_id,
+            Docente_Asignado: ins.name,
+            Estado: ins.is_vacancy ? 'Por Contratar' : 'Planta Actual 2027-1',
+            Vinculacion:
+              ins.dedication === 'TC'
+                ? 'Tiempo Completo'
+                : ins.dedication === 'MT'
+                  ? 'Medio Tiempo'
+                  : 'Prestación de Servicios',
+            Formacion: ins.academic_level,
+            Area: ins.specialty_area,
+            Programas_Atendidos: ins.programs.join(' | '),
+            Grupos: ins.groups_assigned,
+            Estudiantes_Totales: ins.students_total,
+            Horas_Clase_Sem: ins.direct_hours_week,
+            Horas_Prep_Sem: ins.prep_hours_week,
+            Horas_Eval_Sem: ins.evaluation_hours_week,
+            Horas_Investigacion_Sem: ins.research_hours_week,
+            Horas_Proyeccion_Social_Sem: ins.extension_hours_week,
+            Total_Horas_Reales_60m: ins.total_real_hours_week,
+            Total_Horas_Academicas_45m: ins.total_academic_hours_week,
+            Uso_Contrato_Pct: ins.contract_usage_pct,
+            Costo_Semestral_COP: ins.semester_cost_cop,
+          })),
+        ),
+        '3_Carga_Consolidada_Docentes',
+      )
+
+      XLSX.utils.book_append_sheet(
+        wb,
+        XLSX.utils.json_to_sheet(
+          consolidated.hiring_recommendations.map((h, idx) => ({
+            Prioridad: idx + 1,
+            Area: h.area,
+            Programas: h.programas,
+            Perfil_Requerido: h.perfil_requerido,
+            Vinculacion_Recomendada: h.vinculacion_recomendada,
+            Grupos_Asignados: h.grupos_asignados,
+            Estudiantes_Atendidos: h.estudiantes_atendidos,
+            Horas_Semanales_Reales: h.horas_semanales_reales,
+            Costo_Semestral_Estimado_COP: h.costo_semestral_estimado_cop,
+            Asignaturas_a_Asignar: h.asignaturas_a_asignar.join(' | '),
+          })),
+        ),
+        '4_Perfiles_Por_Contratar',
+      )
+
+      XLSX.writeFile(wb, 'Oferta_Consolidada_TO_2027-1.xlsx')
+      setExcelNotice(
+        `Oferta Consolidada 2027-1 descargada (${consolidated.total_programs} programas · ${consolidated.total_sessions} sesiones · ${consolidated.conflict_audit.room_conflicts} cruces de salón · ${consolidated.conflict_audit.instructor_conflicts} cruces de docente · ${consolidated.hiring_recommendations.length} perfiles por contratar).`,
+      )
+    } catch (err) {
+      setError(err instanceof ApiError ? err.detail : 'Error generando la oferta consolidada 2027-1.')
+    } finally {
+      setExportingAll(false)
     }
   }
 
@@ -620,15 +864,18 @@ export function OfertaOrToolsPage() {
     void Promise.all([
       apiFetch<DashboardSummary>('/api/v1/dashboard/summary'),
       apiFetch<ProgramSummary[]>('/api/v1/programs'),
+      apiFetch<{ items: RealFacultyEntry[] }>('/api/v1/timetable/local-faculty').catch(() => ({ items: [] })),
     ])
-      .then(([sum, progs]) => {
+      .then(([sum, progs, localFac]) => {
+        const pool = localFac.items.length > 0 ? localFac.items : REAL_FACULTY_2027_1
+        setFacultyPool(pool)
         setPeriodId(sum.period_id ?? '')
         setPrograms(progs)
         if (progs.length > 0) {
           const defaultProg = progs.find((p) => p.code === 'DERECHO-VIRT') ?? progs[0]
           setProgramCode(defaultProg.code)
           setModality(defaultProg.modality.toLowerCase() === 'virtual' ? 'virtual' : 'presencial')
-          applyProgramProjection(defaultProg.code, false)
+          applyProgramProjection(defaultProg.code, false, pool)
         }
       })
       .catch(() => {})
@@ -709,13 +956,22 @@ export function OfertaOrToolsPage() {
             disabled={!result || result.assignments.length === 0}
             title={
               result && result.assignments.length > 0
-                ? 'Descargar la oferta académica completa en Excel'
+                ? 'Descargar la oferta académica del programa actual en Excel'
                 : 'Primero haz clic en "Proyectar Oferta Balanceada" para habilitar la descarga'
             }
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#047857] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#065f46] disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer"
           >
             <FileSpreadsheet className="h-3.5 w-3.5" />
-            Descargar Oferta (.xlsx)
+            Descargar Programa (.xlsx)
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleExportAllPrograms2027()}
+            disabled={!canProject || exportingAll}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#f39200] px-3 py-1.5 text-xs font-bold text-[#0f172a] hover:bg-[#e08600] disabled:opacity-50 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            {exportingAll ? 'Generando Todo 2027-1...' : 'Descargar TODO 2027-1 (Cero Cruces .xlsx)'}
           </button>
         </div>
       }
