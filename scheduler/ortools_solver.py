@@ -261,11 +261,11 @@ def _intervals_overlap(s1: int, e1: int, s2: int, e2: int) -> bool:
 
 
 def _presencial_8w_session_durations(credits: int) -> list[int]:
-    """Regla oficial 8 semanas (Momento 1 o 2) en Modalidad Presencial (Lunes a Viernes):
-    - 1 cr = 90 min/sem  -> [90] (1 día)
-    - 2 cr = 180 min/sem -> [180] (1 día agrupado)
-    - 3 cr = 270 min/sem -> [180, 90] (2 días distintos; permite que dos cursos de 3 cr compartan la 5ta noche 18:30-20:00 y 20:00-21:30 sin derramar a Diurna ni Sábado)
-    - 4 cr = 360 min/sem -> [180, 180] (2 días distintos)
+    """Regla oficial estricta 8 semanas (Momento 1 o 2) en Modalidad Presencial (Lunes a Viernes):
+    - 1 cr = 90 min/sem  -> [90] (1 día de 90 min)
+    - 2 cr = 180 min/sem -> [180] (1 día agrupado de 180 min)
+    - 3 cr = 270 min/sem -> [135, 135] (OBLIGATORIO: 2 días distintos de 135 min exactos cada uno, nunca recortado)
+    - 4 cr = 360 min/sem -> [180, 180] (2 días distintos de 180 min)
     """
     cr = max(1, int(credits))
     if cr == 1:
@@ -273,7 +273,7 @@ def _presencial_8w_session_durations(credits: int) -> list[int]:
     if cr == 2:
         return [180]
     if cr == 3:
-        return [180, 90]
+        return [135, 135]
     return [180, 180]
 
 
