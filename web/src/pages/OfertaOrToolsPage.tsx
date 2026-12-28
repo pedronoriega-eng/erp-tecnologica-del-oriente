@@ -183,6 +183,8 @@ export function OfertaOrToolsPage() {
   const [excelNotice, setExcelNotice] = useState<string | null>(null)
   const [useMetaForSem1, setUseMetaForSem1] = useState<boolean>(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const roomsFileInputRef = useRef<HTMLInputElement | null>(null)
+  const canManageRooms = ['admin', 'planeacion_pdi'].includes(user?.role_code ?? '')
 
   const applyProgramProjection = (code: string, withMetaS1: boolean, poolOverride?: RealFacultyEntry[]) => {
     const activePool = poolOverride ?? facultyPool
@@ -521,51 +523,48 @@ export function OfertaOrToolsPage() {
 
   const handleDownloadTemplate = () => {
     const wb = XLSX.utils.book_new()
+    const activeProg = programs.find((p) => p.code === programCode)
     const paramsSheet = XLSX.utils.json_to_sheet([
       {
+        Programa_Academico: activeProg?.name ?? programCode,
         Codigo_Programa: programCode,
         Modalidad: modality === 'presencial' ? 'Presencial' : 'Virtual',
         Matricula_Promedio_COP: tuitionCop,
         Techo_Costo_Docente_Pct: maxCostRatio,
         Tope_Maximo_Grupo: maxGroupSize,
         Duracion_Momento_Semanas: 8,
-        Factor_Hora_Real_a_Academica_45min: 1.3333,
-        Minutos_Clase_Presencial_Por_Credito: 45,
-        Minutos_Evaluacion_Por_Entrega_Virtual: 5.26,
-        Tareas_Manuales_Estandar: 4,
+        Nota_Semestres_Vacios: 'Deje 0 o vacío en Estudiantes_Proyectados si la asignatura/semestre NO se oferta',
       },
     ])
-    const coursesSheet = XLSX.utils.json_to_sheet(
-      courses.map((c) => ({
-        Codigo_Asignatura: c.course_code,
-        Nombre_Asignatura: c.course_name,
-        Area_Conocimiento: c.knowledge_area,
-        Creditos: c.credits,
-        Minutos_Clase_Presencial: c.credits * 45,
-        Estudiantes_Proyectados: c.projected_students,
-        Semestre: c.semester,
-        Tareas_Manuales_Periodo: 4,
-      })),
-    )
-    const roomsSheet = XLSX.utils.json_to_sheet(
-      rooms.map((r) => ({
-        Codigo_Salon: r.room_id,
-        Nombre_Salon: r.code,
-        Tipo_Espacio:
-          r.room_type === 'laboratorio'
-            ? 'Laboratorio'
-            : r.room_type === 'auditorio'
-              ? 'Auditorio'
-              : r.room_type === 'sala_virtual'
-                ? 'Sala Virtual'
-                : 'Aula',
-        Capacidad_Maxima: r.capacity,
-      })),
-    )
+    // Agrupar cursos por semestre para asignar Momento 1 (Sem 1-8) y Momento 2 (Sem 9-16)
+    const bySem = new Map<string, CourseInputRow[]>()
+    for (const c of courses) {
+      const list = bySem.get(c.semester) ?? []
+      list.push(c)
+      bySem.set(c.semester, list)
+    }
+    const courseRowsForExcel: Array<Record<string, unknown>> = []
+    for (const [sem, list] of bySem.entries()) {
+      const half = Math.ceil(list.length / 2)
+      list.forEach((c, idx) => {
+        courseRowsForExcel.push({
+          Semestre: sem,
+          Momento_8_Semanas: idx < half ? 'Momento 1 (Sem 1–8)' : 'Momento 2 (Sem 9–16)',
+          Codigo_Asignatura: c.course_code,
+          Nombre_Asignatura: c.course_name,
+          Area_Conocimiento: c.knowledge_area,
+          Creditos: c.credits,
+          Minutos_Clase_Presencial: c.credits * 45,
+          Jornada_Preferida: 'Nocturna',
+          Estudiantes_Proyectados: c.projected_students,
+        })
+      })
+    }
+    const coursesSheet = XLSX.utils.json_to_sheet(courseRowsForExcel)
     const instSheet = XLSX.utils.json_to_sheet(
       instructors.map((i) => ({
         Codigo_Perfil: i.instructor_id,
-        Perfil_Docente: i.name,
+        Docente_o_Perfil: i.name,
         Tipo_Vinculacion:
           i.dedication === 'TC'
             ? 'Tiempo Completo'
@@ -580,35 +579,93 @@ export function OfertaOrToolsPage() {
         Costo_Hora_COP: i.hourly_cost_cop,
       })),
     )
-    const invCatalogSheet = XLSX.utils.json_to_sheet([
-      { Tipologia_Investigacion: 'Artículo científico en revista indexada (Scopus / WoS / Publindex)', Horas_Semanales_Sugeridas: 6 },
-      { Tipologia_Investigacion: 'Dirección y coordinación de semillero de investigación', Horas_Semanales_Sugeridas: 4 },
-      { Tipologia_Investigacion: 'Proyecto de investigación aplicada o innovación tecnológica interna', Horas_Semanales_Sugeridas: 6 },
-      { Tipologia_Investigacion: 'Capítulo de libro resultado de investigación o libro docente', Horas_Semanales_Sugeridas: 4 },
-      { Tipologia_Investigacion: 'Ponencia científica en congreso nacional o internacional', Horas_Semanales_Sugeridas: 2 },
-      { Tipologia_Investigacion: 'Dirección o asesoría de trabajos de grado y opción de grado', Horas_Semanales_Sugeridas: 4 },
-      { Tipologia_Investigacion: 'Evaluación de pares académicos, comité editorial o propiedad intelectual', Horas_Semanales_Sugeridas: 2 },
-    ])
-    const extCatalogSheet = XLSX.utils.json_to_sheet([
-      { Tipologia_Proyeccion_Social: 'Consultorio jurídico, contable o empresarial', Horas_Semanales_Sugeridas: 6 },
-      { Tipologia_Proyeccion_Social: 'Diseño y dictado de educación continuada (diplomado o curso abierto)', Horas_Semanales_Sugeridas: 4 },
-      { Tipologia_Proyeccion_Social: 'Proyecto de impacto comunitario o responsabilidad social territorial', Horas_Semanales_Sugeridas: 4 },
-      { Tipologia_Proyeccion_Social: 'Acompañamiento a prácticas sociales o intervención con comunidades', Horas_Semanales_Sugeridas: 4 },
-      { Tipologia_Proyeccion_Social: 'Convenio de transferencia de conocimiento o asesoría empresarial', Horas_Semanales_Sugeridas: 4 },
-      { Tipologia_Proyeccion_Social: 'Programa de seguimiento, mentoría o actualización a egresados', Horas_Semanales_Sugeridas: 2 },
-      { Tipologia_Proyeccion_Social: 'Cátedra abierta, foro ciudadano o evento de extensión universitaria', Horas_Semanales_Sugeridas: 2 },
-    ])
 
-    XLSX.utils.book_append_sheet(wb, paramsSheet, '1_Parametros_Ingenieria')
-    XLSX.utils.book_append_sheet(wb, coursesSheet, '2_Asignaturas_Demanda')
-    XLSX.utils.book_append_sheet(wb, roomsSheet, '3_Salones_Capacidad')
-    XLSX.utils.book_append_sheet(wb, instSheet, '4_Perfiles_Docentes')
-    XLSX.utils.book_append_sheet(wb, invCatalogSheet, '5_Investigacion_Entregables')
-    XLSX.utils.book_append_sheet(wb, extCatalogSheet, '6_Proyeccion_Social_Entreg')
-    XLSX.writeFile(wb, `Plantilla_Oferta_${programCode || 'ERP_TO'}.xlsx`)
+    XLSX.utils.book_append_sheet(wb, paramsSheet, '1_Parametros_Programa')
+    XLSX.utils.book_append_sheet(wb, coursesSheet, '2_Asignaturas_y_Estudiantes')
+    XLSX.utils.book_append_sheet(wb, instSheet, '3_Perfiles_Docentes_Area')
+    XLSX.writeFile(wb, `Plantilla_Coordinacion_${programCode || 'ERP_TO'}.xlsx`)
     setExcelNotice(
-      'Plantilla Excel 100 % en español descargada (6 hojas alineadas al modelo de Ingeniería de Tiempos: 45/90/135 min presencial y 5,26 min/entrega virtual).',
+      `Plantilla de Coordinación descargada para ${programCode}: incluye asignaturas por Momento (8 semanas) y columna Estudiantes_Proyectados. Los salones oficiales se administran desde Planeación.`,
     )
+  }
+
+  const handleDownloadRoomsTemplatePlaneacion = () => {
+    const wb = XLSX.utils.book_new()
+    const roomsSheet = XLSX.utils.json_to_sheet(
+      rooms.map((r) => {
+        const campus = r.code.includes('·') ? r.code.split('·')[0].trim() : r.room_type === 'sala_virtual' ? 'Campus Virtual' : 'Sede A'
+        return {
+          Sede: campus,
+          Codigo_Salon: r.room_id,
+          Nombre_Salon: r.code,
+          Tipo_Espacio:
+            r.room_type === 'laboratorio'
+              ? 'Laboratorio'
+              : r.room_type === 'auditorio'
+                ? 'Auditorio'
+                : r.room_type === 'sala_virtual'
+                  ? 'Sala Virtual'
+                  : 'Aula',
+          Capacidad_Maxima: r.capacity,
+          Estado: 'Activo',
+        }
+      }),
+    )
+    XLSX.utils.book_append_sheet(wb, roomsSheet, 'Salones_Institucionales')
+    XLSX.writeFile(wb, 'Plantilla_Planeacion_Salones_TO.xlsx')
+    setExcelNotice(
+      'Plantilla oficial de Planeación descargada (Plantilla_Planeacion_Salones_TO.xlsx). Al cargarla se actualiza el inventario de salones para todas las coordinaciones.',
+    )
+  }
+
+  const handleImportRoomsPlaneacion = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setError(null)
+    setExcelNotice(null)
+    try {
+      const buf = await file.arrayBuffer()
+      const wb = XLSX.read(buf, { type: 'array' })
+      const rSheet = wb.Sheets['Salones_Institucionales'] ?? wb.Sheets['3_Salones_Capacidad'] ?? wb.Sheets[wb.SheetNames[0]]
+      const rRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(rSheet)
+      const parsed = rRows
+        .filter((r) => r.Nombre_Salon || r.Codigo_Salon || r.code)
+        .map((r, i) => {
+          const rawType = String(r.Tipo_Espacio ?? r.room_type ?? 'aula').toLowerCase()
+          const room_type: RoomInputRow['room_type'] = rawType.includes('lab')
+            ? 'laboratorio'
+            : rawType.includes('aud')
+              ? 'auditorio'
+              : rawType.includes('virt')
+                ? 'sala_virtual'
+                : 'aula'
+          const campus = String(r.Sede ?? r.campus ?? (room_type === 'sala_virtual' ? 'Campus Virtual' : 'Sede A')).trim()
+          const name = String(r.Nombre_Salon ?? r.code ?? r.Codigo_Salon ?? `Salón ${i + 1}`).trim()
+          const code = name.includes('·') || room_type === 'sala_virtual' ? name : `${campus} · ${name}`
+          return {
+            room_id: String(r.Codigo_Salon ?? r.room_id ?? code),
+            code,
+            campus,
+            room_type,
+            capacity: Math.max(5, Number(r.Capacidad_Maxima ?? r.capacity ?? 30)),
+            is_active: !String(r.Estado ?? 'Activo').toLowerCase().includes('inact'),
+          }
+        })
+      if (parsed.length === 0) {
+        setError('No se encontraron filas de salones válidas en el archivo de Planeación.')
+        return
+      }
+      const resp = await apiFetch<{ updated: number; message: string }>('/api/v1/rooms/bulk-import', {
+        method: 'POST',
+        body: JSON.stringify({ rooms: parsed }),
+      })
+      setRooms(parsed.filter((p) => p.is_active).map((p) => ({ room_id: p.room_id, code: p.code, room_type: p.room_type, capacity: p.capacity })))
+      setExcelNotice(`${resp.message} (${file.name}). Todas las coordinaciones ya ven los salones actualizados.`)
+    } catch (err) {
+      setError(err instanceof ApiError ? err.detail : 'No se pudo cargar el archivo de salones de Planeación.')
+    } finally {
+      if (roomsFileInputRef.current) roomsFileInputRef.current.value = ''
+    }
   }
 
   const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -623,7 +680,7 @@ export function OfertaOrToolsPage() {
       let loadedRooms = rooms.length
       let loadedInsts = instructors.length
 
-      const pSheet = wb.Sheets['1_Parametros_Ingenieria'] ?? wb.Sheets['Parametros']
+      const pSheet = wb.Sheets['1_Parametros_Programa'] ?? wb.Sheets['1_Parametros_Ingenieria'] ?? wb.Sheets['Parametros']
       if (pSheet) {
         const pRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(pSheet)
         if (pRows.length > 0) {
@@ -642,11 +699,11 @@ export function OfertaOrToolsPage() {
         }
       }
 
-      const cSheet = wb.Sheets['2_Asignaturas_Demanda'] ?? wb.Sheets['Asignaturas']
+      const cSheet = wb.Sheets['2_Asignaturas_y_Estudiantes'] ?? wb.Sheets['2_Asignaturas_Demanda'] ?? wb.Sheets['Asignaturas']
       if (cSheet) {
         const cRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(cSheet)
         const parsedCourses: CourseInputRow[] = cRows
-          .filter((r) => r.Codigo_Asignatura || r.Nombre_Asignatura || r.course_code || r.course_name)
+          .filter((r) => (r.Codigo_Asignatura || r.Nombre_Asignatura || r.course_code || r.course_name) && Number(r.Estudiantes_Proyectados ?? r.projected_students ?? 0) > 0)
           .map((r, i) => ({
             course_code: String(r.Codigo_Asignatura ?? r.course_code ?? `ASG-${i + 101}`),
             course_name: String(r.Nombre_Asignatura ?? r.course_name ?? r.Codigo_Asignatura ?? `Asignatura ${i + 1}`),
@@ -661,38 +718,11 @@ export function OfertaOrToolsPage() {
         }
       }
 
-      const rSheet = wb.Sheets['3_Salones_Capacidad'] ?? wb.Sheets['Salones']
-      if (rSheet) {
-        const rRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(rSheet)
-        const parsedRooms: RoomInputRow[] = rRows
-          .filter((r) => r.Nombre_Salon || r.Codigo_Salon || r.code || r.room_id)
-          .map((r, i) => {
-            const rawType = String(r.Tipo_Espacio ?? r.room_type ?? 'aula').toLowerCase()
-            const room_type: RoomInputRow['room_type'] = rawType.includes('lab')
-              ? 'laboratorio'
-              : rawType.includes('aud')
-                ? 'auditorio'
-                : rawType.includes('virt')
-                  ? 'sala_virtual'
-                  : 'aula'
-            return {
-              room_id: String(r.Codigo_Salon ?? r.room_id ?? r.Nombre_Salon ?? `AULA-${i + 1}`),
-              code: String(r.Nombre_Salon ?? r.code ?? r.Codigo_Salon ?? `Aula ${i + 1}`),
-              room_type,
-              capacity: Math.max(5, Number(r.Capacidad_Maxima ?? r.capacity ?? 40)),
-            }
-          })
-        if (parsedRooms.length > 0) {
-          setRooms(parsedRooms)
-          loadedRooms = parsedRooms.length
-        }
-      }
-
-      const iSheet = wb.Sheets['4_Perfiles_Docentes'] ?? wb.Sheets['Docentes']
+      const iSheet = wb.Sheets['3_Perfiles_Docentes_Area'] ?? wb.Sheets['4_Perfiles_Docentes'] ?? wb.Sheets['Docentes']
       if (iSheet) {
         const iRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(iSheet)
         const parsedInsts: InstructorInputRow[] = iRows
-          .filter((r) => r.Perfil_Docente || r.Codigo_Perfil || r.name || r.instructor_id)
+          .filter((r) => r.Docente_o_Perfil || r.Perfil_Docente || r.Codigo_Perfil || r.name || r.instructor_id)
           .map((r, i) => {
             const rawDed = String(r.Tipo_Vinculacion ?? r.dedication ?? 'MT').toLowerCase()
             const dedication: InstructorInputRow['dedication'] =
@@ -714,7 +744,7 @@ export function OfertaOrToolsPage() {
                 : !['false', '0', 'no', 'n'].includes(String(rawSub ?? 'sí').toLowerCase())
             return {
               instructor_id: String(r.Codigo_Perfil ?? r.instructor_id ?? `DOC-${i + 1}`),
-              name: String(r.Perfil_Docente ?? r.name ?? `Perfil Docente ${i + 1}`),
+              name: String(r.Docente_o_Perfil ?? r.Perfil_Docente ?? r.name ?? `Perfil Docente ${i + 1}`),
               dedication,
               academic_level,
               specialty_area: String(r.Area_Profesional ?? r.specialty_area ?? 'General'),
@@ -731,7 +761,7 @@ export function OfertaOrToolsPage() {
       }
 
       setExcelNotice(
-        `Archivo "${file.name}" cargado en el ERP: ${loadedCourses} asignaturas, ${loadedRooms} salones y ${loadedInsts} perfiles docentes. Haz clic en "Proyectar Oferta Balanceada" para calcular y guardar.`,
+        `Plantilla de Coordinación "${file.name}" cargada: ${loadedCourses} asignaturas activas (semestres con 0 estudiantes omitidos) y ${loadedInsts} docentes del área. Los salones oficiales de Planeación (${loadedRooms}) se mantienen intactos.`,
       )
     } catch {
       setError('No se pudo leer el archivo Excel. Usa la plantilla oficial (.xlsx) en español descargada desde esta pantalla.')
@@ -886,8 +916,19 @@ export function OfertaOrToolsPage() {
       apiFetch<DashboardSummary>('/api/v1/dashboard/summary'),
       apiFetch<ProgramSummary[]>('/api/v1/programs'),
       apiFetch<{ items: RealFacultyEntry[] }>('/api/v1/timetable/local-faculty').catch(() => ({ items: [] })),
+      apiFetch<{ items: Array<{ id: string; code: string; room_type: RoomInputRow['room_type']; capacity: number }> }>('/api/v1/rooms').catch(() => ({ items: [] })),
     ])
-      .then(([sum, progs, localFac]) => {
+      .then(([sum, progs, localFac, dbRooms]) => {
+        if (dbRooms.items.length >= 10) {
+          setRooms(
+            dbRooms.items.map((r) => ({
+              room_id: r.code,
+              code: r.code,
+              room_type: r.room_type,
+              capacity: r.capacity,
+            })),
+          )
+        }
         const pool = localFac.items.length > 0 ? localFac.items : REAL_FACULTY_2027_1
         setFacultyPool(pool)
         setPeriodId(sum.period_id ?? '')
@@ -954,7 +995,7 @@ export function OfertaOrToolsPage() {
             className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0f172a] hover:bg-slate-50 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5 text-[#047857]" />
-            Descargar Plantilla Excel
+            Plantilla Coordinación (.xlsx)
           </button>
           <input
             ref={fileInputRef}
@@ -969,7 +1010,7 @@ export function OfertaOrToolsPage() {
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f172a] px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
           >
             <Upload className="h-3.5 w-3.5 text-[#f39200]" />
-            Cargar Excel (.xlsx)
+            Cargar Coordinación (.xlsx)
           </button>
           <button
             type="button"
@@ -1198,41 +1239,63 @@ export function OfertaOrToolsPage() {
         </section>
 
         <section className="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
             <h2 className="flex items-center gap-1.5 font-display text-sm font-bold text-[#0f172a]">
-              <Building2 className="h-4 w-4 text-[#8a5100]" /> 3. Salones y Capacidad
+              <Building2 className="h-4 w-4 text-[#8a5100]" /> 3. Salones y Capacidad (Planeación)
             </h2>
-            <button
-              type="button"
-              onClick={() =>
-                setRooms((prev) => [
-                  ...prev,
-                  { room_id: `AULA-${prev.length + 201}`, code: `Aula ${prev.length + 201}`, room_type: 'aula', capacity: 40 },
-                ])
-              }
-              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-[#0f172a] hover:bg-slate-50 cursor-pointer"
-            >
-              <Plus className="h-3.5 w-3.5" /> Salón
-            </button>
+            {canManageRooms ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleDownloadRoomsTemplatePlaneacion}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-semibold text-[#0f172a] hover:bg-slate-50 cursor-pointer"
+                >
+                  <Download className="h-3 w-3 text-[#047857]" /> Plantilla Salones
+                </button>
+                <input
+                  ref={roomsFileInputRef}
+                  type="file"
+                  accept=".xlsx,.xls"
+                  onChange={(e) => void handleImportRoomsPlaneacion(e)}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => roomsFileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#0f172a] px-2 py-1 text-[11px] font-semibold text-white hover:bg-slate-800 cursor-pointer"
+                >
+                  <Upload className="h-3 w-3 text-[#f39200]" /> Cargar Salones (Planeación)
+                </button>
+              </div>
+            ) : (
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-[#475569]">
+                Actualizado centralmente por Planeación
+              </span>
+            )}
           </div>
-          <div className="space-y-2 text-xs">
+          <p className="mb-3 text-[11px] text-[#475569]">
+            Inventario institucional ({rooms.length} espacios: Sede A, B, C y Salas Virtuales). Solo Planeación puede actualizar salones y aforos.
+          </p>
+          <div className="space-y-2 text-xs max-h-[340px] overflow-y-auto pr-1">
             {rooms.map((rm, idx) => (
               <div key={idx} className="grid grid-cols-12 gap-1.5 items-center">
                 <input
                   value={rm.code}
+                  disabled={!canManageRooms}
                   onChange={(e) =>
                     setRooms((prev) => prev.map((r, i) => (i === idx ? { ...r, code: e.target.value, room_id: e.target.value } : r)))
                   }
-                  className="col-span-5 rounded border border-slate-200 px-2 py-1 text-[11px]"
+                  className="col-span-5 rounded border border-slate-200 px-2 py-1 text-[11px] disabled:bg-slate-50"
                 />
                 <select
                   value={rm.room_type}
+                  disabled={!canManageRooms}
                   onChange={(e) =>
                     setRooms((prev) =>
                       prev.map((r, i) => (i === idx ? { ...r, room_type: e.target.value as RoomInputRow['room_type'] } : r)),
                     )
                   }
-                  className="col-span-4 rounded border border-slate-200 px-1.5 py-1 text-[11px]"
+                  className="col-span-4 rounded border border-slate-200 px-1.5 py-1 text-[11px] disabled:bg-slate-50"
                 >
                   <option value="aula">Aula</option>
                   <option value="laboratorio">Lab.</option>
@@ -1244,14 +1307,15 @@ export function OfertaOrToolsPage() {
                   min={5}
                   max={120}
                   value={rm.capacity}
+                  disabled={!canManageRooms}
                   onChange={(e) =>
                     setRooms((prev) => prev.map((r, i) => (i === idx ? { ...r, capacity: Number(e.target.value) } : r)))
                   }
-                  className="col-span-2 rounded border border-slate-200 px-1.5 py-1 text-[11px] tabular-nums"
+                  className="col-span-2 rounded border border-slate-200 px-1.5 py-1 text-[11px] tabular-nums disabled:bg-slate-50"
                   title="Capacidad máxima"
                 />
                 <div className="col-span-1 text-right">
-                  {rooms.length > 1 && (
+                  {canManageRooms && rooms.length > 1 && (
                     <button
                       type="button"
                       onClick={() => setRooms((prev) => prev.filter((_, i) => i !== idx))}

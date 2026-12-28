@@ -907,6 +907,65 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
     return result
 
 
+@app.get("/api/v1/rooms")
+def list_institutional_rooms(user: dict[str, Any] = Depends(get_current_user)):
+    """Devuelve el inventario oficial de salones y salas virtuales vigente en PostgreSQL (administrado por Planeación)."""
+    with get_admin_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id::text AS id, code, campus, room_type, capacity, is_active
+                  FROM public.rooms
+                 WHERE is_active = true
+                 ORDER BY campus ASC, code ASC
+                """
+            )
+            return {"items": [dict(r) for r in cur.fetchall()]}
+
+
+@app.post("/api/v1/rooms/bulk-import")
+def bulk_import_rooms(
+    payload: dict[str, Any],
+    user: dict[str, Any] = Depends(require_roles("admin", "planeacion_pdi")),
+):
+    """Permite exclusivamente a Planeación / Admin actualizar en bloque el inventario oficial de salones y aforos."""
+    items = payload.get("rooms", [])
+    if not items:
+        raise HTTPException(status_code=422, detail="El archivo de Planeación no contiene salones válidos.")
+    updated = 0
+    with get_admin_conn() as conn:
+        with conn.cursor() as cur:
+            for r in items:
+                code = str(r.get("code") or r.get("room_id") or "").strip()
+                if not code:
+                    continue
+                campus = str(r.get("campus") or "Sede A").strip()
+                rtype = str(r.get("room_type") or "aula").strip().lower()
+                if rtype not in ("aula", "laboratorio", "auditorio", "sala_virtual"):
+                    rtype = "aula"
+                cap = max(5, min(500, int(r.get("capacity") or 30)))
+                is_active = bool(r.get("is_active", True))
+                cur.execute(
+                    """
+                    INSERT INTO public.rooms (code, campus, room_type, capacity, is_active)
+                    VALUES (%s, %s, %s, %s, %s)
+                    ON CONFLICT (code) DO UPDATE
+                       SET campus = EXCLUDED.campus,
+                           room_type = EXCLUDED.room_type,
+                           capacity = EXCLUDED.capacity,
+                           is_active = EXCLUDED.is_active
+                    """,
+                    (code, campus, rtype, cap, is_active),
+                )
+                updated += 1
+            log_audit_event(
+                cur, user["id"], user["role_code"], "ROOMS_BULK_UPDATE", "rooms", None,
+                {"rooms_updated": updated},
+            )
+        conn.commit()
+    return {"updated": updated, "message": f"Planeación actualizó {updated} salones institucionales en PostgreSQL."}
+
+
 @app.get("/api/v1/timetable/local-faculty")
 def get_local_faculty(
     user: dict[str, Any] = Depends(
@@ -1073,6 +1132,65 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
             "hourly_cost_cop": hourly_cop,
         })
     return result
+
+
+@app.get("/api/v1/rooms")
+def list_institutional_rooms(user: dict[str, Any] = Depends(get_current_user)):
+    """Devuelve el inventario oficial de salones y salas virtuales vigente en PostgreSQL (administrado por Planeación)."""
+    with get_admin_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT id::text AS id, code, campus, room_type, capacity, is_active
+                  FROM public.rooms
+                 WHERE is_active = true
+                 ORDER BY campus ASC, code ASC
+                """
+            )
+            return {"items": [dict(r) for r in cur.fetchall()]}
+
+
+@app.post("/api/v1/rooms/bulk-import")
+def bulk_import_rooms(
+    payload: dict[str, Any],
+    user: dict[str, Any] = Depends(require_roles("admin", "planeacion_pdi")),
+):
+    """Permite exclusivamente a Planeación / Admin actualizar en bloque el inventario oficial de salones y aforos."""
+    items = payload.get("rooms", [])
+    if not items:
+        raise HTTPException(status_code=422, detail="El archivo de Planeación no contiene salones válidos.")
+    updated = 0
+    with get_admin_conn() as conn:
+        with conn.cursor() as cur:
+            for r in items:
+                code = str(r.get("code") or r.get("room_id") or "").strip()
+                if not code:
+                    continue
+                campus = str(r.get("campus") or "Sede A").strip()
+                rtype = str(r.get("room_type") or "aula").strip().lower()
+                if rtype not in ("aula", "laboratorio", "auditorio", "sala_virtual"):
+                    rtype = "aula"
+                cap = max(5, min(500, int(r.get("capacity") or 30)))
+                is_active = bool(r.get("is_active", True))
+                cur.execute(
+                    """
+                    INSERT INTO public.rooms (code, campus, room_type, capacity, is_active)
+                    VALUES (%s, %s, %s, %s, %s)
+                    ON CONFLICT (code) DO UPDATE
+                       SET campus = EXCLUDED.campus,
+                           room_type = EXCLUDED.room_type,
+                           capacity = EXCLUDED.capacity,
+                           is_active = EXCLUDED.is_active
+                    """,
+                    (code, campus, rtype, cap, is_active),
+                )
+                updated += 1
+            log_audit_event(
+                cur, user["id"], user["role_code"], "ROOMS_BULK_UPDATE", "rooms", None,
+                {"rooms_updated": updated},
+            )
+        conn.commit()
+    return {"updated": updated, "message": f"Planeación actualizó {updated} salones institucionales en PostgreSQL."}
 
 
 @app.get("/api/v1/timetable/local-faculty")
