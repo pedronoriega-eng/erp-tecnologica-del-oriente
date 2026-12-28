@@ -303,6 +303,9 @@ export function OfertaOrToolsPage() {
           program_code: string
           program_name: string
           modality: string
+          momento: number
+          momento_label: string
+          jornada: string
           semester: string
           section_id: string
           course_code: string
@@ -332,7 +335,11 @@ export function OfertaOrToolsPage() {
           specialty_area: string
           programs: string[]
           is_vacancy: boolean
+          groups_m1: number
+          groups_m2: number
           groups_assigned: number
+          students_m1: number
+          students_m2: number
           students_total: number
           direct_hours_week: number
           prep_hours_week: number
@@ -350,6 +357,8 @@ export function OfertaOrToolsPage() {
           area: string
           programas: string
           vinculacion_recomendada: string
+          grupos_m1: number
+          grupos_m2: number
           grupos_asignados: number
           estudiantes_atendidos: number
           asignaturas_a_asignar: string[]
@@ -371,6 +380,8 @@ export function OfertaOrToolsPage() {
         wb,
         XLSX.utils.json_to_sheet(
           consolidated.assignments.map((a) => ({
+            Momento_8_Semanas: a.momento_label,
+            Jornada: a.jornada,
             Programa_Academico: a.program_name,
             Codigo_Programa: a.program_code,
             Modalidad: a.modality === 'presencial' ? 'Presencial' : 'Virtual',
@@ -404,8 +415,8 @@ export function OfertaOrToolsPage() {
       )
 
       const byRoomOrder = [...consolidated.assignments].sort((a, b) =>
-        `${a.room_code}|${a.day_of_week}|${a.slot_start}`.localeCompare(
-          `${b.room_code}|${b.day_of_week}|${b.slot_start}`,
+        `${a.momento}|${a.jornada}|${a.room_code}|${a.day_of_week}|${a.slot_start}`.localeCompare(
+          `${b.momento}|${b.jornada}|${b.room_code}|${b.day_of_week}|${b.slot_start}`,
         ),
       )
       XLSX.utils.book_append_sheet(
@@ -422,11 +433,14 @@ export function OfertaOrToolsPage() {
             Tiempo_Calculo_ms: consolidated.solve_duration_ms,
           },
           ...byRoomOrder.map((a) => ({
+            Momento_8_Semanas: a.momento_label,
+            Jornada: a.jornada,
             Salon_o_Sala: a.room_code,
             Dia: DAYS[a.day_of_week] ?? a.day_of_week,
             Hora_Inicio: a.slot_start,
             Hora_Fin: a.slot_end,
             Programa_Academico: a.program_name,
+            Semestre: a.semester,
             Grupo: a.section_id,
             Asignatura: a.course_name,
             Docente_Asignado: a.instructor_name,
@@ -453,11 +467,15 @@ export function OfertaOrToolsPage() {
             Formacion: ins.academic_level,
             Area: ins.specialty_area,
             Programas_Atendidos: ins.programs.join(' | '),
-            Grupos: ins.groups_assigned,
-            Estudiantes_Totales: ins.students_total,
-            Horas_Clase_Sem: ins.direct_hours_week,
-            Horas_Prep_Sem: ins.prep_hours_week,
-            Horas_Eval_Sem: ins.evaluation_hours_week,
+            Grupos_Momento1_Sem1a8: ins.groups_m1,
+            Grupos_Momento2_Sem9a16: ins.groups_m2,
+            Grupos_Total_Semestre: ins.groups_assigned,
+            Estudiantes_M1: ins.students_m1,
+            Estudiantes_M2: ins.students_m2,
+            Estudiantes_Total_Semestre: ins.students_total,
+            Horas_Clase_Prom_Sem: ins.direct_hours_week,
+            Horas_Prep_Prom_Sem: ins.prep_hours_week,
+            Horas_Eval_Prom_Sem: ins.evaluation_hours_week,
             Horas_Investigacion_Sem: ins.research_hours_week,
             Horas_Proyeccion_Social_Sem: ins.extension_hours_week,
             Total_Horas_Reales_60m: ins.total_real_hours_week,
@@ -478,7 +496,9 @@ export function OfertaOrToolsPage() {
             Programas: h.programas,
             Perfil_Requerido: h.perfil_requerido,
             Vinculacion_Recomendada: h.vinculacion_recomendada,
-            Grupos_Asignados: h.grupos_asignados,
+            Grupos_Momento1: h.grupos_m1,
+            Grupos_Momento2: h.grupos_m2,
+            Grupos_Totales: h.grupos_asignados,
             Estudiantes_Atendidos: h.estudiantes_atendidos,
             Horas_Semanales_Reales: h.horas_semanales_reales,
             Costo_Semestral_Estimado_COP: h.costo_semestral_estimado_cop,
@@ -748,6 +768,7 @@ export function OfertaOrToolsPage() {
             Creditos: a.credits ?? courseMeta?.credits ?? 3,
             Cantidad_Estudiantes: a.expected_enrollment,
             Minutos_Clase_Semana: a.class_minutes_week ?? (modality === 'presencial' ? 135 : 60),
+            Jornada: a.slot_start < '13:00' ? 'Diurna' : 'Nocturna',
             Dia: DAYS[a.day_of_week] ?? a.day_of_week,
             Hora_Inicio: a.slot_start,
             Hora_Fin: a.slot_end,

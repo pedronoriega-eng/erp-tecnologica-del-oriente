@@ -1083,87 +1083,107 @@ def project_consolidated_offer_2027(
     virt_rooms = [r for r in all_rooms if str(r.get("room_type", "")).lower() == "sala_virtual"]
     max_phys_cap = min(max_group_size, max((int(r["capacity"]) for r in phys_rooms), default=40))
 
-    # Construir lista global de secciones activas (omitiendo semestres vacíos)
+    # Construir lista global de secciones activas dividiendo cada semestre en 2 Momentos de 8 semanas:
+    # Mitad de asignaturas -> Momento 1 (Semanas 1-8), resto -> Momento 2 (Semanas 9-16)
     all_sections: list[dict[str, Any]] = []
     for ps in programs_spec:
         p_code = ps["program_code"]
         p_name = ps["program_name"]
         mod = ps["modality"].lower().strip()
         cap_lim = max_group_size if mod == "virtual" else max_phys_cap
+
+        # Agrupar asignaturas por semestre para partir exactamente en mitades (M1 / M2)
+        courses_by_sem: dict[str, list[dict[str, Any]]] = {}
         for c in ps.get("courses", []):
-            demand = int(c.get("projected_students", 0))
-            if demand <= 0:
+            if int(c.get("projected_students", 0)) <= 0:
                 continue
-            credits = max(1, int(c.get("credits", 3)))
-            class_mins = credits * 45 if mod == "presencial" else 60
-            weekly_blocks = max(1, min(3, math.ceil(class_mins / 90))) if mod == "presencial" else 1
-            num_groups = math.ceil(demand / cap_lim)
-            base_sz = demand // num_groups
-            rem = demand % num_groups
-            for g in range(num_groups):
-                grp_sz = base_sz + (1 if g < rem else 0)
-                all_sections.append({
-                    "section_id": f"{c['course_code']}-G{g + 1}",
-                    "program_code": p_code,
-                    "program_name": p_name,
-                    "modality": mod,
-                    "semester": str(c.get("semester", "S1")),
-                    "cohort_key": f"{p_code}-{c.get('semester', 'S1')}-G{g + 1}",
-                    "course_code": c["course_code"],
-                    "course_name": c["course_name"],
-                    "knowledge_area": str(c.get("knowledge_area", "General")),
-                    "credits": credits,
-                    "class_minutes_week": class_mins,
-                    "weekly_blocks": weekly_blocks,
-                    "expected_enrollment": grp_sz,
-                })
+            sem_key = str(c.get("semester", "S1"))
+            courses_by_sem.setdefault(sem_key, []).append(c)
 
-    # Ordenar secciones: presenciales primero (tienen salones físicos finitos), luego mayor demanda
-    all_sections.sort(key=lambda s: (0 if s["modality"] == "presencial" else 1, -s["expected_enrollment"], s["program_code"], s["semester"], s["course_code"]))
+        for sem_key, sem_courses in courses_by_sem.items():
+            split_idx = math.ceil(len(sem_courses) / 2)
+            for c_idx, c in enumerate(sem_courses):
+                momento = 1 if c_idx < split_idx else 2
+                momento_label = "Momento 1 (Sem 1–8)" if momento == 1 else "Momento 2 (Sem 9–16)"
+                demand = int(c.get("projected_students", 0))
+                credits = max(1, int(c.get("credits", 3)))
+                class_mins = credits * 45 if mod == "presencial" else 60
+                weekly_blocks = max(1, min(3, math.ceil(class_mins / 90))) if mod == "presencial" else 1
+                num_groups = math.ceil(demand / cap_lim)
+                base_sz = demand // num_groups
+                rem = demand % num_groups
+                for g in range(num_groups):
+                    grp_sz = base_sz + (1 if g < rem else 0)
+                    all_sections.append({
+                        "section_id": f"{c['course_code']}-G{g + 1}",
+                        "program_code": p_code,
+                        "program_name": p_name,
+                        "modality": mod,
+                        "semester": sem_key,
+                        "momento": momento,
+                        "momento_label": momento_label,
+                        "cohort_key": f"M{momento}-{p_code}-{sem_key}-G{g + 1}",
+                        "course_code": c["course_code"],
+                        "course_name": c["course_name"],
+                        "knowledge_area": str(c.get("knowledge_area", "General")),
+                        "credits": credits,
+                        "class_minutes_week": class_mins,
+                        "weekly_blocks": weekly_blocks,
+                        "expected_enrollment": grp_sz,
+                    })
 
-    # Estado global de docentes (planta real 2027-1 + vacantes que se abran por área)
+    # Ordenar secciones: Momento 1 y luego Momento 2; presenciales primero (salones físicos finitos), luego mayor demanda
+    all_sections.sort(
+        key=lambda s: (s["momento"], 0 if s["modality"] == "presencial" else 1, -s["expected_enrollment"], s["program_code"], s["semester"], s["course_code"])
+    )
+
+    # Estado global de docentes POR MOMENTO (un docente dicta en M1 y también puede dictar en M2 sin sobrecarga)
     working_insts = [dict(i, _is_vacancy=False) for i in instructors]
-    inst_blocks_used: dict[str, int] = {i["instructor_id"]: 0 for i in working_insts}
-    inst_students_used: dict[str, int] = {i["instructor_id"]: 0 for i in working_insts}
-    used_rt: set[tuple[str, int]] = set()
-    used_it: set[tuple[str, int]] = set()
-    used_ct: set[tuple[str, int]] = set()
+    inst_blocks_used: dict[tuple[str, int], int] = {}
+    inst_students_used: dict[tuple[str, int], int] = {}
+    used_rt: set[tuple[int, str, int]] = set()  # (momento, room_id, slot_idx)
+    used_it: set[tuple[int, str, int]] = set()  # (momento, inst_id, slot_idx)
+    used_ct: set[tuple[int, str, int]] = set()  # (momento, cohort_key, slot_idx)
     vac_counter = 0
 
-    def inst_limits(inst: dict[str, Any]) -> tuple[int, int]:
+    def inst_limits(inst: dict[str, Any]) -> tuple[int, int, int]:
         ded = str(inst.get("dedication", "MT")).upper()
         ded = ded if ded in ("TC", "MT") else "catedra"
         rule = WORKLOAD_RULES[ded]
         max_h = rule["max_substantive_hours"] if inst.get("with_substantive_function", True) else rule["max_direct_hours"]
-        return max(1, max_h // 2), int(rule["max_students_block"])
+        return max(1, max_h // 2), int(rule["max_students_block"]), int(rule["max_students_semester"])
 
     def find_or_create_instructor(sec: dict[str, Any]) -> dict[str, Any]:
         nonlocal vac_counter
         sec_area = sec["knowledge_area"].lower()
         sec_mod = sec["modality"].lower()
+        mom = int(sec["momento"])
         candidates: list[tuple[int, int, dict[str, Any]]] = []
         for inst in working_insts:
             iid = inst["instructor_id"]
-            max_b, max_st = inst_limits(inst)
-            if inst_blocks_used[iid] + sec["weekly_blocks"] > max_b:
+            max_b, max_st_mom, max_st_sem = inst_limits(inst)
+            cur_b = inst_blocks_used.get((iid, mom), 0)
+            cur_st_mom = inst_students_used.get((iid, mom), 0)
+            cur_st_sem = inst_students_used.get((iid, 1), 0) + inst_students_used.get((iid, 2), 0)
+            if cur_b + sec["weekly_blocks"] > max_b:
                 continue
-            if inst_students_used[iid] + sec["expected_enrollment"] > max_st:
+            if cur_st_mom + sec["expected_enrollment"] > max_st_mom:
                 continue
-            # Preferir misma área y modalidad compatible, y menor carga actual (fairness)
+            if cur_st_sem + sec["expected_enrollment"] > max_st_sem:
+                continue
             i_area = str(inst.get("specialty_area", "")).lower()
             area_match = 0 if (sec_area and (sec_area in i_area or i_area in sec_area)) else 1
             if area_match == 1:
-                continue  # Mantener estricto rigor disciplinar: abrir vacante del área si se agota planta del área
+                continue
             m_scope = str(inst.get("modality_scope", "Virtual/Presencial")).lower()
             mod_pen = 0 if (sec_mod in m_scope or "virtual/presencial" in m_scope or "presencial/ virtual" in m_scope) else 1
             vac_pen = 2 if inst.get("_is_vacancy") else 0
-            candidates.append((vac_pen + mod_pen, inst_blocks_used[iid], inst))
+            candidates.append((vac_pen + mod_pen, cur_b, inst))
 
         if candidates:
             candidates.sort(key=lambda x: (x[0], x[1], x[2]["instructor_id"]))
             return candidates[0][2]
 
-        # Abrir nueva vacante optimizada en el área requerida
         vac_counter += 1
         vid = f"VACANTE-2027-{vac_counter:02d}"
         new_vac = {
@@ -1180,17 +1200,22 @@ def project_consolidated_offer_2027(
             "_is_vacancy": True,
         }
         working_insts.append(new_vac)
-        inst_blocks_used[vid] = 0
-        inst_students_used[vid] = 0
         return new_vac
 
     assignments: list[dict[str, Any]] = []
     courses_per_inst: dict[str, list[str]] = {}
     programs_per_inst: dict[str, set[str]] = {}
 
+    # Orden de franjas: en Presencial preferir Nocturna (18:30-21:45, horario principal TO) y luego Diurna (07:00-11:45)
+    slot_order = sorted(
+        range(len(DEFAULT_SLOTS)),
+        key=lambda idx: (0 if DEFAULT_SLOTS[idx][1] >= "18:00" else 1, DEFAULT_SLOTS[idx][0], DEFAULT_SLOTS[idx][1]),
+    )
+
     for sec in all_sections:
         inst = find_or_create_instructor(sec)
         iid = inst["instructor_id"]
+        mom = int(sec["momento"])
         elig_rooms = virt_rooms if sec["modality"] == "virtual" else [
             r for r in phys_rooms if int(r["capacity"]) >= sec["expected_enrollment"]
         ]
@@ -1199,29 +1224,34 @@ def project_consolidated_offer_2027(
         placed_days: set[int] = set()
         placed_blocks = 0
         for b in range(sec["weekly_blocks"]):
-            for t_idx, (day, start_t, end_t) in enumerate(DEFAULT_SLOTS):
-                if (iid, t_idx) in used_it:
+            for t_idx in slot_order:
+                day, start_t, end_t = DEFAULT_SLOTS[t_idx]
+                if (mom, iid, t_idx) in used_it:
                     continue
-                if (sec["cohort_key"], t_idx) in used_ct:
+                if (mom, sec["cohort_key"], t_idx) in used_ct:
                     continue
                 if sec["weekly_blocks"] > 1 and day in placed_days:
                     continue
                 chosen_rm = None
                 for rm in elig_rooms:
-                    if (rm["room_id"], t_idx) not in used_rt:
+                    if (mom, rm["room_id"], t_idx) not in used_rt:
                         chosen_rm = rm
                         break
                 if chosen_rm is None:
                     continue
-                used_rt.add((chosen_rm["room_id"], t_idx))
-                used_it.add((iid, t_idx))
-                used_ct.add((sec["cohort_key"], t_idx))
+                used_rt.add((mom, chosen_rm["room_id"], t_idx))
+                used_it.add((mom, iid, t_idx))
+                used_ct.add((mom, sec["cohort_key"], t_idx))
                 placed_days.add(day)
                 placed_blocks += 1
+                jornada = "Diurna" if start_t < "13:00" else "Nocturna"
                 assignments.append({
                     "program_code": sec["program_code"],
                     "program_name": sec["program_name"],
                     "modality": sec["modality"],
+                    "momento": mom,
+                    "momento_label": sec["momento_label"],
+                    "jornada": jornada,
                     "semester": sec["semester"],
                     "section_id": sec["section_id"],
                     "course_code": sec["course_code"],
@@ -1246,22 +1276,22 @@ def project_consolidated_offer_2027(
                 })
                 break
 
-        inst_blocks_used[iid] += placed_blocks
-        inst_students_used[iid] += sec["expected_enrollment"]
-        courses_per_inst.setdefault(iid, []).append(f"{sec['program_code']} · {sec['section_id']} ({sec['course_name']})")
+        inst_blocks_used[(iid, mom)] = inst_blocks_used.get((iid, mom), 0) + placed_blocks
+        inst_students_used[(iid, mom)] = inst_students_used.get((iid, mom), 0) + sec["expected_enrollment"]
+        courses_per_inst.setdefault(iid, []).append(f"[M{mom}] {sec['program_code']} · {sec['section_id']} ({sec['course_name']})")
         programs_per_inst.setdefault(iid, set()).add(sec["program_name"])
 
-    # Auditoría matemática post-hoc de CERO CRUCES en toda la institución
-    room_slot_seen: set[tuple[str, int, str]] = set()
-    inst_slot_seen: set[tuple[str, int, str]] = set()
-    cohort_slot_seen: set[tuple[str, str, int, str]] = set()
+    # Auditoría matemática post-hoc de CERO CRUCES por Momento (M1 y M2) en toda la institución
+    room_slot_seen: set[tuple[int, str, int, str]] = set()
+    inst_slot_seen: set[tuple[int, str, int, str]] = set()
+    cohort_slot_seen: set[tuple[int, str, str, int, str]] = set()
     room_conflicts = 0
     inst_conflicts = 0
     cohort_conflicts = 0
     for a in assignments:
-        rk = (a["room_id"], a["day_of_week"], a["slot_start"])
-        ik = (a["instructor_id"], a["day_of_week"], a["slot_start"])
-        ck = (a["program_code"], a["section_id"].rsplit("-", 1)[-1] + a["semester"], a["day_of_week"], a["slot_start"])
+        rk = (a["momento"], a["room_id"], a["day_of_week"], a["slot_start"])
+        ik = (a["momento"], a["instructor_id"], a["day_of_week"], a["slot_start"])
+        ck = (a["momento"], a["program_code"], a["section_id"].rsplit("-", 1)[-1] + a["semester"], a["day_of_week"], a["slot_start"])
         if rk in room_slot_seen:
             room_conflicts += 1
         room_slot_seen.add(rk)
@@ -1272,12 +1302,13 @@ def project_consolidated_offer_2027(
             cohort_conflicts += 1
         cohort_slot_seen.add(ck)
 
-    # Consolidar carga por docente + recomendaciones de contratación
+    # Consolidar carga por docente diferenciando Momento 1 (Sem 1-8) y Momento 2 (Sem 9-16)
     inst_map = {i["instructor_id"]: i for i in working_insts}
     seen_sec_inst: dict[str, set[str]] = {}
     inst_acc: dict[str, dict[str, Any]] = {}
     for a in assignments:
         iid = a["instructor_id"]
+        mom = int(a["momento"])
         meta = inst_map[iid]
         if iid not in inst_acc:
             ded = str(meta.get("dedication", "MT")).upper()
@@ -1294,34 +1325,56 @@ def project_consolidated_offer_2027(
                 "programs": sorted(programs_per_inst.get(iid, set())),
                 "is_vacancy": bool(meta.get("_is_vacancy", False)),
                 "contract_hours_week": ch,
+                "groups_m1": 0,
+                "groups_m2": 0,
                 "groups_assigned": 0,
+                "students_m1": 0,
+                "students_m2": 0,
                 "students_total": 0,
-                "direct_hours_week": 0.0,
-                "prep_hours_week": 0.0,
-                "evaluation_hours_week": 0.0,
+                "direct_hours_m1": 0.0,
+                "direct_hours_m2": 0.0,
+                "prep_hours_m1": 0.0,
+                "prep_hours_m2": 0.0,
+                "eval_hours_m1": 0.0,
+                "eval_hours_m2": 0.0,
                 "friday_hours_week": 1.0,
                 "research_hours_week": round(ch * 0.25, 2) if with_sub and ded != "catedra" else 0.0,
                 "extension_hours_week": round(ch * 0.10, 2) if with_sub and ded != "catedra" else 0.0,
                 "hourly_cost_cop": int(meta.get("hourly_cost_cop", 65000)),
             }
             seen_sec_inst[iid] = set()
-        sk = f"{a['program_code']}:{a['section_id']}"
+        sk = f"M{mom}:{a['program_code']}:{a['section_id']}"
         if sk not in seen_sec_inst[iid]:
             seen_sec_inst[iid].add(sk)
             inst_acc[iid]["groups_assigned"] += 1
             inst_acc[iid]["students_total"] += a["expected_enrollment"]
-            inst_acc[iid]["direct_hours_week"] += round(a["class_minutes_week"] / 60.0, 2)
-            inst_acc[iid]["prep_hours_week"] += 1.0
-            inst_acc[iid]["evaluation_hours_week"] += round((a["expected_enrollment"] * 4 * MIN_POR_ENTREGA) / 60.0 / max(1, period_weeks), 2)
+            dh = round(a["class_minutes_week"] / 60.0, 2)
+            eh = round((a["expected_enrollment"] * 4 * MIN_POR_ENTREGA) / 60.0 / max(1, period_weeks), 2)
+            if mom == 1:
+                inst_acc[iid]["groups_m1"] += 1
+                inst_acc[iid]["students_m1"] += a["expected_enrollment"]
+                inst_acc[iid]["direct_hours_m1"] += dh
+                inst_acc[iid]["prep_hours_m1"] += 1.0
+                inst_acc[iid]["eval_hours_m1"] += eh
+            else:
+                inst_acc[iid]["groups_m2"] += 1
+                inst_acc[iid]["students_m2"] += a["expected_enrollment"]
+                inst_acc[iid]["direct_hours_m2"] += dh
+                inst_acc[iid]["prep_hours_m2"] += 1.0
+                inst_acc[iid]["eval_hours_m2"] += eh
 
     instructor_summary: list[dict[str, Any]] = []
     hiring_recommendations: list[dict[str, Any]] = []
     for item in inst_acc.values():
-        item["direct_hours_week"] = round(item["direct_hours_week"], 2)
-        item["prep_hours_week"] = round(item["prep_hours_week"], 2)
-        item["evaluation_hours_week"] = round(item["evaluation_hours_week"], 2)
+        # Promedio semanal a lo largo del semestre (M1 de 8 sem + M2 de 8 sem) y pico máximo entre M1/M2
+        direct_avg = round((item["direct_hours_m1"] + item["direct_hours_m2"]) / 2.0, 2)
+        prep_avg = round((item["prep_hours_m1"] + item["prep_hours_m2"]) / 2.0, 2)
+        eval_avg = round((item["eval_hours_m1"] + item["eval_hours_m2"]) / 2.0, 2)
+        item["direct_hours_week"] = direct_avg
+        item["prep_hours_week"] = prep_avg
+        item["evaluation_hours_week"] = eval_avg
         tot_real = round(
-            item["direct_hours_week"] + item["prep_hours_week"] + item["evaluation_hours_week"]
+            direct_avg + prep_avg + eval_avg
             + item["friday_hours_week"] + item["research_hours_week"] + item["extension_hours_week"],
             2,
         )
@@ -1338,6 +1391,8 @@ def project_consolidated_offer_2027(
                 "area": item["specialty_area"],
                 "programas": ", ".join(item["programs"]),
                 "vinculacion_recomendada": rec_vinc,
+                "grupos_m1": item["groups_m1"],
+                "grupos_m2": item["groups_m2"],
                 "grupos_asignados": item["groups_assigned"],
                 "estudiantes_atendidos": item["students_total"],
                 "asignaturas_a_asignar": courses_per_inst.get(item["instructor_id"], []),
@@ -1345,7 +1400,7 @@ def project_consolidated_offer_2027(
                 "costo_semestral_estimado_cop": item["semester_cost_cop"],
             })
 
-    assignments.sort(key=lambda a: (a["program_name"], a["semester"], a["course_code"], a["day_of_week"], a["slot_start"]))
+    assignments.sort(key=lambda a: (a["momento"], a["program_name"], a["semester"], a["course_code"], a["day_of_week"], a["slot_start"]))
     return {
         "status": "optimo" if (room_conflicts == 0 and inst_conflicts == 0 and cohort_conflicts == 0) else "con_conflictos",
         "solve_duration_ms": int((time.perf_counter() - t0) * 1000),
@@ -1356,7 +1411,7 @@ def project_consolidated_offer_2027(
             "room_conflicts": room_conflicts,
             "instructor_conflicts": inst_conflicts,
             "cohort_conflicts": cohort_conflicts,
-            "verdict": "APROBADO: CERO CRUCES DE SALÓN, DOCENTE Y COHORTE EN TODA LA INSTITUCIÓN"
+            "verdict": "APROBADO: CERO CRUCES DE SALÓN, DOCENTE Y COHORTE EN MOMENTO 1 (SEM 1–8) Y MOMENTO 2 (SEM 9–16)"
             if (room_conflicts == 0 and inst_conflicts == 0 and cohort_conflicts == 0)
             else "ALERTA: SE DETECTARON CRUCES",
         },
