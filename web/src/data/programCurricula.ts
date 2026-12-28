@@ -1,7 +1,9 @@
-// Mallas curriculares oficiales con créditos exactos de Documentos Maestros (Anexo 3 Administración, Malla Ing. Industrial, Syllabus SST) y planes oficiales de tecnologicadeloriente.edu.co.
+// Mallas curriculares VIGENTES APROBADAS de la Corporación Escuela Tecnológica del Oriente.
+// Administración de Empresas (SNIES 108445 / 115833): 9 semestres, 62 asignaturas, 158 créditos exactos (Tabla 12 y Tabla 20 del Documento Maestro vigente).
 
 export interface CurriculumCourse {
   semester: number
+  momento?: 1 | 2
   course_code: string
   course_name: string
   knowledge_area: string
@@ -12,337 +14,497 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
   "ADMIN-VIRT": [
     {
       "semester": 1,
+      "momento": 1,
       "course_code": "ADMV-101",
-      "course_name": "Álgebra Lineal",
+      "course_name": "Matemáticas Básicas",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 1,
+      "momento": 1,
       "course_code": "ADMV-102",
-      "course_name": "Comunicación Oral y Escrita",
+      "course_name": "Constitución y Democracia",
       "knowledge_area": "Administración",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 1,
+      "momento": 1,
       "course_code": "ADMV-103",
-      "course_name": "Cátedra de la Paz y Resolución de Conflictos",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 1,
-      "course_code": "ADMV-104",
       "course_name": "Fundamentos de Administración",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 1,
+      "momento": 1,
+      "course_code": "ADMV-104",
+      "course_name": "Fundamentos de Economía",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 1,
+      "momento": 2,
       "course_code": "ADMV-105",
-      "course_name": "Fundamentos Contables y Financieros",
+      "course_name": "Inglés I",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 1,
+      "momento": 2,
+      "course_code": "ADMV-106",
+      "course_name": "Expresión Oral y Escrita",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 1,
-      "course_code": "ADMV-106",
-      "course_name": "Fundamentos de mercadeo",
+      "momento": 2,
+      "course_code": "ADMV-107",
+      "course_name": "Fundamentos Contables",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 2,
+      "momento": 1,
       "course_code": "ADMV-201",
-      "course_name": "Cálculo Diferencial",
+      "course_name": "Cálculo",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 2,
+      "momento": 1,
       "course_code": "ADMV-202",
-      "course_name": "Estadística Descriptiva",
+      "course_name": "Legislación Laboral",
       "knowledge_area": "Administración",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 2,
+      "momento": 1,
       "course_code": "ADMV-203",
-      "course_name": "Inglés I",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 2,
-      "course_code": "ADMV-204",
-      "course_name": "Microeconomía",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 2,
-      "course_code": "ADMV-205",
-      "course_name": "Legislación Comercial",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 2,
-      "course_code": "ADMV-206",
-      "course_name": "Costos y Presupuestos",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 3,
-      "course_code": "ADMV-301",
-      "course_name": "Estadística Inferencial",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 3,
-      "course_code": "ADMV-302",
-      "course_name": "Inglés II",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 3,
-      "course_code": "ADMV-303",
-      "course_name": "Macroeconomía",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 3,
-      "course_code": "ADMV-304",
-      "course_name": "Análisis Financiero",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 3,
-      "course_code": "ADMV-305",
-      "course_name": "Procesos Administrativos",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 3,
-      "course_code": "ADMV-306",
       "course_name": "Teoría Organizacional",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
-      "semester": 4,
-      "course_code": "ADMV-401",
-      "course_name": "Competencias Investigativas",
+      "semester": 2,
+      "momento": 1,
+      "course_code": "ADMV-204",
+      "course_name": "Costos",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 2,
+      "momento": 2,
+      "course_code": "ADMV-205",
+      "course_name": "Metodología de la Investigación",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
-      "semester": 4,
-      "course_code": "ADMV-402",
+      "semester": 2,
+      "momento": 2,
+      "course_code": "ADMV-206",
+      "course_name": "Microeconomía",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 2,
+      "momento": 2,
+      "course_code": "ADMV-207",
+      "course_name": "Inglés II",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 3,
+      "momento": 1,
+      "course_code": "ADMV-301",
+      "course_name": "Estadística Descriptiva",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 3,
+      "momento": 1,
+      "course_code": "ADMV-302",
+      "course_name": "Derecho Administrativo",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 3,
+      "momento": 1,
+      "course_code": "ADMV-303",
+      "course_name": "Administración por Procesos",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 3,
+      "momento": 1,
+      "course_code": "ADMV-304",
+      "course_name": "Electiva de Profundización I",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 3,
+      "momento": 2,
+      "course_code": "ADMV-305",
+      "course_name": "Cultura Emprendedora",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 3,
+      "momento": 2,
+      "course_code": "ADMV-306",
+      "course_name": "Macroeconomía",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 3,
+      "momento": 2,
+      "course_code": "ADMV-307",
       "course_name": "Inglés III",
       "knowledge_area": "Administración",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 4,
-      "course_code": "ADMV-403",
-      "course_name": "Investigación de Mercados",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 4,
-      "course_code": "ADMV-404",
-      "course_name": "Matemática Financiera",
+      "momento": 1,
+      "course_code": "ADMV-401",
+      "course_name": "Estadística Inferencial",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
-      "course_code": "ADMV-405",
-      "course_name": "Economía Colombiana e Internacional",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 4,
-      "course_code": "ADMV-406",
-      "course_name": "Derecho Laboral y Seguridad Social",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMV-501",
-      "course_name": "Gerencia del Talento Humano",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMV-502",
-      "course_name": "Administración Financiera",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMV-503",
-      "course_name": "Gestión de Operaciones",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMV-504",
-      "course_name": "Sistemas Integrados de Gestión (HSEQ)",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMV-505",
-      "course_name": "Negocios y Gerencia Internacional",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMV-506",
-      "course_name": "Electiva Profesional I",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 6,
-      "course_code": "ADMV-601",
-      "course_name": "Big Data y Analítica de Datos",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 6,
-      "course_code": "ADMV-602",
-      "course_name": "Métodos Cualitativos y Cuantitativos",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 6,
-      "course_code": "ADMV-603",
-      "course_name": "Gerencia de Marketing",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 6,
-      "course_code": "ADMV-604",
+      "momento": 1,
+      "course_code": "ADMV-402",
       "course_name": "Legislación Tributaria",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
+      "semester": 4,
+      "momento": 1,
+      "course_code": "ADMV-403",
+      "course_name": "Electiva Humanística I",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 4,
+      "momento": 1,
+      "course_code": "ADMV-404",
+      "course_name": "Liderazgo",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 4,
+      "momento": 2,
+      "course_code": "ADMV-405",
+      "course_name": "Creatividad e Innovación",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 4,
+      "momento": 2,
+      "course_code": "ADMV-406",
+      "course_name": "Entorno Económico Colombiano e Internacional",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 4,
+      "momento": 2,
+      "course_code": "ADMV-407",
+      "course_name": "Inglés IV",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 5,
+      "momento": 1,
+      "course_code": "ADMV-501",
+      "course_name": "Matemática Financiera",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 5,
+      "momento": 1,
+      "course_code": "ADMV-502",
+      "course_name": "Investigación de Operaciones",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 5,
+      "momento": 1,
+      "course_code": "ADMV-503",
+      "course_name": "Fundamentos de Mercadeo",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 5,
+      "momento": 2,
+      "course_code": "ADMV-504",
+      "course_name": "Administración de Salarios",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 5,
+      "momento": 2,
+      "course_code": "ADMV-505",
+      "course_name": "Electiva de Profundización II",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 5,
+      "momento": 2,
+      "course_code": "ADMV-506",
+      "course_name": "Inglés V",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 5,
+      "momento": 2,
+      "course_code": "ADMV-507",
+      "course_name": "Modelos de Desarrollo Económico",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
       "semester": 6,
+      "momento": 1,
+      "course_code": "ADMV-601",
+      "course_name": "Legislación Comercial",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 6,
+      "momento": 1,
+      "course_code": "ADMV-602",
+      "course_name": "Gerencia de Mercadeo",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 6,
+      "momento": 1,
+      "course_code": "ADMV-603",
+      "course_name": "Tecnología e Innovación",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 6,
+      "momento": 1,
+      "course_code": "ADMV-604",
+      "course_name": "Métodos Cuantitativos y Cualitativos",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 6,
+      "momento": 2,
       "course_code": "ADMV-605",
-      "course_name": "Modelos de emprendimiento",
+      "course_name": "E-Commerce",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
+      "momento": 2,
       "course_code": "ADMV-606",
-      "course_name": "Electiva Profesional II",
+      "course_name": "Electiva Humanística II",
       "knowledge_area": "Administración",
-      "credits": 3
+      "credits": 2
+    },
+    {
+      "semester": 6,
+      "momento": 2,
+      "course_code": "ADMV-607",
+      "course_name": "Inglés VI",
+      "knowledge_area": "Administración",
+      "credits": 2
     },
     {
       "semester": 7,
+      "momento": 1,
       "course_code": "ADMV-701",
-      "course_name": "Pensamiento Estratégico y Prospectivo",
+      "course_name": "Fundamentos de Administración Pública",
       "knowledge_area": "Administración",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 7,
+      "momento": 1,
       "course_code": "ADMV-702",
-      "course_name": "Formulación y Evaluación de Proyectos",
+      "course_name": "Presupuesto",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
+      "momento": 1,
       "course_code": "ADMV-703",
-      "course_name": "Gerencia de Ventas y Canales de Distribución",
+      "course_name": "Proyecto Empresarial",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 7,
+      "momento": 1,
+      "course_code": "ADMV-704",
+      "course_name": "Sistemas de Información Gerencial",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
-      "course_code": "ADMV-704",
+      "momento": 2,
+      "course_code": "ADMV-705",
+      "course_name": "Gestión de la Calidad",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 7,
+      "momento": 2,
+      "course_code": "ADMV-706",
+      "course_name": "Gerencia de Talento Humano",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 7,
+      "momento": 2,
+      "course_code": "ADMV-707",
+      "course_name": "Electiva de Profundización III",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 8,
+      "momento": 1,
+      "course_code": "ADMV-801",
+      "course_name": "Habilidades Gerenciales",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 8,
+      "momento": 1,
+      "course_code": "ADMV-802",
+      "course_name": "Investigación de Mercados",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 8,
+      "momento": 1,
+      "course_code": "ADMV-803",
+      "course_name": "Gerencia Financiera",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 8,
+      "momento": 2,
+      "course_code": "ADMV-804",
       "course_name": "Gerencia de Producción",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
-      "semester": 7,
-      "course_code": "ADMV-705",
-      "course_name": "E-comerce",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 7,
-      "course_code": "ADMV-706",
-      "course_name": "Electiva Profesional III",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
       "semester": 8,
-      "course_code": "ADMV-801",
-      "course_name": "Inteligencia artificial",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 8,
-      "course_code": "ADMV-802",
-      "course_name": "Laboratorio de Innovación y Emprendimiento",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 8,
-      "course_code": "ADMV-803",
-      "course_name": "Juego Gerencial (Simulación de Negocios)",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 8,
-      "course_code": "ADMV-804",
-      "course_name": "Habilidades gerenciales y liderazgo",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 8,
+      "momento": 2,
       "course_code": "ADMV-805",
-      "course_name": "Gerencia de Calidad",
+      "course_name": "Deontología",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 8,
+      "momento": 2,
+      "course_code": "ADMV-806",
+      "course_name": "Proyecto de Grado I",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 9,
+      "momento": 1,
+      "course_code": "ADMV-901",
+      "course_name": "Planeación y Prospectiva",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
-      "semester": 8,
-      "course_code": "ADMV-806",
-      "course_name": "Proyecto de Grado",
+      "semester": 9,
+      "momento": 1,
+      "course_code": "ADMV-902",
+      "course_name": "Evaluación de Proyectos de Inversión",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 9,
+      "momento": 1,
+      "course_code": "ADMV-903",
+      "course_name": "Gobierno Corporativo",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 9,
+      "momento": 1,
+      "course_code": "ADMV-904",
+      "course_name": "Proyecto de Grado II",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 9,
+      "momento": 2,
+      "course_code": "ADMV-905",
+      "course_name": "Gerencia del Servicio",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 9,
+      "momento": 2,
+      "course_code": "ADMV-906",
+      "course_name": "Responsabilidad Social Empresarial",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 9,
+      "momento": 2,
+      "course_code": "ADMV-907",
+      "course_name": "Distribución Física y Logística",
       "knowledge_area": "Administración",
       "credits": 3
     }
@@ -350,337 +512,497 @@ export const PROGRAM_CURRICULA: Record<string, CurriculumCourse[]> = {
   "ADMIN-PRES": [
     {
       "semester": 1,
+      "momento": 1,
       "course_code": "ADMP-101",
-      "course_name": "Álgebra Lineal",
+      "course_name": "Matemáticas Básicas",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 1,
+      "momento": 1,
       "course_code": "ADMP-102",
-      "course_name": "Comunicación Oral y Escrita",
+      "course_name": "Constitución y Democracia",
       "knowledge_area": "Administración",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 1,
+      "momento": 1,
       "course_code": "ADMP-103",
-      "course_name": "Cátedra de la Paz y Resolución de Conflictos",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 1,
-      "course_code": "ADMP-104",
       "course_name": "Fundamentos de Administración",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 1,
+      "momento": 1,
+      "course_code": "ADMP-104",
+      "course_name": "Fundamentos de Economía",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 1,
+      "momento": 2,
       "course_code": "ADMP-105",
-      "course_name": "Fundamentos Contables y Financieros",
+      "course_name": "Inglés I",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 1,
+      "momento": 2,
+      "course_code": "ADMP-106",
+      "course_name": "Expresión Oral y Escrita",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 1,
-      "course_code": "ADMP-106",
-      "course_name": "Fundamentos de mercadeo",
+      "momento": 2,
+      "course_code": "ADMP-107",
+      "course_name": "Fundamentos Contables",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 2,
+      "momento": 1,
       "course_code": "ADMP-201",
-      "course_name": "Cálculo Diferencial",
+      "course_name": "Cálculo",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 2,
+      "momento": 1,
       "course_code": "ADMP-202",
-      "course_name": "Estadística Descriptiva",
+      "course_name": "Legislación Laboral",
       "knowledge_area": "Administración",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 2,
+      "momento": 1,
       "course_code": "ADMP-203",
-      "course_name": "Inglés I",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 2,
-      "course_code": "ADMP-204",
-      "course_name": "Microeconomía",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 2,
-      "course_code": "ADMP-205",
-      "course_name": "Legislación Comercial",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 2,
-      "course_code": "ADMP-206",
-      "course_name": "Costos y Presupuestos",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 3,
-      "course_code": "ADMP-301",
-      "course_name": "Estadística Inferencial",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 3,
-      "course_code": "ADMP-302",
-      "course_name": "Inglés II",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 3,
-      "course_code": "ADMP-303",
-      "course_name": "Macroeconomía",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 3,
-      "course_code": "ADMP-304",
-      "course_name": "Análisis Financiero",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 3,
-      "course_code": "ADMP-305",
-      "course_name": "Procesos Administrativos",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 3,
-      "course_code": "ADMP-306",
       "course_name": "Teoría Organizacional",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
-      "semester": 4,
-      "course_code": "ADMP-401",
-      "course_name": "Competencias Investigativas",
+      "semester": 2,
+      "momento": 1,
+      "course_code": "ADMP-204",
+      "course_name": "Costos",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 2,
+      "momento": 2,
+      "course_code": "ADMP-205",
+      "course_name": "Metodología de la Investigación",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
-      "semester": 4,
-      "course_code": "ADMP-402",
+      "semester": 2,
+      "momento": 2,
+      "course_code": "ADMP-206",
+      "course_name": "Microeconomía",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 2,
+      "momento": 2,
+      "course_code": "ADMP-207",
+      "course_name": "Inglés II",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 3,
+      "momento": 1,
+      "course_code": "ADMP-301",
+      "course_name": "Estadística Descriptiva",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 3,
+      "momento": 1,
+      "course_code": "ADMP-302",
+      "course_name": "Derecho Administrativo",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 3,
+      "momento": 1,
+      "course_code": "ADMP-303",
+      "course_name": "Administración por Procesos",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 3,
+      "momento": 1,
+      "course_code": "ADMP-304",
+      "course_name": "Electiva de Profundización I",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 3,
+      "momento": 2,
+      "course_code": "ADMP-305",
+      "course_name": "Cultura Emprendedora",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 3,
+      "momento": 2,
+      "course_code": "ADMP-306",
+      "course_name": "Macroeconomía",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 3,
+      "momento": 2,
+      "course_code": "ADMP-307",
       "course_name": "Inglés III",
       "knowledge_area": "Administración",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 4,
-      "course_code": "ADMP-403",
-      "course_name": "Investigación de Mercados",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 4,
-      "course_code": "ADMP-404",
-      "course_name": "Matemática Financiera",
+      "momento": 1,
+      "course_code": "ADMP-401",
+      "course_name": "Estadística Inferencial",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 4,
-      "course_code": "ADMP-405",
-      "course_name": "Economía Colombiana e Internacional",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 4,
-      "course_code": "ADMP-406",
-      "course_name": "Derecho Laboral y Seguridad Social",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMP-501",
-      "course_name": "Gerencia del Talento Humano",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMP-502",
-      "course_name": "Administración Financiera",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMP-503",
-      "course_name": "Gestión de Operaciones",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMP-504",
-      "course_name": "Sistemas Integrados de Gestión (HSEQ)",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMP-505",
-      "course_name": "Negocios y Gerencia Internacional",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 5,
-      "course_code": "ADMP-506",
-      "course_name": "Electiva Profesional I",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 6,
-      "course_code": "ADMP-601",
-      "course_name": "Big Data y Analítica de Datos",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 6,
-      "course_code": "ADMP-602",
-      "course_name": "Métodos Cualitativos y Cuantitativos",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 6,
-      "course_code": "ADMP-603",
-      "course_name": "Gerencia de Marketing",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 6,
-      "course_code": "ADMP-604",
+      "momento": 1,
+      "course_code": "ADMP-402",
       "course_name": "Legislación Tributaria",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
+      "semester": 4,
+      "momento": 1,
+      "course_code": "ADMP-403",
+      "course_name": "Electiva Humanística I",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 4,
+      "momento": 1,
+      "course_code": "ADMP-404",
+      "course_name": "Liderazgo",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 4,
+      "momento": 2,
+      "course_code": "ADMP-405",
+      "course_name": "Creatividad e Innovación",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 4,
+      "momento": 2,
+      "course_code": "ADMP-406",
+      "course_name": "Entorno Económico Colombiano e Internacional",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 4,
+      "momento": 2,
+      "course_code": "ADMP-407",
+      "course_name": "Inglés IV",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 5,
+      "momento": 1,
+      "course_code": "ADMP-501",
+      "course_name": "Matemática Financiera",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 5,
+      "momento": 1,
+      "course_code": "ADMP-502",
+      "course_name": "Investigación de Operaciones",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 5,
+      "momento": 1,
+      "course_code": "ADMP-503",
+      "course_name": "Fundamentos de Mercadeo",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 5,
+      "momento": 2,
+      "course_code": "ADMP-504",
+      "course_name": "Administración de Salarios",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 5,
+      "momento": 2,
+      "course_code": "ADMP-505",
+      "course_name": "Electiva de Profundización II",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 5,
+      "momento": 2,
+      "course_code": "ADMP-506",
+      "course_name": "Inglés V",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 5,
+      "momento": 2,
+      "course_code": "ADMP-507",
+      "course_name": "Modelos de Desarrollo Económico",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
       "semester": 6,
+      "momento": 1,
+      "course_code": "ADMP-601",
+      "course_name": "Legislación Comercial",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 6,
+      "momento": 1,
+      "course_code": "ADMP-602",
+      "course_name": "Gerencia de Mercadeo",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 6,
+      "momento": 1,
+      "course_code": "ADMP-603",
+      "course_name": "Tecnología e Innovación",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 6,
+      "momento": 1,
+      "course_code": "ADMP-604",
+      "course_name": "Métodos Cuantitativos y Cualitativos",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 6,
+      "momento": 2,
       "course_code": "ADMP-605",
-      "course_name": "Modelos de emprendimiento",
+      "course_name": "E-Commerce",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 6,
+      "momento": 2,
       "course_code": "ADMP-606",
-      "course_name": "Electiva Profesional II",
+      "course_name": "Electiva Humanística II",
       "knowledge_area": "Administración",
-      "credits": 3
+      "credits": 2
+    },
+    {
+      "semester": 6,
+      "momento": 2,
+      "course_code": "ADMP-607",
+      "course_name": "Inglés VI",
+      "knowledge_area": "Administración",
+      "credits": 2
     },
     {
       "semester": 7,
+      "momento": 1,
       "course_code": "ADMP-701",
-      "course_name": "Pensamiento Estratégico y Prospectivo",
+      "course_name": "Fundamentos de Administración Pública",
       "knowledge_area": "Administración",
-      "credits": 3
+      "credits": 2
     },
     {
       "semester": 7,
+      "momento": 1,
       "course_code": "ADMP-702",
-      "course_name": "Formulación y Evaluación de Proyectos",
+      "course_name": "Presupuesto",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
+      "momento": 1,
       "course_code": "ADMP-703",
-      "course_name": "Gerencia de Ventas y Canales de Distribución",
+      "course_name": "Proyecto Empresarial",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 7,
+      "momento": 1,
+      "course_code": "ADMP-704",
+      "course_name": "Sistemas de Información Gerencial",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
       "semester": 7,
-      "course_code": "ADMP-704",
+      "momento": 2,
+      "course_code": "ADMP-705",
+      "course_name": "Gestión de la Calidad",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 7,
+      "momento": 2,
+      "course_code": "ADMP-706",
+      "course_name": "Gerencia de Talento Humano",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 7,
+      "momento": 2,
+      "course_code": "ADMP-707",
+      "course_name": "Electiva de Profundización III",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 8,
+      "momento": 1,
+      "course_code": "ADMP-801",
+      "course_name": "Habilidades Gerenciales",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 8,
+      "momento": 1,
+      "course_code": "ADMP-802",
+      "course_name": "Investigación de Mercados",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 8,
+      "momento": 1,
+      "course_code": "ADMP-803",
+      "course_name": "Gerencia Financiera",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 8,
+      "momento": 2,
+      "course_code": "ADMP-804",
       "course_name": "Gerencia de Producción",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
-      "semester": 7,
-      "course_code": "ADMP-705",
-      "course_name": "E-comerce",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 7,
-      "course_code": "ADMP-706",
-      "course_name": "Electiva Profesional III",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
       "semester": 8,
-      "course_code": "ADMP-801",
-      "course_name": "Inteligencia artificial",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 8,
-      "course_code": "ADMP-802",
-      "course_name": "Laboratorio de Innovación y Emprendimiento",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 8,
-      "course_code": "ADMP-803",
-      "course_name": "Juego Gerencial (Simulación de Negocios)",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 8,
-      "course_code": "ADMP-804",
-      "course_name": "Habilidades gerenciales y liderazgo",
-      "knowledge_area": "Administración",
-      "credits": 3
-    },
-    {
-      "semester": 8,
+      "momento": 2,
       "course_code": "ADMP-805",
-      "course_name": "Gerencia de Calidad",
+      "course_name": "Deontología",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 8,
+      "momento": 2,
+      "course_code": "ADMP-806",
+      "course_name": "Proyecto de Grado I",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 9,
+      "momento": 1,
+      "course_code": "ADMP-901",
+      "course_name": "Planeación y Prospectiva",
       "knowledge_area": "Administración",
       "credits": 3
     },
     {
-      "semester": 8,
-      "course_code": "ADMP-806",
-      "course_name": "Proyecto de Grado",
+      "semester": 9,
+      "momento": 1,
+      "course_code": "ADMP-902",
+      "course_name": "Evaluación de Proyectos de Inversión",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 9,
+      "momento": 1,
+      "course_code": "ADMP-903",
+      "course_name": "Gobierno Corporativo",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 9,
+      "momento": 1,
+      "course_code": "ADMP-904",
+      "course_name": "Proyecto de Grado II",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 9,
+      "momento": 2,
+      "course_code": "ADMP-905",
+      "course_name": "Gerencia del Servicio",
+      "knowledge_area": "Administración",
+      "credits": 3
+    },
+    {
+      "semester": 9,
+      "momento": 2,
+      "course_code": "ADMP-906",
+      "course_name": "Responsabilidad Social Empresarial",
+      "knowledge_area": "Administración",
+      "credits": 2
+    },
+    {
+      "semester": 9,
+      "momento": 2,
+      "course_code": "ADMP-907",
+      "course_name": "Distribución Física y Logística",
       "knowledge_area": "Administración",
       "credits": 3
     }

@@ -278,6 +278,7 @@ export function OfertaOrToolsPage() {
               credits: c.credits,
               projected_students: qty,
               semester: `S${c.semester}`,
+              momento: c.momento,
             }
           })
           .filter((x): x is NonNullable<typeof x> => x !== null)

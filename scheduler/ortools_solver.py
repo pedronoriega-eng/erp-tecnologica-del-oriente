@@ -1170,7 +1170,7 @@ def project_consolidated_offer_2027(
         for sem_key, sem_courses in courses_by_sem.items():
             split_idx = math.ceil(len(sem_courses) / 2)
             for c_idx, c in enumerate(sem_courses):
-                momento = 1 if c_idx < split_idx else 2
+                momento = int(c["momento"]) if c.get("momento") in (1, 2) else (1 if c_idx < split_idx else 2)
                 momento_label = "Momento 1 (Sem 1–8)" if momento == 1 else "Momento 2 (Sem 9–16)"
                 demand = int(c.get("projected_students", 0))
                 credits = max(1, int(c.get("credits", 3)))
