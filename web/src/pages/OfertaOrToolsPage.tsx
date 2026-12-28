@@ -486,6 +486,7 @@ export function OfertaOrToolsPage() {
             Horas_Investigacion_Sem: ins.research_hours_week,
             Horas_Proyeccion_Social_Sem: ins.extension_hours_week,
             Total_Horas_Reales_60m: ins.total_real_hours_week,
+            Tope_Contractual_60m: ins.dedication === 'TC' ? 40 : ins.dedication === 'MT' ? 20 : 10,
             Total_Horas_Academicas_45m: ins.total_academic_hours_week,
             Uso_Contrato_Pct: ins.contract_usage_pct,
             Costo_Semestral_COP: ins.semester_cost_cop,

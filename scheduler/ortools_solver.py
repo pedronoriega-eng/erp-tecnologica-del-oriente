@@ -1389,7 +1389,7 @@ def project_consolidated_offer_2027(
             str(i.get("specialty_area") or ""),
         )
         working_insts.append(copy_i)
-    inst_hours_used: dict[tuple[str, int], float] = {}
+    inst_total_real_h: dict[tuple[str, int], float] = {}  # Horas REALES (60 min) totales en el momento (fijas + clase + prep + eval)
     inst_students_used: dict[tuple[str, int], int] = {}
     room_intervals: dict[tuple[int, str, int], list[tuple[int, int]]] = {}    # (mom, room_id, day) -> [(s, e)]
     inst_intervals: dict[tuple[int, str, int], list[tuple[int, int]]] = {}    # (mom, inst_id, day) -> [(s, e)]
@@ -1399,30 +1399,46 @@ def project_consolidated_offer_2027(
     def has_overlap(intervals_dict: dict[tuple[int, str, int], list[tuple[int, int]]], key: tuple[int, str, int], s_m: int, e_m: int) -> bool:
         return any(_intervals_overlap(s_m, e_m, os_, oe_) for os_, oe_ in intervals_dict.get(key, ()))
 
-    def inst_limits(inst: dict[str, Any]) -> tuple[float, int, int]:
+    def inst_fixed_and_cap(inst: dict[str, Any]) -> tuple[float, float, int, int]:
+        """Retorna (horas_fijas_sem, tope_duro_horas_reales_60min, max_est_momento, max_est_semestre).
+        Premisa institucional estricta: MT <= 20.0 h (60 min), TC <= 40.0 h (60 min), Cátedra <= 10.0 h (60 min).
+        """
         ded = str(inst.get("dedication", "MT")).upper()
         ded = ded if ded in ("TC", "MT") else "catedra"
         rule = WORKLOAD_RULES[ded]
-        max_h = float(rule["max_substantive_hours"] if inst.get("with_substantive_function", True) else rule["max_direct_hours"])
-        return max_h, int(rule["max_students_block"]), int(rule["max_students_semester"])
+        hard_cap_h = float(rule["weekly_contract_hours"])  # 40.0 TC, 20.0 MT, 10.0 Cátedra
+        with_sub = bool(inst.get("with_substantive_function", True))
+        friday_h = 1.0
+        res_h = round(hard_cap_h * 0.25, 2) if with_sub and ded != "catedra" else 0.0
+        ext_h = round(hard_cap_h * 0.10, 2) if with_sub and ded != "catedra" else 0.0
+        fixed_h = friday_h + res_h + ext_h
+        return fixed_h, hard_cap_h, int(rule["max_students_block"]), int(rule["max_students_semester"])
+
+    def section_total_real_hours(sec: dict[str, Any]) -> float:
+        """Horas reales (60 min) semanales que consume una sección: clase directa + 1h preparación + evaluación entregas."""
+        direct_h = sec["class_minutes_week"] / 60.0
+        prep_h = 1.0
+        eval_h = (sec["expected_enrollment"] * 4 * MIN_POR_ENTREGA) / 60.0 / max(1, period_weeks)
+        return direct_h + prep_h + eval_h
 
     def find_or_create_instructor(sec: dict[str, Any]) -> dict[str, Any]:
         nonlocal vac_counter
         req_domain = sec["course_domain"]
         sec_mod = sec["modality"].lower()
         mom = int(sec["momento"])
-        sec_real_h = sec["class_minutes_week"] / 60.0
+        sec_tot_h = section_total_real_hours(sec)
         candidates: list[tuple[int, float, dict[str, Any]]] = []
         for inst in working_insts:
             iid = inst["instructor_id"]
             # REGLA DURA DE PERFIL SYLLABUS: jamás asignar un docente cuyo título NO habilite el dominio de la asignatura
             if req_domain not in inst.get("allowed_domains", set()):
                 continue
-            max_h, max_st_mom, max_st_sem = inst_limits(inst)
-            cur_h = inst_hours_used.get((iid, mom), 0.0)
+            fixed_h, hard_cap_h, max_st_mom, max_st_sem = inst_fixed_and_cap(inst)
+            cur_h = inst_total_real_h.get((iid, mom), fixed_h)
             cur_st_mom = inst_students_used.get((iid, mom), 0)
             cur_st_sem = inst_students_used.get((iid, 1), 0) + inst_students_used.get((iid, 2), 0)
-            if cur_h + sec_real_h > max_h:
+            # TOPE DURO CONTRACTUAL (60 min): MT <= 20.0 h/sem, TC <= 40.0 h/sem (incluyendo clase + prep + eval + inv + ext + viernes)
+            if cur_h + sec_tot_h > hard_cap_h + 1e-6:
                 continue
             if cur_st_mom + sec["expected_enrollment"] > max_st_mom:
                 continue
@@ -1530,7 +1546,8 @@ def project_consolidated_offer_2027(
                 })
                 break
 
-        inst_hours_used[(iid, mom)] = inst_hours_used.get((iid, mom), 0.0) + (sec["class_minutes_week"] / 60.0)
+        fixed_h_i, _cap_i, _ms1, _ms2 = inst_fixed_and_cap(inst)
+        inst_total_real_h[(iid, mom)] = inst_total_real_h.get((iid, mom), fixed_h_i) + section_total_real_hours(sec)
         inst_students_used[(iid, mom)] = inst_students_used.get((iid, mom), 0) + sec["expected_enrollment"]
         courses_per_inst.setdefault(iid, []).append(f"[M{mom}] {sec['program_code']} · {sec['section_id']} ({sec['course_name']})")
         programs_per_inst.setdefault(iid, set()).add(sec["program_name"])
