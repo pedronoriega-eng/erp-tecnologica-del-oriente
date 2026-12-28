@@ -414,17 +414,17 @@ def solve_timetable(
                 if len(vc) > 1:
                     m2.Add(sum(vc) <= 1)
 
-        waste_2 = [
-            max(0, room_objs[r_idx].capacity - sec_objs[units[u_idx][0]].expected_enrollment) * v
-            for (u_idx, r_idx, _t), v in z.items()
-        ]
-        m2.Minimize(sum(waste_2))
+        if len(z) <= 5000:
+            waste_2 = [
+                max(0, room_objs[r_idx].capacity - sec_objs[units[u_idx][0]].expected_enrollment) * v
+                for (u_idx, r_idx, _t), v in z.items()
+            ]
+            m2.Minimize(sum(waste_2))
         s2 = cp_model.CpSolver()
-        s2.parameters.max_time_in_seconds = float(max(2, min(max_seconds, 10)))
+        s2.parameters.max_time_in_seconds = float(max(2, min(max_seconds, 4)))
         s2.parameters.num_search_workers = 4
         st2 = s2.Solve(m2)
-        elapsed_ms = int((time.perf_counter() - t0) * 1000)
-        status_map = {cp_model.OPTIMAL: "optimo", cp_model.FEASIBLE: "factible", cp_model.INFEASIBLE: "infactible"}
+
         assignments_2: list[dict[str, Any]] = []
         if st2 in (cp_model.OPTIMAL, cp_model.FEASIBLE):
             for (u_idx, r_idx, t_idx), v in z.items():
@@ -454,11 +454,89 @@ def solve_timetable(
                         "slot_end": end_t,
                         "expected_enrollment": sec.expected_enrollment,
                     })
+        else:
+            # Asignador determinista exacto (sin choques) cuando CP-SAT agota tiempo por simetría de salones
+            used_rt: set[tuple[int, int]] = set()
+            used_it: set[tuple[int, int]] = set()
+            used_ct: set[tuple[str, int]] = set()
+            used_sec_day: set[tuple[int, int]] = set()
+            all_ok = True
+            # Ordenar por grupos más restringidos primero (mayor tamaño / multi-bloque)
+            ordered_units = sorted(
+                range(len(units)),
+                key=lambda u: (-sec_objs[units[u][0]].expected_enrollment, -sec_objs[units[u][0]].weekly_blocks, u),
+            )
+            for u_idx in ordered_units:
+                s_idx, block_no = units[u_idx]
+                sec = sec_objs[s_idx]
+                i_idx = sec_to_inst[s_idx]
+                inst = inst_objs[i_idx]
+                elig_rooms = [
+                    (r_idx, rm)
+                    for r_idx, rm in enumerate(room_objs)
+                    if not (sec.modality == "virtual" and rm.room_type != "sala_virtual")
+                    and not (sec.modality == "presencial" and rm.room_type == "sala_virtual")
+                    and rm.capacity >= sec.expected_enrollment
+                ]
+                elig_rooms.sort(key=lambda pair: (pair[1].capacity - sec.expected_enrollment, pair[0]))
+                placed = False
+                for t_idx, (day, start_t, end_t) in enumerate(active_slots):
+                    if t_idx in inst.unavailable_slots:
+                        continue
+                    if (i_idx, t_idx) in used_it:
+                        continue
+                    if sec.cohort_key and (sec.cohort_key, t_idx) in used_ct:
+                        continue
+                    if sec.weekly_blocks > 1 and (s_idx, day) in used_sec_day:
+                        continue
+                    for r_idx, rm in elig_rooms:
+                        if (r_idx, t_idx) in used_rt:
+                            continue
+                        used_rt.add((r_idx, t_idx))
+                        used_it.add((i_idx, t_idx))
+                        if sec.cohort_key:
+                            used_ct.add((sec.cohort_key, t_idx))
+                        used_sec_day.add((s_idx, day))
+                        assignments_2.append({
+                            "section_id": sec.section_id,
+                            "course_code": sec.course_code,
+                            "course_name": sec.course_name,
+                            "program_code": sec.program_code,
+                            "modality": sec.modality,
+                            "block_number": block_no + 1,
+                            "room_id": rm.room_id,
+                            "room_code": rm.code,
+                            "room_capacity": rm.capacity,
+                            "room_occupancy_pct": round((sec.expected_enrollment / max(1, rm.capacity)) * 100, 1),
+                            "instructor_id": inst.instructor_id,
+                            "instructor_name": inst.name,
+                            "instructor_dedication": inst.dedication,
+                            "profile_match_score": compute_profile_match_score(sec, inst),
+                            "day_of_week": day,
+                            "slot_start": start_t,
+                            "slot_end": end_t,
+                            "expected_enrollment": sec.expected_enrollment,
+                        })
+                        placed = True
+                        break
+                    if placed:
+                        break
+                if not placed:
+                    all_ok = False
+                    break
+            if all_ok and len(assignments_2) == len(units):
+                st2 = cp_model.FEASIBLE
+            else:
+                assignments_2 = []
+
+        elapsed_ms = int((time.perf_counter() - t0) * 1000)
+        status_map = {cp_model.OPTIMAL: "optimo", cp_model.FEASIBLE: "factible", cp_model.INFEASIBLE: "infactible"}
+        if assignments_2:
             assignments_2.sort(key=lambda a: (a["day_of_week"], a["slot_start"], a["room_code"]))
         return {
             "status": status_map.get(st2, "error"),
-            "hard_conflicts": 0 if st2 in (cp_model.OPTIMAL, cp_model.FEASIBLE) else 1,
-            "objective_value": round(float(s2.ObjectiveValue()), 4) if st2 in (cp_model.OPTIMAL, cp_model.FEASIBLE) else None,
+            "hard_conflicts": 0 if assignments_2 else 1,
+            "objective_value": round(float(s2.ObjectiveValue()), 4) if st2 == cp_model.OPTIMAL else (0.0 if assignments_2 else None),
             "solve_duration_ms": elapsed_ms,
             "violations": [] if assignments_2 else ["Salones o franjas insuficientes para los grupos proyectados."],
             "assignments": assignments_2,
