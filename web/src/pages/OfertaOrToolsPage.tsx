@@ -52,6 +52,9 @@ interface ProjectedAssignment {
   section_id: string
   course_code: string
   course_name: string
+  credits?: number
+  class_minutes_week?: number
+  density_verdict?: string
   day_of_week: number
   slot_start: string
   slot_end: string
@@ -72,10 +75,19 @@ interface InstructorProjectionRow {
   academic_level: string
   real_sector_years: number
   academic_years: number
+  contract_hours_week?: number
   groups_assigned: number
+  class_minutes_week?: number
   direct_hours_week: number
+  prep_hours_week?: number
+  evaluation_hours_week?: number
+  friday_hours_week?: number
   research_hours_week: number
   extension_hours_week: number
+  total_real_hours_week?: number
+  total_academic_hours_week?: number
+  contract_usage_pct?: number
+  balance_verdict?: string
   students_block: number
   avg_profile_match: number
   semester_cost_cop: number
@@ -181,23 +193,92 @@ export function OfertaOrToolsPage() {
     const wb = XLSX.utils.book_new()
     const paramsSheet = XLSX.utils.json_to_sheet([
       {
-        program_code: programCode,
-        modality,
-        tuition_per_student_cop: tuitionCop,
-        max_faculty_cost_ratio_pct: maxCostRatio,
-        max_group_size: maxGroupSize,
+        Codigo_Programa: programCode,
+        Modalidad: modality === 'presencial' ? 'Presencial' : 'Virtual',
+        Matricula_Promedio_COP: tuitionCop,
+        Techo_Costo_Docente_Pct: maxCostRatio,
+        Tope_Maximo_Grupo: maxGroupSize,
+        Duracion_Momento_Semanas: 8,
+        Factor_Hora_Real_a_Academica_45min: 1.3333,
+        Minutos_Clase_Presencial_Por_Credito: 45,
+        Minutos_Evaluacion_Por_Entrega_Virtual: 5.26,
+        Tareas_Manuales_Estandar: 4,
       },
     ])
-    const coursesSheet = XLSX.utils.json_to_sheet(courses)
-    const roomsSheet = XLSX.utils.json_to_sheet(rooms)
-    const instSheet = XLSX.utils.json_to_sheet(instructors)
+    const coursesSheet = XLSX.utils.json_to_sheet(
+      courses.map((c) => ({
+        Codigo_Asignatura: c.course_code,
+        Nombre_Asignatura: c.course_name,
+        Area_Conocimiento: c.knowledge_area,
+        Creditos: c.credits,
+        Minutos_Clase_Presencial: c.credits * 45,
+        Estudiantes_Proyectados: c.projected_students,
+        Semestre: c.semester,
+        Tareas_Manuales_Periodo: 4,
+      })),
+    )
+    const roomsSheet = XLSX.utils.json_to_sheet(
+      rooms.map((r) => ({
+        Codigo_Salon: r.room_id,
+        Nombre_Salon: r.code,
+        Tipo_Espacio:
+          r.room_type === 'laboratorio'
+            ? 'Laboratorio'
+            : r.room_type === 'auditorio'
+              ? 'Auditorio'
+              : r.room_type === 'sala_virtual'
+                ? 'Sala Virtual'
+                : 'Aula',
+        Capacidad_Maxima: r.capacity,
+      })),
+    )
+    const instSheet = XLSX.utils.json_to_sheet(
+      instructors.map((i) => ({
+        Codigo_Perfil: i.instructor_id,
+        Perfil_Docente: i.name,
+        Tipo_Vinculacion:
+          i.dedication === 'TC'
+            ? 'Tiempo Completo'
+            : i.dedication === 'MT'
+              ? 'Medio Tiempo'
+              : 'Prestación de Servicios',
+        Nivel_Formacion: i.academic_level === 'Magister' ? 'Magíster' : i.academic_level,
+        Area_Profesional: i.specialty_area,
+        Anios_Sector_Real: i.real_sector_years,
+        Anios_Experiencia_Academica: i.academic_years,
+        Funcion_Sustantiva_Inv_Ext: i.with_substantive_function ? 'Sí' : 'No',
+        Costo_Hora_COP: i.hourly_cost_cop,
+      })),
+    )
+    const invCatalogSheet = XLSX.utils.json_to_sheet([
+      { Tipologia_Investigacion: 'Artículo científico en revista indexada (Scopus / WoS / Publindex)', Horas_Semanales_Sugeridas: 6 },
+      { Tipologia_Investigacion: 'Dirección y coordinación de semillero de investigación', Horas_Semanales_Sugeridas: 4 },
+      { Tipologia_Investigacion: 'Proyecto de investigación aplicada o innovación tecnológica interna', Horas_Semanales_Sugeridas: 6 },
+      { Tipologia_Investigacion: 'Capítulo de libro resultado de investigación o libro docente', Horas_Semanales_Sugeridas: 4 },
+      { Tipologia_Investigacion: 'Ponencia científica en congreso nacional o internacional', Horas_Semanales_Sugeridas: 2 },
+      { Tipologia_Investigacion: 'Dirección o asesoría de trabajos de grado y opción de grado', Horas_Semanales_Sugeridas: 4 },
+      { Tipologia_Investigacion: 'Evaluación de pares académicos, comité editorial o propiedad intelectual', Horas_Semanales_Sugeridas: 2 },
+    ])
+    const extCatalogSheet = XLSX.utils.json_to_sheet([
+      { Tipologia_Proyeccion_Social: 'Consultorio jurídico, contable o empresarial', Horas_Semanales_Sugeridas: 6 },
+      { Tipologia_Proyeccion_Social: 'Diseño y dictado de educación continuada (diplomado o curso abierto)', Horas_Semanales_Sugeridas: 4 },
+      { Tipologia_Proyeccion_Social: 'Proyecto de impacto comunitario o responsabilidad social territorial', Horas_Semanales_Sugeridas: 4 },
+      { Tipologia_Proyeccion_Social: 'Acompañamiento a prácticas sociales o intervención con comunidades', Horas_Semanales_Sugeridas: 4 },
+      { Tipologia_Proyeccion_Social: 'Convenio de transferencia de conocimiento o asesoría empresarial', Horas_Semanales_Sugeridas: 4 },
+      { Tipologia_Proyeccion_Social: 'Programa de seguimiento, mentoría o actualización a egresados', Horas_Semanales_Sugeridas: 2 },
+      { Tipologia_Proyeccion_Social: 'Cátedra abierta, foro ciudadano o evento de extensión universitaria', Horas_Semanales_Sugeridas: 2 },
+    ])
 
-    XLSX.utils.book_append_sheet(wb, paramsSheet, 'Parametros')
-    XLSX.utils.book_append_sheet(wb, coursesSheet, 'Asignaturas')
-    XLSX.utils.book_append_sheet(wb, roomsSheet, 'Salones')
-    XLSX.utils.book_append_sheet(wb, instSheet, 'Docentes')
+    XLSX.utils.book_append_sheet(wb, paramsSheet, '1_Parametros_Ingenieria')
+    XLSX.utils.book_append_sheet(wb, coursesSheet, '2_Asignaturas_Demanda')
+    XLSX.utils.book_append_sheet(wb, roomsSheet, '3_Salones_Capacidad')
+    XLSX.utils.book_append_sheet(wb, instSheet, '4_Perfiles_Docentes')
+    XLSX.utils.book_append_sheet(wb, invCatalogSheet, '5_Investigacion_Entregables')
+    XLSX.utils.book_append_sheet(wb, extCatalogSheet, '6_Proyeccion_Social_Entreg')
     XLSX.writeFile(wb, `Plantilla_Oferta_${programCode || 'ERP_TO'}.xlsx`)
-    setExcelNotice('Plantilla Excel descargada con 4 hojas (Parametros, Asignaturas, Salones y Docentes).')
+    setExcelNotice(
+      'Plantilla Excel 100 % en español descargada (6 hojas alineadas al modelo de Ingeniería de Tiempos: 45/90/135 min presencial y 5,26 min/entrega virtual).',
+    )
   }
 
   const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -212,29 +293,37 @@ export function OfertaOrToolsPage() {
       let loadedRooms = rooms.length
       let loadedInsts = instructors.length
 
-      if (wb.Sheets['Parametros']) {
-        const pRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets['Parametros'])
+      const pSheet = wb.Sheets['1_Parametros_Ingenieria'] ?? wb.Sheets['Parametros']
+      if (pSheet) {
+        const pRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(pSheet)
         if (pRows.length > 0) {
           const p = pRows[0]
-          if (p.program_code) setProgramCode(String(p.program_code))
-          if (p.modality === 'presencial' || p.modality === 'virtual') setModality(p.modality)
-          if (p.tuition_per_student_cop) setTuitionCop(Number(p.tuition_per_student_cop))
-          if (p.max_faculty_cost_ratio_pct) setMaxCostRatio(Number(p.max_faculty_cost_ratio_pct))
-          if (p.max_group_size) setMaxGroupSize(Math.min(70, Math.max(10, Number(p.max_group_size))))
+          const pCode = p.Codigo_Programa ?? p.program_code
+          if (pCode) setProgramCode(String(pCode))
+          const rawMod = String(p.Modalidad ?? p.modality ?? '').toLowerCase()
+          if (rawMod.includes('virt')) setModality('virtual')
+          else if (rawMod.includes('pres')) setModality('presencial')
+          const rawTuit = p.Matricula_Promedio_COP ?? p.tuition_per_student_cop
+          if (rawTuit) setTuitionCop(Number(rawTuit))
+          const rawRatio = p.Techo_Costo_Docente_Pct ?? p.max_faculty_cost_ratio_pct
+          if (rawRatio) setMaxCostRatio(Number(rawRatio))
+          const rawGrp = p.Tope_Maximo_Grupo ?? p.max_group_size
+          if (rawGrp) setMaxGroupSize(Math.min(70, Math.max(10, Number(rawGrp))))
         }
       }
 
-      if (wb.Sheets['Asignaturas']) {
-        const cRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets['Asignaturas'])
+      const cSheet = wb.Sheets['2_Asignaturas_Demanda'] ?? wb.Sheets['Asignaturas']
+      if (cSheet) {
+        const cRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(cSheet)
         const parsedCourses: CourseInputRow[] = cRows
-          .filter((r) => r.course_code || r.course_name)
+          .filter((r) => r.Codigo_Asignatura || r.Nombre_Asignatura || r.course_code || r.course_name)
           .map((r, i) => ({
-            course_code: String(r.course_code ?? `ASG-${i + 101}`),
-            course_name: String(r.course_name ?? r.course_code ?? `Asignatura ${i + 1}`),
-            knowledge_area: String(r.knowledge_area ?? 'General'),
-            credits: Math.max(1, Number(r.credits ?? 3)),
-            projected_students: Math.max(1, Number(r.projected_students ?? 30)),
-            semester: String(r.semester ?? 'S1'),
+            course_code: String(r.Codigo_Asignatura ?? r.course_code ?? `ASG-${i + 101}`),
+            course_name: String(r.Nombre_Asignatura ?? r.course_name ?? r.Codigo_Asignatura ?? `Asignatura ${i + 1}`),
+            knowledge_area: String(r.Area_Conocimiento ?? r.knowledge_area ?? 'General'),
+            credits: Math.max(1, Number(r.Creditos ?? r.credits ?? 3)),
+            projected_students: Math.max(1, Number(r.Estudiantes_Proyectados ?? r.projected_students ?? 30)),
+            semester: String(r.Semestre ?? r.semester ?? 'S1'),
           }))
         if (parsedCourses.length > 0) {
           setCourses(parsedCourses)
@@ -242,21 +331,25 @@ export function OfertaOrToolsPage() {
         }
       }
 
-      if (wb.Sheets['Salones']) {
-        const rRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets['Salones'])
+      const rSheet = wb.Sheets['3_Salones_Capacidad'] ?? wb.Sheets['Salones']
+      if (rSheet) {
+        const rRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(rSheet)
         const parsedRooms: RoomInputRow[] = rRows
-          .filter((r) => r.code || r.room_id)
+          .filter((r) => r.Nombre_Salon || r.Codigo_Salon || r.code || r.room_id)
           .map((r, i) => {
-            const rawType = String(r.room_type ?? 'aula').toLowerCase()
-            const room_type: RoomInputRow['room_type'] =
-              rawType === 'laboratorio' || rawType === 'auditorio' || rawType === 'sala_virtual'
-                ? rawType
-                : 'aula'
+            const rawType = String(r.Tipo_Espacio ?? r.room_type ?? 'aula').toLowerCase()
+            const room_type: RoomInputRow['room_type'] = rawType.includes('lab')
+              ? 'laboratorio'
+              : rawType.includes('aud')
+                ? 'auditorio'
+                : rawType.includes('virt')
+                  ? 'sala_virtual'
+                  : 'aula'
             return {
-              room_id: String(r.room_id ?? r.code ?? `AULA-${i + 1}`),
-              code: String(r.code ?? r.room_id ?? `Aula ${i + 1}`),
+              room_id: String(r.Codigo_Salon ?? r.room_id ?? r.Nombre_Salon ?? `AULA-${i + 1}`),
+              code: String(r.Nombre_Salon ?? r.code ?? r.Codigo_Salon ?? `Aula ${i + 1}`),
               room_type,
-              capacity: Math.max(5, Number(r.capacity ?? 40)),
+              capacity: Math.max(5, Number(r.Capacidad_Maxima ?? r.capacity ?? 40)),
             }
           })
         if (parsedRooms.length > 0) {
@@ -265,36 +358,40 @@ export function OfertaOrToolsPage() {
         }
       }
 
-      if (wb.Sheets['Docentes']) {
-        const iRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(wb.Sheets['Docentes'])
+      const iSheet = wb.Sheets['4_Perfiles_Docentes'] ?? wb.Sheets['Docentes']
+      if (iSheet) {
+        const iRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(iSheet)
         const parsedInsts: InstructorInputRow[] = iRows
-          .filter((r) => r.name || r.instructor_id)
+          .filter((r) => r.Perfil_Docente || r.Codigo_Perfil || r.name || r.instructor_id)
           .map((r, i) => {
-            const rawDed = String(r.dedication ?? 'MT')
+            const rawDed = String(r.Tipo_Vinculacion ?? r.dedication ?? 'MT').toLowerCase()
             const dedication: InstructorInputRow['dedication'] =
-              rawDed.toUpperCase() === 'TC' ? 'TC' : rawDed.toUpperCase() === 'MT' ? 'MT' : 'catedra'
-            const rawLvl = String(r.academic_level ?? 'Magister')
-            const academic_level: InstructorInputRow['academic_level'] =
-              rawLvl.toLowerCase().includes('doc')
-                ? 'Doctor'
-                : rawLvl.toLowerCase().includes('esp')
-                  ? 'Especialista'
-                  : 'Magister'
-            const rawSub = r.with_substantive_function
+              rawDed.includes('completo') || rawDed === 'tc'
+                ? 'TC'
+                : rawDed.includes('medio') || rawDed === 'mt'
+                  ? 'MT'
+                  : 'catedra'
+            const rawLvl = String(r.Nivel_Formacion ?? r.academic_level ?? 'Magister').toLowerCase()
+            const academic_level: InstructorInputRow['academic_level'] = rawLvl.includes('doc')
+              ? 'Doctor'
+              : rawLvl.includes('esp')
+                ? 'Especialista'
+                : 'Magister'
+            const rawSub = r.Funcion_Sustantiva_Inv_Ext ?? r.with_substantive_function
             const withSub =
               typeof rawSub === 'boolean'
                 ? rawSub
-                : !['false', '0', 'no', 'n'].includes(String(rawSub ?? 'true').toLowerCase())
+                : !['false', '0', 'no', 'n'].includes(String(rawSub ?? 'sí').toLowerCase())
             return {
-              instructor_id: String(r.instructor_id ?? `DOC-${i + 1}`),
-              name: String(r.name ?? `Docente ${i + 1}`),
+              instructor_id: String(r.Codigo_Perfil ?? r.instructor_id ?? `DOC-${i + 1}`),
+              name: String(r.Perfil_Docente ?? r.name ?? `Perfil Docente ${i + 1}`),
               dedication,
               academic_level,
-              specialty_area: String(r.specialty_area ?? 'General'),
-              real_sector_years: Math.max(0, Number(r.real_sector_years ?? 3)),
-              academic_years: Math.max(0, Number(r.academic_years ?? 2)),
+              specialty_area: String(r.Area_Profesional ?? r.specialty_area ?? 'General'),
+              real_sector_years: Math.max(0, Number(r.Anios_Sector_Real ?? r.real_sector_years ?? 3)),
+              academic_years: Math.max(0, Number(r.Anios_Experiencia_Academica ?? r.academic_years ?? 2)),
               with_substantive_function: withSub,
-              hourly_cost_cop: Math.max(10000, Number(r.hourly_cost_cop ?? 62000)),
+              hourly_cost_cop: Math.max(10000, Number(r.Costo_Hora_COP ?? r.hourly_cost_cop ?? 62000)),
             }
           })
         if (parsedInsts.length > 0) {
@@ -307,7 +404,7 @@ export function OfertaOrToolsPage() {
         `Archivo "${file.name}" cargado en el ERP: ${loadedCourses} asignaturas, ${loadedRooms} salones y ${loadedInsts} perfiles docentes. Haz clic en "Proyectar Oferta Balanceada" para calcular y guardar.`,
       )
     } catch {
-      setError('No se pudo leer el archivo Excel. Usa la plantilla oficial (.xlsx) con las hojas Parametros, Asignaturas, Salones y Docentes.')
+      setError('No se pudo leer el archivo Excel. Usa la plantilla oficial (.xlsx) en español descargada desde esta pantalla.')
     } finally {
       if (fileInputRef.current) fileInputRef.current.value = ''
     }
@@ -316,29 +413,76 @@ export function OfertaOrToolsPage() {
   const handleExportResultExcel = () => {
     if (!result) return
     const wb = XLSX.utils.book_new()
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([result.financial_summary]), 'Resumen_Financiero')
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.json_to_sheet([
+        {
+          Estudiantes_Cohorte_Estimada: result.financial_summary.estimated_cohort_students,
+          Ingresos_Proyectados_COP: result.financial_summary.projected_revenue_cop,
+          Costo_Docente_Semestral_COP: result.financial_summary.projected_faculty_cost_cop,
+          Margen_Neto_Academico_COP: result.financial_summary.net_academic_margin_cop,
+          Relacion_Costo_Ingreso_Pct: result.financial_summary.faculty_cost_ratio_pct,
+          Techo_Financiero_Pct: result.financial_summary.max_faculty_cost_ratio_pct,
+          Ocupacion_Promedio_Salones_Pct: result.financial_summary.avg_room_occupancy_pct,
+          Semaforo_Financiero: result.financial_summary.financial_semaphore,
+          Recomendacion: result.financial_summary.recommendation,
+        },
+      ]),
+      '1_Resumen_Financiero',
+    )
     XLSX.utils.book_append_sheet(
       wb,
       XLSX.utils.json_to_sheet(
         result.assignments.map((a) => ({
           Grupo: a.section_id,
-          Codigo: a.course_code,
+          Codigo_Asignatura: a.course_code,
           Asignatura: a.course_name,
+          Creditos: a.credits ?? 3,
+          Minutos_Clase_Semana: a.class_minutes_week ?? 135,
           Dia: DAYS[a.day_of_week] ?? a.day_of_week,
-          Inicio: a.slot_start,
-          Fin: a.slot_end,
+          Hora_Inicio: a.slot_start,
+          Hora_Fin: a.slot_end,
           Salon: a.room_code,
           Estudiantes: a.expected_enrollment,
-          Capacidad: a.room_capacity,
+          Capacidad_Salon: a.room_capacity,
           Ocupacion_Pct: a.room_occupancy_pct,
-          Docente: a.instructor_name,
-          Contrato: a.instructor_dedication,
-          Afinidad_Perfil: a.profile_match_score,
+          Dictamen_Densidad: a.density_verdict ?? '',
+          Perfil_Docente: a.instructor_name,
+          Vinculacion: a.instructor_dedication,
+          Afinidad_Perfil_100: a.profile_match_score,
         })),
       ),
-      'Horarios_y_Salones',
+      '2_Horarios_y_Salones',
     )
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(result.instructor_summary), 'Carga_Docente')
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.json_to_sheet(
+        result.instructor_summary.map((ins) => ({
+          Codigo_Perfil: ins.instructor_id,
+          Perfil_Docente: ins.name,
+          Vinculacion: ins.dedication,
+          Formacion: ins.academic_level,
+          Area_Profesional: ins.specialty_area,
+          Anios_Sector_Real: ins.real_sector_years,
+          Anios_Academicos: ins.academic_years,
+          Grupos: ins.groups_assigned,
+          Estudiantes: ins.students_block,
+          Minutos_Clase_Semanal: ins.class_minutes_week ?? 0,
+          Horas_Reales_Clase_Sem: ins.direct_hours_week,
+          Horas_Preparacion_Sem: ins.prep_hours_week ?? 0,
+          Horas_Evaluacion_Retro_Sem: ins.evaluation_hours_week ?? 0,
+          Horas_Reunion_Viernes_Sem: ins.friday_hours_week ?? 1,
+          Horas_Investigacion_Sem: ins.research_hours_week,
+          Horas_Proyeccion_Social_Sem: ins.extension_hours_week,
+          Total_Horas_Reales_60min_Sem: ins.total_real_hours_week ?? 0,
+          Total_Horas_Academicas_45min_Sem: ins.total_academic_hours_week ?? 0,
+          Uso_Contrato_Pct: ins.contract_usage_pct ?? 0,
+          Dictamen_Balanceo: ins.balance_verdict ?? '',
+          Costo_Semestral_COP: ins.semester_cost_cop,
+        })),
+      ),
+      '3_Balance_Carga_Docente',
+    )
     XLSX.writeFile(wb, `Oferta_Proyectada_${programCode || 'ERP_TO'}.xlsx`)
   }
 
@@ -994,21 +1138,24 @@ export function OfertaOrToolsPage() {
                 </div>
               </section>
 
-              {/* Balance de carga docente por funciones sustantivas */}
+              {/* Balance de carga docente por funciones sustantivas e ingeniería de tiempos */}
               <section className="rounded-xl border border-slate-200 bg-white p-5">
-                <h3 className="font-display text-base font-bold text-[#0f172a] mb-3">
-                  Balance de Carga Docente (Docencia · Investigación · Proyección Social) y Costo Semestral
+                <h3 className="font-display text-base font-bold text-[#0f172a] mb-1">
+                  Balance de Carga Docente e Ingeniería de Tiempos (Presencial: 45/90/135 min · Virtual: 5,26 min/entrega)
                 </h3>
+                <p className="text-xs text-[#475569] mb-3">
+                  Conversión oficial 60 min reales = 1,3333 horas académicas (45 min) · Incluye preparación, evaluación 100 % entregas, reuniones de viernes, Investigación y Proyección Social.
+                </p>
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-200 text-[#475569]">
                         <th className="py-2 pr-3">Docente / Perfil</th>
-                        <th className="py-2 pr-3">Experiencia (Real / Acad.)</th>
-                        <th className="py-2 pr-3">Grupos / Est.</th>
-                        <th className="py-2 pr-3">Docencia</th>
-                        <th className="py-2 pr-3">Investigación</th>
-                        <th className="py-2 pr-3">Extensión</th>
+                        <th className="py-2 pr-3">Clase (min / h real)</th>
+                        <th className="py-2 pr-3">Prep. + Eval.</th>
+                        <th className="py-2 pr-3">Inv. / Proy. Soc.</th>
+                        <th className="py-2 pr-3">Total (60m / 45m)</th>
+                        <th className="py-2 pr-3">Uso Contrato</th>
                         <th className="py-2 text-right">Costo Semestral</th>
                       </tr>
                     </thead>
@@ -1018,18 +1165,26 @@ export function OfertaOrToolsPage() {
                           <td className="py-2 pr-3">
                             <p className="font-semibold text-[#0f172a]">{ins.name}</p>
                             <p className="text-[11px] text-[#475569]">
-                              {ins.dedication} · {ins.academic_level} · {ins.specialty_area}
+                              {ins.dedication} · {ins.academic_level} · {ins.real_sector_years}a real / {ins.academic_years}a acad.
                             </p>
                           </td>
+                          <td className="py-2 pr-3 tabular-nums">
+                            <strong>{ins.class_minutes_week ?? 0} min</strong> ({ins.direct_hours_week} h/sem)
+                          </td>
                           <td className="py-2 pr-3 tabular-nums text-[#475569]">
-                            {ins.real_sector_years} años real / {ins.academic_years} años acad.
+                            {ins.prep_hours_week ?? 0} h + {ins.evaluation_hours_week ?? 0} h
                           </td>
                           <td className="py-2 pr-3 tabular-nums">
-                            {ins.groups_assigned} gr. / {ins.students_block} est.
+                            <span className="text-[#047857]">{ins.research_hours_week} h</span> /{' '}
+                            <span className="text-[#8a5100]">{ins.extension_hours_week} h</span>
                           </td>
-                          <td className="py-2 pr-3 font-semibold tabular-nums">{ins.direct_hours_week} h/sem</td>
-                          <td className="py-2 pr-3 text-[#047857] tabular-nums">{ins.research_hours_week} h/sem</td>
-                          <td className="py-2 pr-3 text-[#8a5100] tabular-nums">{ins.extension_hours_week} h/sem</td>
+                          <td className="py-2 pr-3 tabular-nums">
+                            <strong>{ins.total_real_hours_week ?? 0} h</strong> / {ins.total_academic_hours_week ?? 0} h ac.
+                          </td>
+                          <td className="py-2 pr-3">
+                            <span className="font-mono font-bold text-[#0f172a]">{ins.contract_usage_pct ?? 0}%</span>
+                            <p className="text-[10px] text-[#475569]">{ins.balance_verdict}</p>
+                          </td>
                           <td className="py-2 text-right font-mono font-semibold text-[#0f172a]">
                             {fmtCOP(ins.semester_cost_cop)}
                           </td>

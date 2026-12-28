@@ -467,9 +467,23 @@ def project_academic_offer(
     max_faculty_cost_ratio_pct: float = 35.0,
     max_group_size: int = 70,
     max_seconds: int = 15,
+    period_weeks: int = 8,
 ) -> dict[str, Any]:
-    """Proyecta automáticamente grupos, salones, asignación docente por perfil y balance financiero."""
+    """Proyecta grupos, salones, perfiles docentes, ingeniería de tiempos y balance financiero.
+
+    Reglas de Ingeniería de Tiempos (Tecnológica del Oriente):
+    - Conversión hora real (60 min) -> hora académica (45 min): factor 60/45 = 1.3333.
+    - Modalidad Presencial: 1 crédito = 45 min/sem (0.75 h reales), 2 cr = 90 min (1.50 h),
+      3 cr = 135 min (2.25 h), etc. (créditos * 45 min).
+    - Modalidad Virtual: 1.0 h sincrónica/sem + 1.0 h preparación/sem + evaluación 100% entregas
+      (3.02 min lectura + 2.24 min retroalimentación = 5.26 min/entrega × tareas × estudiantes)
+      + 1.0 h/sem reuniones institucionales de viernes por perfil.
+    - Proporción de funciones sustantivas (Investigación y Proyección Social) conservada en ambas modalidades.
+    """
     import math
+
+    FACTOR_HORA_ACADEMICA = 60.0 / 45.0  # 1.3333
+    MIN_POR_ENTREGA = 5.26  # 3.02 lectura + 2.24 retroalimentación Moodle
 
     mod = modality.lower().strip()
     eligible_rooms = [
@@ -491,22 +505,35 @@ def project_academic_offer(
 
     max_room_cap = min(max_group_size, max(int(r["capacity"]) for r in eligible_rooms))
 
-    # 1) Auto-división de grupos respetando aforo presencial y tope de 70 estudiantes
+    # 1) Auto-división de grupos respetando aforo presencial y tope institucional
     projected_sections: list[dict[str, Any]] = []
+    sec_meta_map: dict[str, dict[str, Any]] = {}
     total_unique_students_est = 0
     for c in courses:
         demand = max(1, int(c.get("projected_students", 1)))
         total_unique_students_est = max(total_unique_students_est, demand)
         credits = max(1, int(c.get("credits", 3)))
-        # Presencial 1:2 => bloques de 2h proporcionales a créditos (ej. 3 cr -> 2 bloques = 4h/sem en 8 sem)
-        weekly_blocks = max(1, min(3, math.ceil(credits / 2))) if mod == "presencial" else 1
+        manual_tasks = max(1, int(c.get("manual_tasks", 4)))
+        sync_hours = float(c.get("sync_hours_week", 1.0))
+        class_minutes_week = credits * 45 if mod == "presencial" else int(round(sync_hours * 60))
+        # Bloques en el solver para evitar choques de salón/docente
+        weekly_blocks = max(1, min(3, math.ceil(class_minutes_week / 90))) if mod == "presencial" else 1
         num_groups = math.ceil(demand / max_room_cap)
         base_size = demand // num_groups
         rem = demand % num_groups
         for g in range(num_groups):
             grp_size = base_size + (1 if g < rem else 0)
             sec_id = f"{c['course_code']}-G{g + 1}"
-            projected_sections.append({
+            density_label = (
+                "Sobrepoblada (>65) — desdoblar"
+                if grp_size > 65
+                else "Alta densidad (49 a 65)"
+                if grp_size >= 49
+                else "Óptimo internacional (26 a 48)"
+                if grp_size >= 26
+                else "Baja densidad (<26)"
+            )
+            sec_dict = {
                 "section_id": sec_id,
                 "course_code": c["course_code"],
                 "course_name": c.get("course_name", c["course_code"]),
@@ -517,7 +544,15 @@ def project_academic_offer(
                 "cohort_key": str(c.get("semester", f"{program_code}-S1")),
                 "knowledge_area": str(c.get("knowledge_area", "")),
                 "credits": credits,
-            })
+            }
+            projected_sections.append(sec_dict)
+            sec_meta_map[sec_id] = {
+                "credits": credits,
+                "class_minutes_week": class_minutes_week,
+                "manual_tasks": manual_tasks,
+                "sync_hours_week": sync_hours,
+                "density_verdict": density_label,
+            }
 
     # 2) Optimizar con OR-Tools CP-SAT
     solved = solve_timetable(
@@ -528,7 +563,14 @@ def project_academic_offer(
         max_group_size=max_group_size,
     )
 
-    # 3) Consolidar carga por docente (docencia / investigación / extensión) y costos financieros (16 semanas)
+    # Enriquecer cada asignación con minutos de clase y dictamen pedagógico de densidad
+    for a in solved.get("assignments", []):
+        sm = sec_meta_map.get(a["section_id"], {})
+        a["credits"] = sm.get("credits", 3)
+        a["class_minutes_week"] = sm.get("class_minutes_week", 135 if mod == "presencial" else 60)
+        a["density_verdict"] = sm.get("density_verdict", "Óptimo internacional (26 a 48)")
+
+    # 3) Consolidar carga por docente con Ingeniería de Tiempos (hora real 60 min y académica 45 min)
     inst_map = {str(i["instructor_id"]): i for i in instructors}
     inst_acc: dict[str, dict[str, Any]] = {}
     seen_sections_per_inst: dict[str, set[str]] = {}
@@ -541,7 +583,14 @@ def project_academic_offer(
             ded = ded if ded in ("TC", "MT") else "catedra"
             rule = WORKLOAD_RULES[ded]
             with_sub = bool(meta.get("with_substantive_function", True))
-            contract_h = rule["weekly_contract_hours"]
+            contract_h_week = rule["weekly_contract_hours"]
+            include_friday = bool(meta.get("include_friday_meetings", True))
+            res_h = float(meta["research_hours_week"]) if meta.get("research_hours_week") is not None else (
+                round(contract_h_week * 0.25, 2) if with_sub and ded != "catedra" else 0.0
+            )
+            ext_h = float(meta["extension_hours_week"]) if meta.get("extension_hours_week") is not None else (
+                round(contract_h_week * 0.10, 2) if with_sub and ded != "catedra" else 0.0
+            )
             inst_acc[iid] = {
                 "instructor_id": iid,
                 "name": meta.get("name", iid),
@@ -550,10 +599,19 @@ def project_academic_offer(
                 "academic_level": meta.get("academic_level", "Magister"),
                 "real_sector_years": int(meta.get("real_sector_years", 3)),
                 "academic_years": int(meta.get("academic_years", 2)),
+                "contract_hours_week": contract_h_week,
                 "groups_assigned": 0,
-                "direct_hours_week": 0,
-                "research_hours_week": round(contract_h * 0.25, 1) if with_sub and ded != "catedra" else 0.0,
-                "extension_hours_week": round(contract_h * 0.10, 1) if with_sub and ded != "catedra" else 0.0,
+                "class_minutes_week": 0,
+                "direct_hours_week": 0.0,
+                "prep_hours_week": 0.0,
+                "evaluation_hours_week": 0.0,
+                "friday_hours_week": 1.0 if include_friday else 0.0,
+                "research_hours_week": res_h,
+                "extension_hours_week": ext_h,
+                "total_real_hours_week": 0.0,
+                "total_academic_hours_week": 0.0,
+                "contract_usage_pct": 0.0,
+                "balance_verdict": "",
                 "students_block": 0,
                 "avg_profile_match": [],
                 "hourly_cost_cop": int(meta.get("hourly_cost_cop", 65000)),
@@ -561,21 +619,54 @@ def project_academic_offer(
             }
             seen_sections_per_inst[iid] = set()
 
-        inst_acc[iid]["direct_hours_week"] += 2  # cada bloque = 2 h/sem
         inst_acc[iid]["avg_profile_match"].append(a["profile_match_score"])
         if a["section_id"] not in seen_sections_per_inst[iid]:
             seen_sections_per_inst[iid].add(a["section_id"])
+            sm = sec_meta_map.get(a["section_id"], {})
+            est = int(a["expected_enrollment"])
+            tasks = int(sm.get("manual_tasks", 4))
+            mins_week = int(sm.get("class_minutes_week", 135 if mod == "presencial" else 60))
             inst_acc[iid]["groups_assigned"] += 1
-            inst_acc[iid]["students_block"] += a["expected_enrollment"]
+            inst_acc[iid]["students_block"] += est
+            inst_acc[iid]["class_minutes_week"] += mins_week
+            # Horas reales semanales de clase directa: Presencial = créditos*45/60; Virtual = sincrónico (1h)
+            inst_acc[iid]["direct_hours_week"] += round(mins_week / 60.0, 2)
+            # Preparación: 1.0 h real/sem por asignatura (según Hoja 1 Ingeniería de Tiempos)
+            inst_acc[iid]["prep_hours_week"] += 1.0
+            # Evaluación 100% entregas: (estudiantes * tareas * 5.26 min / 60) dividido en las semanas del momento
+            eval_h_period = (est * tasks * MIN_POR_ENTREGA) / 60.0
+            inst_acc[iid]["evaluation_hours_week"] += round(eval_h_period / max(1, period_weeks), 2)
 
     total_faculty_cost = 0
     instructor_summary: list[dict[str, Any]] = []
     for item in inst_acc.values():
         scores = item.pop("avg_profile_match")
         item["avg_profile_match"] = round(sum(scores) / max(1, len(scores)), 1)
-        # Costo semestral proporcional a las horas asignadas + funciones sustantivas en 16 semanas
-        total_weekly_billed = item["direct_hours_week"] + item["research_hours_week"] + item["extension_hours_week"]
-        sem_cost = int(total_weekly_billed * 16 * item["hourly_cost_cop"])
+        item["direct_hours_week"] = round(item["direct_hours_week"], 2)
+        item["prep_hours_week"] = round(item["prep_hours_week"], 2)
+        item["evaluation_hours_week"] = round(item["evaluation_hours_week"], 2)
+        total_real_wk = round(
+            item["direct_hours_week"]
+            + item["prep_hours_week"]
+            + item["evaluation_hours_week"]
+            + item["friday_hours_week"]
+            + item["research_hours_week"]
+            + item["extension_hours_week"],
+            2,
+        )
+        item["total_real_hours_week"] = total_real_wk
+        item["total_academic_hours_week"] = round(total_real_wk * FACTOR_HORA_ACADEMICA, 2)
+        usage = round((total_real_wk / max(1, item["contract_hours_week"])) * 100, 1)
+        item["contract_usage_pct"] = usage
+        item["balance_verdict"] = (
+            "SOBRECARGA CONTRACTUAL (>100%)"
+            if usage > 100.0
+            else "BALANCEADO ÓPTIMO (75% a 100%)"
+            if usage >= 75.0
+            else "CON HOLGURA (<75%)"
+        )
+        # Costo semestral (16 semanas) sobre horas reales asignadas
+        sem_cost = int(total_real_wk * 16 * item["hourly_cost_cop"])
         item["semester_cost_cop"] = sem_cost
         total_faculty_cost += sem_cost
         instructor_summary.append(item)
@@ -605,7 +696,7 @@ def project_academic_offer(
             "avg_room_occupancy_pct": avg_occ,
             "financial_semaphore": fin_semaphore,
             "recommendation": (
-                "Oferta financieramente equilibrada y ajustada a aforo y perfiles docentes."
+                "Oferta financieramente equilibrada y ajustada a aforo, ingeniería de tiempos y perfiles docentes."
                 if fin_semaphore == "verde"
                 else "El costo docente supera el techo financiero: considere consolidar grupos, ajustar franjas o combinar perfiles MT/Cátedra."
             ),
