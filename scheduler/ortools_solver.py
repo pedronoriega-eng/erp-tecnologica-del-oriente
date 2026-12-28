@@ -350,18 +350,22 @@ def solve_timetable(
                 sec_to_inst[s_idx] = i_idx
 
         # Etapa 2: Asignación exacta de (salón, franja) con cero choques de salón, docente y cohorte
+        # Poda inteligente: preseleccionar hasta los 8 salones más ajustados por aforo para cada sección (evita explosión combinatoria)
         m2 = cp_model.CpModel()
         z: dict[tuple[int, int, int], cp_model.IntVar] = {}
         for u_idx, (s_idx, _b) in enumerate(units):
             sec = sec_objs[s_idx]
             inst = inst_objs[sec_to_inst[s_idx]]
-            for r_idx, rm in enumerate(room_objs):
-                if sec.modality == "virtual" and rm.room_type != "sala_virtual":
-                    continue
-                if sec.modality == "presencial" and rm.room_type == "sala_virtual":
-                    continue
-                if rm.capacity < sec.expected_enrollment:
-                    continue
+            cand_rooms = [
+                (r_idx, rm)
+                for r_idx, rm in enumerate(room_objs)
+                if not (sec.modality == "virtual" and rm.room_type != "sala_virtual")
+                and not (sec.modality == "presencial" and rm.room_type == "sala_virtual")
+                and rm.capacity >= sec.expected_enrollment
+            ]
+            cand_rooms.sort(key=lambda pair: (pair[1].capacity - sec.expected_enrollment, pair[0]))
+            cand_rooms = cand_rooms[:8]
+            for r_idx, rm in cand_rooms:
                 for t_idx in range(len(active_slots)):
                     if t_idx in inst.unavailable_slots:
                         continue
