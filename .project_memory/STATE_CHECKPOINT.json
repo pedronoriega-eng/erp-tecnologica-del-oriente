@@ -1,41 +1,45 @@
 {
-  "fase_actual": "COMPLETED_READY_FOR_NEXT_ITERATION",
-  "estado": "SAVED_AND_SYNCED_TO_GITHUB",
-  "actividad_completada": "5.2 + Post-Fase-5 (Branding, GitHub, SIPOC, Organigrama IDC, Proyección OR-Tools y Carga en Cascada)",
-  "siguiente_actividad_exacta": "Opcional según usuario: (1) Enlace web público temporal con Cloudflare Tunnel o despliegue 24/7 en Supabase Free + Render + Vercel; (2) Nuevos ajustes funcionales solicitados.",
+  "fase_actual": "OPERACION_LOCAL_OFERTA_2027_1_AUDITADA",
+  "estado": "SAVED_AND_SYNCED_TO_GITHUB_SAFE_TO_SHUTDOWN",
+  "actividad_completada": "Integración completa de Oferta Académica 2027-1: 16 planes oficiales (619 asignaturas; Administración vigente 158 cr / 9 semestres / 62 asignaturas Tabla 12 & 20), 31 salones reales Sede A/B/C (Ocupación de salones 2026-2.xlsx), 53 docentes reales 2027-1 (nombres reales solo en local cerrado vía GET /api/v1/timetable/local-faculty), Momentos 1 y 2 (8 semanas), Lunes a Viernes estrictos (0 sábados), 3 cr = 2x135 min exactos, tope duro 20h MT / 40h TC (60 min), 12 dominios disciplinares estrictos, bloqueo de misma jornada por cohorte, plantillas separadas Coordinación vs Planeación y descarga consolidada 1 clic con 0 cruces.",
+  "siguiente_actividad_exacta": "Al retomar mañana: (1) doble clic en ABRIR_ERP_TO.bat para levantar Docker/PostgreSQL, FastAPI (:8000) y Vite (:5173); (2) revisar manualmente Oferta_Consolidada_TO_2027-1.xlsx descargado desde /oferta y validar ajustes finos solicitados por el usuario sin alterar ninguna regla aprobada.",
   "repositorio_github": "https://github.com/pedronoriega-eng/erp-tecnologica-del-oriente (rama main, privado)",
-  "ultimo_commit_base": "b396f61",
+  "ultimo_commit_codigo": "807a21f",
   "esquema_bd_version": "1.1.0",
   "esquema_bd_sha256": "e19e258bb52182d4ad803922120337c6dfdeeff0dbfa351e0e2c0f412c933a7d",
-  "pruebas_verificadas": {
-    "ci_local": "16/16 pytest (incl. Playwright E2E SSE en vivo) + tsc/vite build",
-    "verificaciones_ui_recientes": [
-      "Login con planeacion@tecnologicadeloriente.edu.co (rol admin, Argon2id) + logo oficial TO",
-      "/procedimientos (11 fichas SIPOC y POE)",
-      "/organigrama (18 cargos, 11 grupos, fórmula IDC Coordinador)",
-      "/oferta (POST /api/v1/timetable/project: auto-división presencial, afinidad sector real/academia, balance financiero)",
-      "/carga (cascada Proceso -> Cargo -> Evidencia -> KPI con auto-diligenciado)"
-    ]
-  },
-  "entregables_principales": [
-    "ABRIR_ERP_TO.bat",
-    "scripts/start_local.ps1",
-    "scripts/run_local_ci.ps1",
-    "docs/ARCHITECTURE.md",
-    "docs/FINAL_AUDIT.md",
-    "docs/MAPA_DE_PROCESOS_SIPOC.md",
-    "docs/PROCEDIMIENTOS_CARGA_ERP_POR_PROCESO.md",
-    "docs/MATRIZ_ALINEACION_PDI_SGI_KPI.md",
-    "docs/MANUAL_CARGOS_ORGANIGRAMA_Y_EVALUACION_GESTION.md",
-    "scheduler/ortools_solver.py",
-    "api/main.py",
-    "mcp_server/erp_to_mcp/server.py",
-    "web/src/App.tsx"
+  "reglas_inamovibles_aprobadas": [
+    "Administración de Empresas: usar SIEMPRE la malla VIGENTE APROBADA (Acuerdo 05/2018 · SNIES 108445/115833 · 9 semestres · 62 asignaturas · 158 créditos exactos Tabla 12 y 20). NO usar la malla de 144 créditos de Renovación RU (aún no aprobada).",
+    "Proyección 2027-1: celdas vacías o 0 estudiantes significan semestre NO ofertado (omitir automáticamente).",
+    "Momentos de 8 semanas: cada semestre se divide en Momento 1 (Sem 1–8) y Momento 2 (Sem 9–16).",
+    "Regla exacta de tiempos presenciales en 8 semanas: 1 cr = 1 sesión x 90 min (1 día); 2 cr = 1 sesión x 180 min (1 día agrupado); 3 cr = OBLIGATORIAMENTE 2 sesiones x 135 min exactos en 2 días distintos (270 min/sem = 48 h académicas de 45 min en 8 semanas, NUNCA recortar a 180+90); 4 cr = 2 sesiones x 180 min.",
+    "Días y horarios oficiales: ESTRICTAMENTE Lunes a Viernes (CERO sábados ni domingos). Jornada Diurna: 07:00–10:30. Jornada Nocturna: 18:30–21:45.",
+    "Misma jornada por cohorte: NUNCA mezclar Diurna y Nocturna dentro de una misma cohorte ni dentro de una misma asignatura.",
+    "Tope duro contractual en horas reales de 60 minutos (tanto en M1 como en M2): Medio Tiempo <= 20,0 h/sem; Tiempo Completo <= 40,0 h/sem (sumando clase + preparación + evaluación + viernes + 25% investigación + 10% proyección social).",
+    "Correspondencia disciplinar estricta (12 dominios): validar título académico real del docente contra el perfil del syllabus. Jamás asignar un contador/administrador a Cálculo o Inglés; si no hay perfil en planta, abrir vacante exacta en 4_Perfiles_Por_Contratar.",
+    "Gobernanza de plantillas Excel 100% en español: Coordinación descarga/carga Plantilla_Coordinacion_<PROGRAMA>.xlsx (asignaturas y estudiantes, sin tocar salones); Planeación/Admin administra centralmente Plantilla_Planeacion_Salones_TO.xlsx vía POST /api/v1/rooms/bulk-import.",
+    "Confidencialidad y nombres reales: en local cerrado autenticado el backend lee Relacion docentes 2027-1.xlsx para mostrar nombres reales; en GitHub ambos archivos Excel locales permanecen en .gitignore (0 PII en repositorio)."
   ],
+  "rechazado_prohibido_repetir": [
+    "PROHIBIDO programar clases en sábado o domingo.",
+    "PROHIBIDO recortar asignaturas presenciales de 3 créditos a 180+90 min (deben ser 2x135 min exactos).",
+    "PROHIBIDO mezclar Jornada Diurna y Nocturna para una misma cohorte o asignatura.",
+    "PROHIBIDO superar 20,0 h reales (60 min) en Medio Tiempo o 40,0 h reales (60 min) en Tiempo Completo.",
+    "PROHIBIDO asignar docentes fuera de su dominio disciplinar (ej. contador/MBA en Cálculo o Inglés).",
+    "PROHIBIDO usar la malla de Renovación RU (144 cr) de Administración de Empresas mientras no esté aprobada.",
+    "PROHIBIDO poner encabezados de Excel en inglés o filas genéricas por semestre en lugar de asignaturas reales.",
+    "PROHIBIDO subir a GitHub Relacion docentes 2027-1.xlsx, Ocupación de salones 2026-2.xlsx, .env o credentials_initial_local.md."
+  ],
+  "pruebas_verificadas": {
+    "pytest_solver": "4/4 passed",
+    "frontend_build": "tsc --noEmit && vite build OK (2036 modules)",
+    "auditoria_consolidada_2027_1": "212/212 sesiones presenciales 3cr de 135 min exactos; 0 sábados; 0 cruces salón/docente/cohorte; 0 mezclas de jornada; 0 docentes >20h MT o >40h TC"
+  },
   "archivos_locales_no_versionados": [
+    "Relacion docentes 2027-1.xlsx (planta real 53 docentes — solo lectura local autenticada)",
+    "Ocupación de salones 2026-2.xlsx (31 salones reales Sede A, B y C)",
     "credentials_initial_local.md (25 cuentas temporales Argon2id)",
-    "_local_storage/ (archivos de evidencias SHA-256)"
+    "_local_storage/ (evidencias SHA-256)"
   ],
   "porcentaje_avance": 100,
-  "updated_at": "2026-12-22T16:58:00-05:00"
+  "updated_at": "2026-12-28T17:28:00-05:00"
 }
