@@ -918,7 +918,7 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
             "academic_level": lvl,
             "specialty_area": area,
             "assigned_program": prog_raw,
-            "modality_scope": mod_raw,
+            "modality_scope": str(cv_meta.get("authorized_modality") or mod_raw or "Virtual/ Presencial"),
             "real_sector_years": max(3, acad_years + 2),
             "academic_years": acad_years,
             "with_substantive_function": ded in ("TC", "MT"),
@@ -1009,11 +1009,13 @@ def project_all_programs_2027(
     rooms = payload.get("rooms", [])
     programs_spec = payload.get("programs_spec", [])
     max_group_size = int(payload.get("max_group_size", 70))
+    academic_only_mode = bool(payload.get("academic_only_mode", False))
     return project_consolidated_offer_2027(
         programs_spec=programs_spec,
         rooms=rooms,
         instructors=instructors,
         max_group_size=max_group_size,
+        academic_only_mode=academic_only_mode,
     )
 
 
@@ -1165,7 +1167,7 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
             "academic_level": lvl,
             "specialty_area": area,
             "assigned_program": prog_raw,
-            "modality_scope": mod_raw,
+            "modality_scope": str(cv_meta.get("authorized_modality") or mod_raw or "Virtual/ Presencial"),
             "real_sector_years": max(3, acad_years + 2),
             "academic_years": acad_years,
             "with_substantive_function": ded in ("TC", "MT"),
@@ -1256,11 +1258,13 @@ def project_all_programs_2027(
     rooms = payload.get("rooms", [])
     programs_spec = payload.get("programs_spec", [])
     max_group_size = int(payload.get("max_group_size", 70))
+    academic_only_mode = bool(payload.get("academic_only_mode", False))
     return project_consolidated_offer_2027(
         programs_spec=programs_spec,
         rooms=rooms,
         instructors=instructors,
         max_group_size=max_group_size,
+        academic_only_mode=academic_only_mode,
     )
 
 

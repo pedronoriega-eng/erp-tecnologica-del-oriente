@@ -1293,12 +1293,119 @@ def project_academic_offer(
     }
 
 
+def _norm_ascii(s: str) -> str:
+    import re as _re_na
+    import unicodedata as _ud_na
+    n = _ud_na.normalize("NFKD", s or "").encode("ascii", "ignore").decode("ascii").lower()
+    return _re_na.sub(r"[^a-z0-9]+", " ", n).strip()
+
+
+_SUBTOPIC_BOOSTS: tuple[tuple[tuple[str, ...], tuple[str, ...]], ...] = (
+    (("big data", "analitica", "ciencia de datos", "inteligencia artificial", "datos"), ("big data", "ciencia de datos", "data scientist", "analitica", "ia", "bi leader")),
+    (("seguridad informatica", "ciberseguridad", "redes", "bases de datos", "base de datos"), ("seguridad informatica", "bases de datos", "bd", "sistemas", "software")),
+    (("programacion", "algoritm", "software", "web", "movil", "requisitos"), ("desarrollador", "software", "sistemas", "bootcamp", "programacion")),
+    (("laboral", "seguridad social", "riesgos laborales"), ("derecho del trabajo", "laboral", "seguridad social", "riesgos laborales", "sst")),
+    (("administrativo", "constitucion", "estado", "publica", "derechos humanos"), ("derecho administrativo", "derechos humanos", "dd hh", "publica", "secretario general")),
+    (("comercial", "empresarial", "tributaria", "contratacion"), ("derecho empresarial", "asesoria juridica de empresas", "comercial", "revisoria")),
+    (("penal", "procesal", "forense", "criminal"), ("penal", "investigacion criminal", "forense", "inpec")),
+    (("anatomia", "fisiologia", "ergonomia", "medicina", "primeros auxilios", "salud", "nutricion", "biolog"), ("fisioterap", "fonoaudiolog", "enfermer", "salud ocupacional", "clinico", "eps", "cruz roja")),
+    (("psicosocial", "estres", "psicolog", "socioafectiv", "inclusion", "neuropsicolog", "familia"), ("psicolog", "psicosocial", "neuropsicolog", "psicopedagog", "inclusion")),
+    (("quimica", "toxicolog", "ambiental", "saneamiento", "peligros quimicos", "higiene"), ("quimic", "ambiental", "higiene")),
+    (("calculo", "algebra", "matematica", "geometria", "ecuaciones", "logica matematica"), ("matematic", "fisica")),
+    (("estadistica", "probabilidad", "cuantitativ", "indicadores"), ("estadistica", "matematic", "data scientist", "ingenier")),
+    (("economia", "microeconom", "macroeconom", "desarrollo economico", "entorno economico"), ("economia", "economista", "economicas")),
+    (("mercadeo", "marketing", "e commerce", "ventas", "servicio", "mercados"), ("marketing", "mercadeo", "comercial")),
+    (("contab", "presupuesto", "costos", "finanzas", "financiera", "revisoria", "evaluacion de proyectos"), ("contador", "financier", "finanzas", "revisoria", "banca")),
+    (("logistica", "produccion", "operaciones", "calidad", "cadena de suministro", "distribucion", "procesos industriales"), ("industrial", "logistica", "calidad", "operaciones", "produccion")),
+    (("ingles", "english", "lengua extranjera"), ("ingles", "lenguas")),
+    (("investigacion", "metodologia", "proyecto de grado", "seminario", "etica", "filosofia", "catedra", "comunicacion", "expresion"), ("investigacion", "investigador", "doctor", "filosof", "periodismo", "educacion")),
+    (("infantil", "preescolar", "nino", "ninez", "estimulacion", "ludic", "pedagog", "didactic", "curricul", "practica pedagogica"), ("infantil", "preescolar", "pedagog", "didactic", "normalista", "educacion")),
+)
+
+_DOMAIN_CV_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "idiomas_ingles": ("ingles", "lenguas", "idiomas"),
+    "ciencias_basicas_matematicas": ("matematic", "fisica", "quimic", "estadistica", "ingenier"),
+    "derecho_legislacion": ("abogad", "derecho", "juridic", "criminal", "dd hh", "seguridad social"),
+    "contabilidad_finanzas": ("contador", "contadur", "financier", "finanzas", "revisoria", "banca"),
+    "economia": ("economi", "economist", "economicas"),
+    "mercadeo": ("mercadeo", "marketing", "comercial"),
+    "administracion_gerencia": ("administrad", "administracion", "gerencia", "mba", "gestion empresarial", "proyectos", "calidad", "talento humano", "rectora", "director"),
+    "sistemas_software_datos": ("sistemas", "software", "big data", "ciencia de datos", "data scientist", "informatica", "tic", "bd", "bi leader", "ia"),
+    "ingenieria_industrial": ("industrial", "logistica", "operaciones", "calidad", "produccion"),
+    "sst_salud_riesgos": ("sst", "seguridad y salud", "salud ocupacional", "riesgos", "hseq", "higiene", "fisioterap", "fonoaudiolog", "ambiental", "psicosocial", "defensa civil", "arl"),
+    "educacion_pedagogia": ("educacion", "pedagog", "infantil", "preescolar", "didactic", "docencia", "licenciad", "psicopedagog", "neuropsicolog", "psicolog"),
+    "investigacion_humanidades": ("investigacion", "investigador", "filosof", "humanidades", "doctor", "psicolog", "periodismo", "lengua castellana", "ondas", "par evaluador", "minciencias"),
+}
+
+
+def faculty_allows_modality(inst: dict[str, Any], course_modality: str) -> bool:
+    """Regla DURA de modalidad: Virtual-only NO puede dictar Presencial; Presencial-only NO puede dictar Virtual."""
+    if inst.get("_is_vacancy"):
+        return True
+    scope = str(inst.get("modality_scope") or "Virtual/ Presencial").lower()
+    cm = (course_modality or "").lower().strip()
+    if cm == "virtual":
+        return "virtual" in scope
+    return "presencial" in scope
+
+
+def compute_detailed_compatibility_pct(
+    course_name: str,
+    course_area: str,
+    course_modality: str,
+    inst: dict[str, Any],
+) -> int:
+    """Compatibilidad porcentual (0% a 100%): Regla dura de modalidad + Pregrado (40%) + Posgrado (35%) + Experiencia/subtema (25%)."""
+    if not faculty_allows_modality(inst, course_modality):
+        return 0
+    if inst.get("_is_vacancy"):
+        return 100
+    c_domain, _ = classify_course_domain(course_name, course_area)
+    prim = set(inst.get("primary_domains") or inst.get("allowed_domains") or [])
+    sec = set(inst.get("secondary_domains") or [])
+    if c_domain not in prim and c_domain not in sec:
+        return 0
+
+    pre_n = _norm_ascii(str(inst.get("pregrado") or inst.get("academic_title") or ""))
+    pos_n = _norm_ascii(str(inst.get("posgrado") or inst.get("academic_title") or ""))
+    exp_n = _norm_ascii(str(inst.get("experiencia") or ""))
+    all_cv = f"{pre_n} {pos_n} {exp_n}"
+    c_n = _norm_ascii(course_name)
+    kws = _DOMAIN_CV_KEYWORDS.get(c_domain, ())
+    pre_hit = any(k in pre_n for k in kws)
+    pos_hit = any(k in pos_n for k in kws)
+    exp_hit = any(k in exp_n for k in kws)
+
+    subtopic_match = any(
+        any(ck in c_n for ck in c_keys) and any(vk in all_cv for vk in cv_keys)
+        for c_keys, cv_keys in _SUBTOPIC_BOOSTS
+    )
+
+    if c_domain in prim:
+        score = 40 if pre_hit else 28
+        if pos_hit:
+            score += 35
+        elif any(k in pos_n for k in ("maestria", "mg ", "mba", "master", "doctor")):
+            score += 27
+        elif any(k in pos_n for k in ("esp ", "especial")):
+            score += 22
+        else:
+            score += 15
+        score += 25 if (subtopic_match and exp_hit) else (20 if (subtopic_match or exp_hit) else 15)
+        return min(100, max(75, int(round(score / 5.0) * 5)))
+
+    # Dominio secundario
+    score = 45 + (15 if pre_hit else 0) + (15 if pos_hit else 0) + (10 if exp_hit else 0) + (10 if subtopic_match else 0)
+    return min(85, max(55, int(round(score / 5.0) * 5)))
+
+
 def project_consolidated_offer_2027(
     programs_spec: list[dict[str, Any]],
     rooms: list[dict[str, Any]],
     instructors: list[dict[str, Any]],
     max_group_size: int = 70,
     period_weeks: int = 8,
+    academic_only_mode: bool = False,
 ) -> dict[str, Any]:
     """Proyecta TODA la oferta institucional 2027-1 de forma global garantizando 0 cruces de salón, docente y cohorte."""
     import math
@@ -1566,12 +1673,13 @@ def project_consolidated_offer_2027(
     def inst_fixed_and_cap(inst: dict[str, Any]) -> tuple[float, float, int, int]:
         """Retorna (horas_fijas_sem, tope_duro_horas_reales_60min, max_est_momento, max_est_semestre).
         Premisa institucional estricta: MT <= 20.0 h (60 min), TC <= 40.0 h (60 min), Cátedra <= 10.0 h (60 min).
+        En `academic_only_mode=True` se excluyen tiempos de Investigación (25%) y Proyección Social (10%).
         """
         ded = str(inst.get("dedication", "MT")).upper()
         ded = ded if ded in ("TC", "MT") else "catedra"
         rule = WORKLOAD_RULES[ded]
         hard_cap_h = float(rule["weekly_contract_hours"])  # 40.0 TC, 20.0 MT, 10.0 Cátedra
-        with_sub = bool(inst.get("with_substantive_function", True))
+        with_sub = False if academic_only_mode else bool(inst.get("with_substantive_function", True))
         friday_h = 1.0
         res_h = round(hard_cap_h * 0.25, 2) if with_sub and ded != "catedra" else 0.0
         ext_h = round(hard_cap_h * 0.10, 2) if with_sub and ded != "catedra" else 0.0
@@ -1579,10 +1687,10 @@ def project_consolidated_offer_2027(
         return fixed_h, hard_cap_h, int(rule["max_students_block"]), int(rule["max_students_semester"])
 
     def section_total_real_hours(sec: dict[str, Any]) -> float:
-        """Horas reales (60 min) semanales que consume una sección: clase directa + 1h preparación + evaluación entregas."""
+        """Horas reales (60 min) semanales que consume una sección: clase directa + 1h preparación (+ evaluación si no es solo académica)."""
         direct_h = sec["class_minutes_week"] / 60.0
         prep_h = 1.0
-        eval_h = (sec["expected_enrollment"] * 4 * MIN_POR_ENTREGA) / 60.0 / max(1, period_weeks)
+        eval_h = 0.0 if academic_only_mode else (sec["expected_enrollment"] * 4 * MIN_POR_ENTREGA) / 60.0 / max(1, period_weeks)
         return direct_h + prep_h + eval_h
 
     def find_or_create_instructor(sec: dict[str, Any]) -> dict[str, Any]:
@@ -1763,11 +1871,16 @@ def project_consolidated_offer_2027(
         locked_jor = sec.get("forced_jornada") or cohort_jornada.get(sec["cohort_key"])
         jornadas_to_try = [locked_jor] if locked_jor else ["Nocturna", "Diurna"]
 
-        # Construir lista ordenada de docentes elegibles por PESO DE PERFIL (Pregrado/Posgrado núcleo + Experiencia)
-        # Tier 0: Planta actual + Área Principal (especialistas más enfocados primero) -> Tier 1: Planta actual + Área Secundaria -> Tier 2: Vacantes
-        eligible_insts: list[tuple[int, int, float, dict[str, Any]]] = []
+        # Construir lista ordenada de docentes elegibles por MATRIZ PORCENTUAL DE COMPATIBILIDAD (0-100%) + REGLA DURA DE MODALIDAD:
+        # Si el docente no está autorizado para `sec_mod` (ej. Virtual-only en Presencial), compat_pct = 0% y queda descartado.
+        eligible_insts: list[tuple[int, int, int, float, dict[str, Any]]] = []
         for inst in working_insts:
             if req_domain not in inst.get("allowed_domains", set()):
+                continue
+            if not faculty_allows_modality(inst, sec_mod):
+                continue
+            compat_pct = compute_detailed_compatibility_pct(sec["course_name"], sec["knowledge_area"], sec_mod, inst)
+            if compat_pct <= 0:
                 continue
             iid = inst["instructor_id"]
             fixed_h, hard_cap_h, max_st_mom, max_st_sem = inst_fixed_and_cap(inst)
@@ -1780,24 +1893,22 @@ def project_consolidated_offer_2027(
                 continue
             if cur_st_sem + sec["expected_enrollment"] > max_st_sem:
                 continue
-            m_scope = str(inst.get("modality_scope", "Virtual/Presencial")).lower()
-            mod_pen = 0 if (sec_mod in m_scope or "virtual/presencial" in m_scope or "presencial/ virtual" in m_scope) else 1
             is_primary = req_domain in inst.get("primary_domains", inst.get("allowed_domains", set()))
             specificity = len(inst.get("primary_domains", inst.get("allowed_domains", set())))
             if inst.get("_is_vacancy"):
-                eligible_insts.append((20 + mod_pen, specificity, -cur_h, inst))
+                eligible_insts.append((20, -100, specificity, -cur_h, inst))
             elif is_primary:
-                eligible_insts.append((mod_pen, specificity, -cur_h, inst))
+                eligible_insts.append((0, -compat_pct, specificity, -cur_h, inst))
             else:
-                eligible_insts.append((10 + mod_pen, specificity, -cur_h, inst))
-        eligible_insts.sort(key=lambda x: (x[0], x[1], x[2], x[3]["instructor_id"]))
+                eligible_insts.append((10, -compat_pct, specificity, -cur_h, inst))
+        eligible_insts.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]["instructor_id"]))
 
         chosen_inst: dict[str, Any] | None = None
         chosen_plan: list[tuple[int, int, str, str, str, dict[str, Any]]] | None = None
         chosen_jor: str | None = None
 
         for jor in jornadas_to_try:
-            for _pen, _spec, _h, cand_inst in eligible_insts:
+            for _tier, _neg_pct, _spec, _h, cand_inst in eligible_insts:
                 plan = try_place_section_with_instructor(sec, cand_inst, jor, elig_rooms)
                 if plan is not None:
                     chosen_inst = cand_inst
@@ -1818,10 +1929,14 @@ def project_consolidated_offer_2027(
                 "cohort_key": f"M{alt_mom}-{sec['forced_jornada']}-{sec['program_code']}-{sec['semester']}-{sec['section_id'].rsplit('-', 1)[-1]}",
                 "cohort_keys": [ck.replace(f"M{mom}-", f"M{alt_mom}-", 1) for ck in (sec.get("cohort_keys") or [sec["cohort_key"]])],
             }
-            # Construir candidatos elegibles en `alt_mom` respetando el mismo peso de perfil (Principal > Secundaria > Vacante)
-            alt_eligible: list[tuple[int, int, float, dict[str, Any]]] = []
+            alt_eligible: list[tuple[int, int, int, float, dict[str, Any]]] = []
             for inst in working_insts:
                 if req_domain not in inst.get("allowed_domains", set()):
+                    continue
+                if not faculty_allows_modality(inst, sec_mod):
+                    continue
+                compat_pct = compute_detailed_compatibility_pct(sec["course_name"], sec["knowledge_area"], sec_mod, inst)
+                if compat_pct <= 0:
                     continue
                 c_iid = inst["instructor_id"]
                 c_fix, c_cap, c_ms1, c_ms2 = inst_fixed_and_cap(inst)
@@ -1834,19 +1949,17 @@ def project_consolidated_offer_2027(
                     continue
                 if c_st_sem + sec["expected_enrollment"] > c_ms2:
                     continue
-                m_scope = str(inst.get("modality_scope", "Virtual/Presencial")).lower()
-                mod_pen = 0 if (sec_mod in m_scope or "virtual/presencial" in m_scope or "presencial/ virtual" in m_scope) else 1
                 is_primary = req_domain in inst.get("primary_domains", inst.get("allowed_domains", set()))
                 specificity = len(inst.get("primary_domains", inst.get("allowed_domains", set())))
                 if inst.get("_is_vacancy"):
-                    alt_eligible.append((20 + mod_pen, specificity, -c_h_alt, inst))
+                    alt_eligible.append((20, -100, specificity, -c_h_alt, inst))
                 elif is_primary:
-                    alt_eligible.append((mod_pen, specificity, -c_h_alt, inst))
+                    alt_eligible.append((0, -compat_pct, specificity, -c_h_alt, inst))
                 else:
-                    alt_eligible.append((10 + mod_pen, specificity, -c_h_alt, inst))
-            alt_eligible.sort(key=lambda x: (x[0], x[1], x[2], x[3]["instructor_id"]))
+                    alt_eligible.append((10, -compat_pct, specificity, -c_h_alt, inst))
+            alt_eligible.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]["instructor_id"]))
             for jor in jornadas_to_try:
-                for _pen, _spec, _h, cand_inst in alt_eligible:
+                for _tier, _neg_pct, _spec, _h, cand_inst in alt_eligible:
                     plan = try_place_section_with_instructor(alt_sec, cand_inst, jor, elig_rooms)
                     if plan is not None:
                         sec = alt_sec
@@ -1872,7 +1985,7 @@ def project_consolidated_offer_2027(
                     "weekly_blocks": 2,
                 }
                 for jor in jornadas_to_try:
-                    for _pen, _spec, _h, cand_inst in eligible_insts:
+                    for _tier, _neg_pct, _spec, _h, cand_inst in eligible_insts:
                         c_iid = cand_inst["instructor_id"]
                         c_fix, c_cap, c_ms1, _c_ms2 = inst_fixed_and_cap(cand_inst)
                         if inst_total_real_h.get((c_iid, try_m), c_fix) + sec_tot_h > c_cap + 1e-6:
@@ -1966,6 +2079,7 @@ def project_consolidated_offer_2027(
                 "jornada": jornada,
                 "semester": sec["semester"],
                 "section_id": sec["section_id"],
+                "cohort_keys": list(sec.get("cohort_keys") or [sec["cohort_key"]]),
                 "course_code": sec["course_code"],
                 "course_name": sec["course_name"],
                 "knowledge_area": sec["knowledge_area"],
@@ -1984,8 +2098,9 @@ def project_consolidated_offer_2027(
                 "instructor_id": iid,
                 "instructor_name": chosen_inst["name"],
                 "instructor_title": str(chosen_inst.get("academic_title") or chosen_inst.get("specialty_area") or ""),
+                "instructor_modality_scope": str(chosen_inst.get("modality_scope") or "Virtual/ Presencial"),
                 "instructor_experience": str(chosen_inst.get("experiencia") or ""),
-                "profile_weight_score": 100 if req_domain in chosen_inst.get("primary_domains", chosen_inst.get("allowed_domains", set())) else 75,
+                "profile_weight_score": compute_detailed_compatibility_pct(sec["course_name"], sec["knowledge_area"], sec_mod, chosen_inst),
                 "profile_fit_tier": "Titular Área Principal (Pregrado/Posgrado)" if req_domain in chosen_inst.get("primary_domains", chosen_inst.get("allowed_domains", set())) else "Perfil Afín / Posgrado Complementario",
                 "required_profile": sec["required_profile"],
                 "instructor_dedication": chosen_inst["dedication"],
@@ -1999,7 +2114,7 @@ def project_consolidated_offer_2027(
     section_records: list[dict[str, Any]] = []
     sec_by_key: dict[tuple[int, str, str], dict[str, Any]] = {}
     for a in assignments:
-        sk = (int(a["momento"]), a["program_code"], a["section_id"])
+        sk = (int(a["momento"]), a["jornada"], a["program_code"], a["section_id"])
         if sk not in sec_by_key:
             rec = {
                 "key": sk,
@@ -2066,7 +2181,7 @@ def project_consolidated_offer_2027(
                 sec_h = (
                     rec["class_minutes_week"] / 60.0
                     + 1.0
-                    + (rec["expected_enrollment"] * 4 * MIN_POR_ENTREGA) / 60.0 / max(1, period_weeks)
+                    + (0.0 if academic_only_mode else (rec["expected_enrollment"] * 4 * MIN_POR_ENTREGA) / 60.0 / max(1, period_weeks))
                 )
                 mom_orig = rec["momento"]
                 est = rec["expected_enrollment"]
@@ -2074,6 +2189,8 @@ def project_consolidated_offer_2027(
                 row_ivs = [(r["day_of_week"], _hhmm_to_min(r["slot_start"]), _hhmm_to_min(r["slot_end"])) for r in rec["rows"]]
                 reassigned = False
                 for dst in dst_cands:
+                    if not faculty_allows_modality(dst, rec["modality"]):
+                        continue
                     did = dst["instructor_id"]
                     d_fix, d_cap, d_ms1, d_ms2 = inst_fixed_and_cap(dst)
                     d_st_sem = inst_students_used.get((did, 1), 0) + inst_students_used.get((did, 2), 0)
@@ -2099,6 +2216,8 @@ def project_consolidated_offer_2027(
                             a_row["instructor_id"] = did
                             a_row["instructor_name"] = dst["name"]
                             a_row["instructor_title"] = str(dst.get("academic_title") or dst.get("specialty_area") or "")
+                            a_row["instructor_modality_scope"] = str(dst.get("modality_scope") or "Virtual/ Presencial")
+                            a_row["profile_weight_score"] = compute_detailed_compatibility_pct(a_row["course_name"], a_row["knowledge_area"], a_row["modality"], dst)
                             a_row["instructor_dedication"] = dst["dedication"]
                             a_row["academic_level"] = dst.get("academic_level", "Magister")
                             a_row["is_vacancy"] = bool(dst.get("_is_vacancy", False))
@@ -2106,6 +2225,9 @@ def project_consolidated_offer_2027(
                         moved_any = True
                         break
                     # 2) Si el mismo horario choca con `dst`, intentar reubicar en otro horario libre (L-V, misma jornada) en `mom_orig` o `alt_m`
+                    # (Para secciones TRANSV multi-programa solo se permite cambio de docente en el mismo horario para preservar 0 cruces de todas sus cohortes)
+                    if str(rec["program_code"]).startswith("TRANSV"):
+                        continue
                     try_moms = [mom_orig, 2 if mom_orig == 1 else 1]
                     for tm in try_moms:
                         if (
@@ -2158,6 +2280,7 @@ def project_consolidated_offer_2027(
                                 cohort_intervals.setdefault((tm, ck_tm, nd), []).append((nsm, nem))
                                 a_row["momento"] = tm
                                 a_row["momento_label"] = "Momento 1 (Sem 1–8)" if tm == 1 else "Momento 2 (Sem 9–16)"
+                                a_row["cohort_keys"] = [ck_tm]
                                 a_row["day_of_week"] = nd
                                 a_row["slot_start"] = nst
                                 a_row["slot_end"] = nen
@@ -2168,6 +2291,8 @@ def project_consolidated_offer_2027(
                                 a_row["instructor_id"] = did
                                 a_row["instructor_name"] = dst["name"]
                                 a_row["instructor_title"] = str(dst.get("academic_title") or dst.get("specialty_area") or "")
+                                a_row["instructor_modality_scope"] = str(dst.get("modality_scope") or "Virtual/ Presencial")
+                                a_row["profile_weight_score"] = compute_detailed_compatibility_pct(a_row["course_name"], a_row["knowledge_area"], a_row["modality"], dst)
                                 a_row["instructor_dedication"] = dst["dedication"]
                                 a_row["academic_level"] = dst.get("academic_level", "Magister")
                                 a_row["is_vacancy"] = bool(dst.get("_is_vacancy", False))
@@ -2205,30 +2330,35 @@ def project_consolidated_offer_2027(
             courses_per_inst.setdefault(iid, []).append(f"[M{mom}] {a['program_code']} · {a['section_id']} ({a['course_name']})")
             programs_per_inst.setdefault(iid, set()).add(a["program_name"])
 
-    # Auditoría matemática post-hoc por intervalo exacto [start_min, end_min) en M1 y M2
+    # Auditoría matemática post-hoc por intervalo exacto [start_min, end_min) en M1 y M2 + regla dura de modalidad
+    inst_map = {i["instructor_id"]: i for i in working_insts}
     chk_room: dict[tuple[int, str, int], list[tuple[int, int]]] = {}
     chk_inst: dict[tuple[int, str, int], list[tuple[int, int]]] = {}
     chk_coh: dict[tuple[int, str, int], list[tuple[int, int]]] = {}
     room_conflicts = 0
     inst_conflicts = 0
     cohort_conflicts = 0
+    modality_violations = 0
     for a in assignments:
+        if not faculty_allows_modality(inst_map[a["instructor_id"]], a["modality"]):
+            modality_violations += 1
         s_m, e_m = _hhmm_to_min(a["slot_start"]), _hhmm_to_min(a["slot_end"])
         rk = (a["momento"], a["room_id"], a["day_of_week"])
         ik = (a["momento"], a["instructor_id"], a["day_of_week"])
-        ck = (a["momento"], f"{a['jornada']}-{a['program_code']}-{a['semester']}-{a['section_id'].rsplit('-', 1)[-1]}", a["day_of_week"])
         if has_overlap(chk_room, rk, s_m, e_m):
             room_conflicts += 1
         chk_room.setdefault(rk, []).append((s_m, e_m))
         if has_overlap(chk_inst, ik, s_m, e_m):
             inst_conflicts += 1
         chk_inst.setdefault(ik, []).append((s_m, e_m))
-        if has_overlap(chk_coh, ck, s_m, e_m):
-            cohort_conflicts += 1
-        chk_coh.setdefault(ck, []).append((s_m, e_m))
+        row_cks = a.get("cohort_keys") or [f"M{a['momento']}-{a['jornada']}-{a['program_code']}-{a['semester']}-{a['section_id'].rsplit('-', 1)[-1]}"]
+        for rck in row_cks:
+            ck = (a["momento"], rck, a["day_of_week"])
+            if has_overlap(chk_coh, ck, s_m, e_m):
+                cohort_conflicts += 1
+            chk_coh.setdefault(ck, []).append((s_m, e_m))
 
     # Consolidar carga por docente diferenciando Momento 1 (Sem 1-8) y Momento 2 (Sem 9-16)
-    inst_map = {i["instructor_id"]: i for i in working_insts}
     seen_sec_inst: dict[str, set[str]] = {}
     inst_acc: dict[str, dict[str, Any]] = {}
     for a in assignments:
@@ -2240,11 +2370,12 @@ def project_consolidated_offer_2027(
             ded = ded if ded in ("TC", "MT") else "catedra"
             rule = WORKLOAD_RULES[ded]
             ch = rule["weekly_contract_hours"]
-            with_sub = bool(meta.get("with_substantive_function", True))
+            with_sub = False if academic_only_mode else bool(meta.get("with_substantive_function", True))
             inst_acc[iid] = {
                 "instructor_id": iid,
                 "name": meta["name"],
                 "dedication": ded,
+                "modality_scope": str(meta.get("modality_scope") or "Virtual/ Presencial"),
                 "academic_level": meta.get("academic_level", "Magister"),
                 "specialty_area": meta.get("specialty_area", "General"),
                 "programs": sorted(programs_per_inst.get(iid, set())),
@@ -2274,7 +2405,7 @@ def project_consolidated_offer_2027(
             inst_acc[iid]["groups_assigned"] += 1
             inst_acc[iid]["students_total"] += a["expected_enrollment"]
             dh = round(a["class_minutes_week"] / 60.0, 2)
-            eh = round((a["expected_enrollment"] * 4 * MIN_POR_ENTREGA) / 60.0 / max(1, period_weeks), 2)
+            eh = 0.0 if academic_only_mode else round((a["expected_enrollment"] * 4 * MIN_POR_ENTREGA) / 60.0 / max(1, period_weeks), 2)
             if mom == 1:
                 inst_acc[iid]["groups_m1"] += 1
                 inst_acc[iid]["students_m1"] += a["expected_enrollment"]
@@ -2332,13 +2463,15 @@ def project_consolidated_offer_2027(
         "total_programs": len(programs_spec),
         "total_sections": len(all_sections),
         "total_sessions": len(assignments),
+        "academic_only_mode": academic_only_mode,
         "conflict_audit": {
             "room_conflicts": room_conflicts,
             "instructor_conflicts": inst_conflicts,
             "cohort_conflicts": cohort_conflicts,
-            "verdict": "APROBADO: CERO CRUCES DE SALÓN, DOCENTE Y COHORTE EN MOMENTO 1 (SEM 1–8) Y MOMENTO 2 (SEM 9–16)"
-            if (room_conflicts == 0 and inst_conflicts == 0 and cohort_conflicts == 0)
-            else "ALERTA: SE DETECTARON CRUCES",
+            "modality_violations": modality_violations,
+            "verdict": "APROBADO: CERO CRUCES DE SALÓN, DOCENTE, COHORTE Y MODALIDAD EN MOMENTO 1 (SEM 1–8) Y MOMENTO 2 (SEM 9–16)"
+            if (room_conflicts == 0 and inst_conflicts == 0 and cohort_conflicts == 0 and modality_violations == 0)
+            else "ALERTA: SE DETECTARON CRUCES O VIOLACIONES DE MODALIDAD",
         },
         "assignments": assignments,
         "instructor_summary": instructor_summary,
