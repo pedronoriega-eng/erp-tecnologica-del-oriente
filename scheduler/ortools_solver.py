@@ -1637,6 +1637,17 @@ def project_consolidated_offer_2027(
                         sl[1],
                     )
                 )
+            if sec["weekly_blocks"] > 1 and temp_days:
+                # Regla pedagógica PEI (aprendizaje espaciado / trabajo autónomo entre sesiones):
+                # Priorizar siempre días NO consecutivos (abs(d - prev) >= 2: ej. Lunes-Miércoles, Martes-Jueves, Miércoles-Viernes)
+                all_cand.sort(
+                    key=lambda sl: (
+                        0 if all(abs(sl[0] - pd) >= 2 for pd in temp_days) else 1,
+                        0 if any(abs(sl[0] - pd) == 2 for pd in temp_days) else 1,  # ideal: 1 día intermedio exacto (L-Mi, Ma-Ju, Mi-Vi)
+                        sl[0],
+                        sl[1],
+                    )
+                )
             placed_this = None
             for day, start_t, end_t, jornada in all_cand:
                 s_m, e_m = _hhmm_to_min(start_t), _hhmm_to_min(end_t)
