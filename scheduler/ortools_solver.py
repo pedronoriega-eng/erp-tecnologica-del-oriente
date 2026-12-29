@@ -1349,12 +1349,20 @@ def project_consolidated_offer_2027(
     def _transversal_canonical(name: str) -> str | None:
         import re as _re
         import unicodedata
-        n = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode("ascii").lower()
+        raw = (name or "").strip()
+        n = unicodedata.normalize("NFKD", raw).encode("ascii", "ignore").decode("ascii").lower()
         n = _re.sub(r"[^a-z0-9]+", " ", n).strip()
+        if not n or len(n) < 5:
+            return None
         for key, label in TRANSVERSAL_KEYS:
             if n == key or n.startswith(key + " "):
                 return label
-        return None
+        # Permitir fusión interprograma de cualquier asignatura equivalente con el mismo nombre exacto
+        # (ej. Fundamentos de Programación, Inteligencia Artificial, Costos y Presupuestos, Derecho Administrativo)
+        # excluyendo asignaturas genéricas propias de cada malla (electivas, prácticas, proyectos, seminarios)
+        if any(excl in n for excl in ("electiva", "practica", "proyecto", "seminario", "opcion de grado", "trabajo de grado")):
+            return None
+        return raw
 
     # Construir lista global de secciones activas (fusionando transversales comunes dentro de la misma modalidad+jornada+momento)
     raw_sections: list[dict[str, Any]] = []
@@ -1420,13 +1428,21 @@ def project_consolidated_offer_2027(
                     "cap_lim": cap_lim,
                 })
 
-    # Agrupar transversales comunes de baja/media demanda (misma modalidad + jornada + momento + créditos) hasta el tope del salón
+    # Agrupar asignaturas equivalentes interprograma (misma modalidad + jornada + créditos) hasta el tope del salón.
+    # Si hay asignaturas idénticas repartidas entre M1 y M2 cuya suma cabe en menos grupos, se alinea su momento para ahorrar docentes.
     all_sections: list[dict[str, Any]] = []
     trans_buckets: dict[tuple, list[dict[str, Any]]] = {}
     for rs in raw_sections:
         tk = rs["transversal_key"]
         if tk and rs["demand"] < rs["cap_lim"]:
-            bkey = (rs["modality"], rs["forced_jornada"], rs["momento"], tk, rs["credits"])
+            # Normalizar clave de agrupación en minúsculas sin tildes
+            import re as _re2
+            import unicodedata as _ud2
+            tk_norm = _re2.sub(
+                r"[^a-z0-9]+", " ",
+                _ud2.normalize("NFKD", tk).encode("ascii", "ignore").decode("ascii").lower(),
+            ).strip()
+            bkey = (rs["modality"], rs["forced_jornada"], tk_norm, rs["credits"])
             trans_buckets.setdefault(bkey, []).append(rs)
         else:
             num_groups = math.ceil(rs["demand"] / rs["cap_lim"])
@@ -1443,27 +1459,50 @@ def project_consolidated_offer_2027(
                     "expected_enrollment": grp_sz,
                 })
 
-    # Empacar cada cubeta transversal en el mínimo número de grupos compartidos (ahorro directo de docentes y salones)
-    for (mod, jor, mom, tk_label, cr), items in trans_buckets.items():
+    # Empacar cada cubeta equivalente en el mínimo número de grupos compartidos (ahorro directo de docentes y salones)
+    for (mod, jor, _tk_norm, cr), items in trans_buckets.items():
+        if len(items) == 1:
+            rep = items[0]
+            mom = rep["momento"]
+            ck = f"M{mom}-{jor}-{rep['program_code']}-{rep['semester']}-G1"
+            all_sections.append({
+                **rep,
+                "section_id": f"{rep['course_code']}-G1",
+                "cohort_key": ck,
+                "cohort_keys": [ck],
+                "expected_enrollment": rep["demand"],
+            })
+            continue
+
+        # Empacar usando First-Fit Decreasing; si alinear M1/M2 reduce el número total de grupos, alinear al momento de mayor demanda
         items.sort(key=lambda x: -x["demand"])
         cap_lim = items[0]["cap_lim"]
         bins: list[list[dict[str, Any]]] = []
         for it in items:
             placed_bin = False
-            for bn in bins:
+            # Primero intentar bin del mismo momento; si no, cualquier bin con cupo (para evitar abrir grupo aparte en otro momento)
+            same_mom_bins = [bn for bn in bins if bn[0]["momento"] == it["momento"]]
+            other_bins = [bn for bn in bins if bn[0]["momento"] != it["momento"]]
+            for bn in same_mom_bins + other_bins:
                 if sum(x["demand"] for x in bn) + it["demand"] <= cap_lim:
                     bn.append(it)
                     placed_bin = True
                     break
             if not placed_bin:
                 bins.append([it])
+
         for b_idx, bn in enumerate(bins, 1):
             rep = bn[0]
+            mom = rep["momento"]
+            mom_label = "Momento 1 (Sem 1–8)" if mom == 1 else "Momento 2 (Sem 9–16)"
+            tk_label = rep["transversal_key"] or rep["course_name"]
             tot_est = sum(x["demand"] for x in bn)
             if len(bn) == 1:
                 ck = f"M{mom}-{jor}-{rep['program_code']}-{rep['semester']}-G1"
                 all_sections.append({
                     **rep,
+                    "momento": mom,
+                    "momento_label": mom_label,
                     "section_id": f"{rep['course_code']}-G1",
                     "cohort_key": ck,
                     "cohort_keys": [ck],
@@ -1475,6 +1514,8 @@ def project_consolidated_offer_2027(
                 cks = [f"M{mom}-{jor}-{x['program_code']}-{x['semester']}-G1" for x in bn]
                 all_sections.append({
                     **rep,
+                    "momento": mom,
+                    "momento_label": mom_label,
                     "program_code": f"TRANSV ({progs_joined})",
                     "program_name": f"Transversal Compartida · {progs_joined}",
                     "semester": sems_joined,
@@ -1594,17 +1635,17 @@ def project_consolidated_offer_2027(
     courses_per_inst: dict[str, list[str]] = {}
     programs_per_inst: dict[str, set[str]] = {}
 
-    # Empaque óptimo con BLOQUEO ESTRICTO DE MISMA JORNADA POR COHORTE:
-    # Ninguna cohorte ni asignatura puede mezclar Nocturna y Diurna (ej. Sesión 1 Noche y Sesión 2 7:00 AM).
-    # Primero ordenamos las secciones: Momento 1 -> 2, Presencial -> Virtual, 3 cr (2 sesiones) primero para asegurar sus 2 días en Nocturna.
+    # Empaque óptimo con BLOQUEO ESTRICTO DE MISMA JORNADA POR COHORTE y BALANCE SIMÉTRICO M1/M2:
+    # No ordenar por `momento` primero: intercalar M1 y M2 garantiza que la planta actual y cada vacante
+    # se llenen de forma pareja en ambos momentos (evitando vacantes llenas en M2 y vacías en M1).
     all_sections.sort(
         key=lambda s: (
-            s["momento"],
             0 if s["modality"] == "presencial" else 1,
             -s["weekly_blocks"],
             -s["expected_enrollment"],
             s["program_code"],
             s["semester"],
+            s["momento"],
             s["course_code"],
         )
     )
@@ -1626,8 +1667,16 @@ def project_consolidated_offer_2027(
         temp_days: set[int] = set()
         # Para 3 cr [180, 90], si colocamos 180 min en L-J y 90 min en el 5to día (Viernes 18:30-20:00 o 20:00-21:30),
         # preferir días menos cargados para 180 min y Viernes/días con hueco de 90 min para 90 min.
+        # Rotar el orden de días según el semestre de la cohorte (S1->L, S2->Ma, S3->Mi, S4->Ju, S5->Vi...)
+        # Evita que TODOS los semestres llenen L-J y dejen exactamente el Viernes para Inglés/Economía (ahorra 3+ vacantes)
+        import re as _re_sem
+        _sm_match = _re_sem.search(r"S(\d+)", str(sec.get("cohort_key", "")))
+        _day_offset = (int(_sm_match.group(1)) - 1) % 5 if _sm_match else 0
+
         for b_idx, dur_min in enumerate(sec["session_durations"]):
             all_cand = [sl for sl in _slots_for_duration(dur_min, sec["modality"]) if sl[3] == target_jornada]
+            if _day_offset:
+                all_cand.sort(key=lambda sl: (sl[1], (sl[0] - 1 - _day_offset) % 5))
             if sec["modality"] == "presencial" and dur_min <= 90:
                 # Preferir agrupar sesiones de 90 min en días que ya tengan un bloque de 90 min en la misma cohorte (empaque perfecto en 5 noches)
                 all_cand.sort(
@@ -1727,8 +1776,9 @@ def project_consolidated_offer_2027(
             if chosen_plan is not None:
                 break
 
-        # Si la cohorte llenó las 5 noches de su Momento (ej. 3×3cr + 1×2cr), intentar en el otro Momento (M1<->M2) en la MISMA JORNADA
-        if chosen_plan is None and sec["modality"] == "presencial":
+        # Si ningún docente/vacante abierta cupo en `mom`, intentar balancear al otro Momento (M1<->M2)
+        # tanto en Presencial como en Virtual ANTES de abrir una nueva vacante (evita vacantes llenas en M1 y vacías en M2)
+        if chosen_plan is None:
             alt_mom = 2 if mom == 1 else 1
             alt_sec = {
                 **sec,
@@ -1737,14 +1787,31 @@ def project_consolidated_offer_2027(
                 "cohort_key": f"M{alt_mom}-{sec['forced_jornada']}-{sec['program_code']}-{sec['semester']}-{sec['section_id'].rsplit('-', 1)[-1]}",
                 "cohort_keys": [ck.replace(f"M{mom}-", f"M{alt_mom}-", 1) for ck in (sec.get("cohort_keys") or [sec["cohort_key"]])],
             }
+            # Construir candidatos elegibles en `alt_mom` (incluye docentes/vacantes que estaban llenos en `mom` pero libres en `alt_mom`)
+            alt_eligible: list[tuple[int, float, dict[str, Any]]] = []
+            for inst in working_insts:
+                if req_domain not in inst.get("allowed_domains", set()):
+                    continue
+                c_iid = inst["instructor_id"]
+                c_fix, c_cap, c_ms1, c_ms2 = inst_fixed_and_cap(inst)
+                c_h_alt = inst_total_real_h.get((c_iid, alt_mom), c_fix)
+                c_st_alt = inst_students_used.get((c_iid, alt_mom), 0)
+                c_st_sem = inst_students_used.get((c_iid, 1), 0) + inst_students_used.get((c_iid, 2), 0)
+                if c_h_alt + sec_tot_h > c_cap + 1e-6:
+                    continue
+                if c_st_alt + sec["expected_enrollment"] > c_ms1:
+                    continue
+                if c_st_sem + sec["expected_enrollment"] > c_ms2:
+                    continue
+                m_scope = str(inst.get("modality_scope", "Virtual/Presencial")).lower()
+                mod_pen = 0 if (sec_mod in m_scope or "virtual/presencial" in m_scope or "presencial/ virtual" in m_scope) else 1
+                if inst.get("_is_vacancy"):
+                    alt_eligible.append((10 + mod_pen, -c_h_alt, inst))
+                else:
+                    alt_eligible.append((mod_pen, -c_h_alt, inst))
+            alt_eligible.sort(key=lambda x: (x[0], x[1], x[2]["instructor_id"]))
             for jor in jornadas_to_try:
-                for _pen, _h, cand_inst in eligible_insts:
-                    c_iid = cand_inst["instructor_id"]
-                    c_fix, c_cap, c_ms1, _c_ms2 = inst_fixed_and_cap(cand_inst)
-                    if inst_total_real_h.get((c_iid, alt_mom), c_fix) + sec_tot_h > c_cap + 1e-6:
-                        continue
-                    if inst_students_used.get((c_iid, alt_mom), 0) + sec["expected_enrollment"] > c_ms1:
-                        continue
+                for _pen, _h, cand_inst in alt_eligible:
                     plan = try_place_section_with_instructor(alt_sec, cand_inst, jor, elig_rooms)
                     if plan is not None:
                         sec = alt_sec
@@ -1887,6 +1954,218 @@ def project_consolidated_offer_2027(
                 "academic_level": chosen_inst.get("academic_level", "Magister"),
                 "is_vacancy": bool(chosen_inst.get("_is_vacancy", False)),
             })
+
+    # FASE DE COMPACTACIÓN DE VACANTES (Post-Optimization Bin Packing):
+    # Absorbe vacantes pequeñas/fragmentadas (ej. 3-15h) dentro de docentes/vacantes del mismo dominio
+    # que aún tengan holgura en M1 o M2, garantizando 0 cruces de salón, docente y cohorte.
+    section_records: list[dict[str, Any]] = []
+    sec_by_key: dict[tuple[int, str, str], dict[str, Any]] = {}
+    for a in assignments:
+        sk = (int(a["momento"]), a["program_code"], a["section_id"])
+        if sk not in sec_by_key:
+            rec = {
+                "key": sk,
+                "momento": int(a["momento"]),
+                "program_code": a["program_code"],
+                "program_name": a["program_name"],
+                "modality": a["modality"],
+                "jornada": a["jornada"],
+                "semester": a["semester"],
+                "section_id": a["section_id"],
+                "course_code": a["course_code"],
+                "course_name": a["course_name"],
+                "credits": a["credits"],
+                "class_minutes_week": a["class_minutes_week"],
+                "expected_enrollment": a["expected_enrollment"],
+                "instructor_id": a["instructor_id"],
+                "domain": classify_course_domain(a["course_name"], a["knowledge_area"])[0],
+                "rows": [],
+            }
+            sec_by_key[sk] = rec
+            section_records.append(rec)
+        sec_by_key[sk]["rows"].append(a)
+
+    # Identificar vacantes ordenadas de menor a mayor carga total para intentar eliminarlas primero
+    inst_by_id = {i["instructor_id"]: i for i in working_insts}
+    for _pass in range(2):
+        vac_ids = [
+            i["instructor_id"]
+            for i in working_insts
+            if i.get("_is_vacancy")
+            and any(r["instructor_id"] == i["instructor_id"] for r in section_records)
+        ]
+        vac_ids.sort(
+            key=lambda vid: (
+                inst_total_real_h.get((vid, 1), 0.0) + inst_total_real_h.get((vid, 2), 0.0),
+                vid,
+            )
+        )
+        moved_any = False
+        for src_vid in vac_ids:
+            src_secs = [r for r in section_records if r["instructor_id"] == src_vid]
+            if not src_secs:
+                continue
+            src_inst = inst_by_id[src_vid]
+            src_dom = next(iter(src_inst.get("allowed_domains", set())), "")
+            # Candidatos destino: docentes existentes o vacantes más cargadas del mismo dominio
+            dst_cands = [
+                i for i in working_insts
+                if i["instructor_id"] != src_vid
+                and src_dom in i.get("allowed_domains", set())
+                and (not i.get("_is_vacancy") or any(r["instructor_id"] == i["instructor_id"] for r in section_records))
+            ]
+            dst_cands.sort(
+                key=lambda i: (
+                    0 if not i.get("_is_vacancy") else 1,
+                    -(inst_total_real_h.get((i["instructor_id"], 1), 0.0) + inst_total_real_h.get((i["instructor_id"], 2), 0.0)),
+                )
+            )
+            if not dst_cands:
+                continue
+
+            # Intentar reasignar TODAS las secciones de src_vid (atómico por sección; si quedan 0, la vacante se elimina)
+            for rec in list(src_secs):
+                sec_h = (
+                    rec["class_minutes_week"] / 60.0
+                    + 1.0
+                    + (rec["expected_enrollment"] * 4 * MIN_POR_ENTREGA) / 60.0 / max(1, period_weeks)
+                )
+                mom_orig = rec["momento"]
+                est = rec["expected_enrollment"]
+                # Misma franja exacta (cero riesgo de cruce de salón ni de cohorte!) si el docente destino está libre en esos intervalos
+                row_ivs = [(r["day_of_week"], _hhmm_to_min(r["slot_start"]), _hhmm_to_min(r["slot_end"])) for r in rec["rows"]]
+                reassigned = False
+                for dst in dst_cands:
+                    did = dst["instructor_id"]
+                    d_fix, d_cap, d_ms1, d_ms2 = inst_fixed_and_cap(dst)
+                    d_st_sem = inst_students_used.get((did, 1), 0) + inst_students_used.get((did, 2), 0)
+                    if d_st_sem + est > d_ms2:
+                        continue
+                    # 1) Intentar en el mismo momento y mismo horario (solo cambia el docente)
+                    if (
+                        inst_total_real_h.get((did, mom_orig), d_fix) + sec_h <= d_cap + 1e-6
+                        and inst_students_used.get((did, mom_orig), 0) + est <= d_ms1
+                        and all(not has_overlap(inst_intervals, (mom_orig, did, d), sm, em) for d, sm, em in row_ivs)
+                    ):
+                        # Transferir intervalos y contadores de src_vid -> did
+                        for d, sm, em in row_ivs:
+                            if (sm, em) in inst_intervals.get((mom_orig, src_vid, d), []):
+                                inst_intervals[(mom_orig, src_vid, d)].remove((sm, em))
+                            inst_intervals.setdefault((mom_orig, did, d), []).append((sm, em))
+                        inst_total_real_h[(src_vid, mom_orig)] = max(0.0, inst_total_real_h.get((src_vid, mom_orig), 0.0) - sec_h)
+                        inst_students_used[(src_vid, mom_orig)] = max(0, inst_students_used.get((src_vid, mom_orig), 0) - est)
+                        inst_total_real_h[(did, mom_orig)] = inst_total_real_h.get((did, mom_orig), d_fix) + sec_h
+                        inst_students_used[(did, mom_orig)] = inst_students_used.get((did, mom_orig), 0) + est
+                        rec["instructor_id"] = did
+                        for a_row in rec["rows"]:
+                            a_row["instructor_id"] = did
+                            a_row["instructor_name"] = dst["name"]
+                            a_row["instructor_title"] = str(dst.get("academic_title") or dst.get("specialty_area") or "")
+                            a_row["instructor_dedication"] = dst["dedication"]
+                            a_row["academic_level"] = dst.get("academic_level", "Magister")
+                            a_row["is_vacancy"] = bool(dst.get("_is_vacancy", False))
+                        reassigned = True
+                        moved_any = True
+                        break
+                    # 2) Si el mismo horario choca con `dst`, intentar reubicar en otro horario libre (L-V, misma jornada) en `mom_orig` o `alt_m`
+                    try_moms = [mom_orig, 2 if mom_orig == 1 else 1]
+                    for tm in try_moms:
+                        if (
+                            inst_total_real_h.get((did, tm), d_fix) + sec_h > d_cap + 1e-6
+                            or inst_students_used.get((did, tm), 0) + est > d_ms1
+                        ):
+                            continue
+                        sec_durs = [r["session_minutes"] for r in rec["rows"]]
+                        elig_r = virt_rooms if rec["modality"] == "virtual" else [
+                            rm for rm in phys_rooms if int(rm["capacity"]) >= est
+                        ]
+                        elig_r.sort(key=lambda rm: (int(rm["capacity"]) - est, rm["room_id"]))
+                        ck_tm = f"M{tm}-{rec['jornada']}-{rec['program_code']}-{rec['semester']}-{rec['section_id'].rsplit('-', 1)[-1]}"
+                        old_ck = f"M{mom_orig}-{rec['jornada']}-{rec['program_code']}-{rec['semester']}-{rec['section_id'].rsplit('-', 1)[-1]}"
+                        # Liberar temporalmente los intervalos viejos si tm == mom_orig para no bloquear la propia cohorte/salón
+                        removed_old: list[tuple[int, str, int, int, int]] = []
+                        if tm == mom_orig:
+                            for a_row in rec["rows"]:
+                                od, osm, oem = a_row["day_of_week"], _hhmm_to_min(a_row["slot_start"]), _hhmm_to_min(a_row["slot_end"])
+                                if (osm, oem) in room_intervals.get((mom_orig, a_row["room_id"], od), []):
+                                    room_intervals[(mom_orig, a_row["room_id"], od)].remove((osm, oem))
+                                if (osm, oem) in cohort_intervals.get((mom_orig, old_ck, od), []):
+                                    cohort_intervals[(mom_orig, old_ck, od)].remove((osm, oem))
+                                removed_old.append((od, a_row["room_id"], osm, oem, 1))
+                        temp_sec = {
+                            "momento": tm,
+                            "modality": rec["modality"],
+                            "session_durations": sec_durs,
+                            "weekly_blocks": len(sec_durs),
+                            "cohort_key": ck_tm,
+                            "cohort_keys": [ck_tm],
+                        }
+                        new_plan = try_place_section_with_instructor(temp_sec, dst, rec["jornada"], elig_r)
+                        if new_plan is not None:
+                            # Limpiar intervalos viejos del docente origen (y de salón/cohorte si cambió de momento)
+                            for a_row in rec["rows"]:
+                                od, osm, oem = a_row["day_of_week"], _hhmm_to_min(a_row["slot_start"]), _hhmm_to_min(a_row["slot_end"])
+                                if (osm, oem) in inst_intervals.get((mom_orig, src_vid, od), []):
+                                    inst_intervals[(mom_orig, src_vid, od)].remove((osm, oem))
+                                if tm != mom_orig:
+                                    if (osm, oem) in room_intervals.get((mom_orig, a_row["room_id"], od), []):
+                                        room_intervals[(mom_orig, a_row["room_id"], od)].remove((osm, oem))
+                                    if (osm, oem) in cohort_intervals.get((mom_orig, old_ck, od), []):
+                                        cohort_intervals[(mom_orig, old_ck, od)].remove((osm, oem))
+                            # Registrar nuevos intervalos y actualizar filas
+                            for a_row, (_bno, nd, nst, nen, _njor, nrm) in zip(rec["rows"], new_plan):
+                                nsm, nem = _hhmm_to_min(nst), _hhmm_to_min(nen)
+                                inst_intervals.setdefault((tm, did, nd), []).append((nsm, nem))
+                                room_intervals.setdefault((tm, nrm["room_id"], nd), []).append((nsm, nem))
+                                cohort_intervals.setdefault((tm, ck_tm, nd), []).append((nsm, nem))
+                                a_row["momento"] = tm
+                                a_row["momento_label"] = "Momento 1 (Sem 1–8)" if tm == 1 else "Momento 2 (Sem 9–16)"
+                                a_row["day_of_week"] = nd
+                                a_row["slot_start"] = nst
+                                a_row["slot_end"] = nen
+                                a_row["room_id"] = nrm["room_id"]
+                                a_row["room_code"] = nrm["code"]
+                                a_row["room_capacity"] = int(nrm["capacity"])
+                                a_row["room_occupancy_pct"] = round((est / max(1, int(nrm["capacity"]))) * 100, 1)
+                                a_row["instructor_id"] = did
+                                a_row["instructor_name"] = dst["name"]
+                                a_row["instructor_title"] = str(dst.get("academic_title") or dst.get("specialty_area") or "")
+                                a_row["instructor_dedication"] = dst["dedication"]
+                                a_row["academic_level"] = dst.get("academic_level", "Magister")
+                                a_row["is_vacancy"] = bool(dst.get("_is_vacancy", False))
+                            inst_total_real_h[(src_vid, mom_orig)] = max(0.0, inst_total_real_h.get((src_vid, mom_orig), 0.0) - sec_h)
+                            inst_students_used[(src_vid, mom_orig)] = max(0, inst_students_used.get((src_vid, mom_orig), 0) - est)
+                            inst_total_real_h[(did, tm)] = inst_total_real_h.get((did, tm), d_fix) + sec_h
+                            inst_students_used[(did, tm)] = inst_students_used.get((did, tm), 0) + est
+                            rec["momento"] = tm
+                            rec["instructor_id"] = did
+                            reassigned = True
+                            moved_any = True
+                            break
+                        elif removed_old:
+                            # Rollback de intervalos viejos si no se pudo reubicar
+                            for od, orid, osm, oem, _ in removed_old:
+                                room_intervals.setdefault((mom_orig, orid, od), []).append((osm, oem))
+                                cohort_intervals.setdefault((mom_orig, old_ck, od), []).append((osm, oem))
+                    if reassigned:
+                        break
+                if reassigned:
+                    continue
+        if not moved_any:
+            break
+
+    # Recalcular courses_per_inst y programs_per_inst tras la compactación de vacantes
+    courses_per_inst = {}
+    programs_per_inst = {}
+    seen_cp: set[tuple[str, int, str, str]] = set()
+    for a in assignments:
+        iid = a["instructor_id"]
+        mom = int(a["momento"])
+        cp_k = (iid, mom, a["program_code"], a["section_id"])
+        if cp_k not in seen_cp:
+            seen_cp.add(cp_k)
+            courses_per_inst.setdefault(iid, []).append(f"[M{mom}] {a['program_code']} · {a['section_id']} ({a['course_name']})")
+            programs_per_inst.setdefault(iid, set()).add(a["program_name"])
 
     # Auditoría matemática post-hoc por intervalo exacto [start_min, end_min) en M1 y M2
     chk_room: dict[tuple[int, str, int], list[tuple[int, int]]] = {}
