@@ -286,6 +286,7 @@ export function OfertaOrToolsPage() {
           program_code: proj.programCode,
           program_name: proj.name,
           modality: proj.modality,
+          jornada: proj.jornada,
           courses: activeCourses,
         }
       }).filter((p) => p.courses.length > 0)
@@ -1074,7 +1075,7 @@ export function OfertaOrToolsPage() {
               }}
               className="accent-[#f39200]"
             />
-            Usar Meta de nuevos en Semestre 1 (685 Virtual / 60 Presencial)
+            Usar Meta de nuevos en Semestre 1 (685 Virtual · 40 Diurno · 60 Nocturno)
           </label>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 text-xs">

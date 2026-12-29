@@ -287,12 +287,12 @@ def _slots_for_duration(duration_min: int, modality: str) -> list[tuple[int, str
     Mañana: 07:00 a 10:30 | Noche: 18:30 a 21:45 (priorizando Nocturna y luego Diurna).
     """
     if modality == "virtual":
+        # Regla institucional: encuentros sincrónicos virtuales EXCLUSIVAMENTE en Jornada Nocturna (18:30 a 21:45, L-V)
         windows = [
             ("18:30", "19:30", "Nocturna"),
             ("19:30", "20:30", "Nocturna"),
             ("20:30", "21:30", "Nocturna"),
-            ("07:00", "08:00", "Diurna"),
-            ("08:30", "09:30", "Diurna"),
+            ("20:45", "21:45", "Nocturna"),
         ]
     elif duration_min <= 90:
         windows = [
@@ -1330,6 +1330,9 @@ def project_consolidated_offer_2027(
         p_code = ps["program_code"]
         p_name = ps["program_name"]
         mod = ps["modality"].lower().strip()
+        forced_jornada = "Nocturna" if mod == "virtual" else str(ps.get("jornada") or "Nocturna").strip()
+        if forced_jornada not in ("Diurna", "Nocturna"):
+            forced_jornada = "Nocturna"
         cap_lim = max_group_size if mod == "virtual" else max_phys_cap
 
         # Agrupar asignaturas por semestre para partir exactamente en mitades (M1 / M2)
@@ -1375,10 +1378,11 @@ def project_consolidated_offer_2027(
                         "program_code": p_code,
                         "program_name": p_name,
                         "modality": mod,
+                        "forced_jornada": forced_jornada,
                         "semester": sem_key,
                         "momento": momento,
                         "momento_label": momento_label,
-                        "cohort_key": f"M{momento}-{p_code}-{sem_key}-G{g + 1}",
+                        "cohort_key": f"M{momento}-{forced_jornada}-{p_code}-{sem_key}-G{g + 1}",
                         "course_code": c["course_code"],
                         "course_name": c["course_name"],
                         "knowledge_area": str(c.get("knowledge_area", "General")),
@@ -1578,8 +1582,8 @@ def project_consolidated_offer_2027(
         ]
         elig_rooms.sort(key=lambda r: (int(r["capacity"]) - sec["expected_enrollment"], r["room_id"]))
 
-        # Jornada bloqueada de la cohorte (una cohorte presencial SIEMPRE permanece 100% en Nocturna o 100% en Diurna)
-        locked_jor = cohort_jornada.get(sec["cohort_key"])
+        # Jornada obligatoria definida por proyección oficial (Virtual = siempre Nocturna; Presencial = Diurna o Nocturna exacta)
+        locked_jor = sec.get("forced_jornada") or cohort_jornada.get(sec["cohort_key"])
         jornadas_to_try = [locked_jor] if locked_jor else ["Nocturna", "Diurna"]
 
         # Construir lista ordenada de docentes elegibles por perfil disciplinar y tope 20h MT / 40h TC
@@ -1787,7 +1791,7 @@ def project_consolidated_offer_2027(
         s_m, e_m = _hhmm_to_min(a["slot_start"]), _hhmm_to_min(a["slot_end"])
         rk = (a["momento"], a["room_id"], a["day_of_week"])
         ik = (a["momento"], a["instructor_id"], a["day_of_week"])
-        ck = (a["momento"], f"{a['program_code']}-{a['semester']}-{a['section_id'].rsplit('-', 1)[-1]}", a["day_of_week"])
+        ck = (a["momento"], f"{a['jornada']}-{a['program_code']}-{a['semester']}-{a['section_id'].rsplit('-', 1)[-1]}", a["day_of_week"])
         if has_overlap(chk_room, rk, s_m, e_m):
             room_conflicts += 1
         chk_room.setdefault(rk, []).append((s_m, e_m))
