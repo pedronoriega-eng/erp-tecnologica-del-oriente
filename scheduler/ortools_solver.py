@@ -2473,7 +2473,7 @@ def project_consolidated_offer_2027(
 
     assignments.sort(key=lambda a: (a["momento"], a["program_name"], a["semester"], a["course_code"], a["day_of_week"], a["slot_start"]))
     return {
-        "status": "optimo" if (room_conflicts == 0 and inst_conflicts == 0 and cohort_conflicts == 0) else "con_conflictos",
+        "status": "optimo" if (room_conflicts == 0 and inst_conflicts == 0 and cohort_conflicts == 0 and modality_violations == 0) else "con_conflictos",
         "solve_duration_ms": int((time.perf_counter() - t0) * 1000),
         "total_programs": len(programs_spec),
         "total_sections": len(all_sections),
@@ -2491,4 +2491,227 @@ def project_consolidated_offer_2027(
         "assignments": assignments,
         "instructor_summary": instructor_summary,
         "hiring_recommendations": hiring_recommendations,
+    }
+
+
+def reaccommodate_manual_overrides(
+    assignments: list[dict[str, Any]],
+    instructors: list[dict[str, Any]],
+    overrides: list[dict[str, Any]],
+    academic_only_mode: bool = False,
+    period_weeks: int = 8,
+) -> dict[str, Any]:
+    """Reacomoda automáticamente en cascada las asignaturas afectadas cuando un coordinador cambia manualmente un docente.
+
+    - Respeta el cambio manual del usuario (`overrides`: lista de `{momento, program_code, section_id, new_instructor_name}`).
+    - Detecta cualquier cruce horario (intervalo exacto [start, end)) o sobrecarga contractual (MT > 20h, TC > 40h) generado por el cambio.
+    - Reasigna internamente cada asignatura desplazada al SIGUIENTE docente más compatible (>=80%, modalidad autorizada, 0 cruces y dentro de tope).
+    """
+    MIN_POR_ENTREGA = 5.26
+    rows = [dict(a) for a in assignments]
+
+    # Indexar docentes por nombre normalizado
+    inst_by_name: dict[str, dict[str, Any]] = {}
+    working_insts: list[dict[str, Any]] = []
+    for i in instructors:
+        ci = dict(i, _is_vacancy=bool(i.get("_is_vacancy", False)))
+        pre_d = i.get("allowed_domains")
+        ci["allowed_domains"] = set(pre_d) if isinstance(pre_d, (list, set, tuple)) else classify_faculty_domains(
+            str(i.get("academic_title") or i.get("name") or ""),
+            str(i.get("assigned_program") or ""),
+            str(i.get("specialty_area") or ""),
+        )
+        p_d = i.get("primary_domains")
+        ci["primary_domains"] = set(p_d) if isinstance(p_d, (list, set, tuple)) else set(ci["allowed_domains"])
+        ci["secondary_domains"] = set(i.get("secondary_domains") or [])
+        working_insts.append(ci)
+        inst_by_name[_norm_ascii(ci["name"])] = ci
+
+    def _inst_cap_fixed(inst: dict[str, Any]) -> tuple[float, float]:
+        ded = str(inst.get("dedication", "MT")).upper()
+        ded = ded if ded in ("TC", "MT") else "catedra"
+        cap = float(WORKLOAD_RULES[ded]["weekly_contract_hours"])
+        with_sub = False if academic_only_mode else (not inst.get("_is_vacancy") and bool(inst.get("with_substantive_function", True)))
+        fix = 1.0 + (round(cap * 0.35, 2) if with_sub and ded != "catedra" else 0.0)
+        return fix, cap
+
+    def _sec_hours(a_row: dict[str, Any]) -> float:
+        dh = float(a_row.get("class_minutes_week", 60)) / 60.0
+        eh = 0.0 if academic_only_mode else (int(a_row.get("expected_enrollment", 1)) * 4 * MIN_POR_ENTREGA) / 60.0 / max(1, period_weeks)
+        return dh + 1.0 + eh
+
+    # Agrupar filas por sección única
+    secs: dict[tuple[int, str, str, str], list[dict[str, Any]]] = {}
+    for r in rows:
+        sk = (int(r["momento"]), str(r["jornada"]), str(r["program_code"]), str(r["section_id"]))
+        secs.setdefault(sk, []).append(r)
+
+    # 1) Aplicar overrides manuales (quedan bloqueados para que la cascada no los deshaga)
+    locked_keys: set[tuple[int, str, str, str]] = set()
+    reaccommodations: list[dict[str, Any]] = []
+    for ov in overrides:
+        t_name = _norm_ascii(str(ov.get("new_instructor_name") or ""))
+        target_inst = inst_by_name.get(t_name)
+        if not target_inst:
+            continue
+        for sk, s_rows in secs.items():
+            if (
+                sk[0] == int(ov.get("momento", sk[0]))
+                and sk[2] == str(ov.get("program_code", sk[2]))
+                and sk[3] == str(ov.get("section_id", sk[3]))
+            ):
+                old_name = s_rows[0]["instructor_name"]
+                for r in s_rows:
+                    r["instructor_id"] = target_inst["instructor_id"]
+                    r["instructor_name"] = target_inst["name"]
+                    r["instructor_dedication"] = target_inst["dedication"]
+                    r["instructor_modality_scope"] = str(target_inst.get("modality_scope") or "Virtual/ Presencial")
+                    r["instructor_pregrado"] = str(target_inst.get("pregrado") or "")
+                    r["instructor_posgrado"] = str(target_inst.get("posgrado") or "")
+                    r["instructor_experience"] = str(target_inst.get("experiencia") or "")
+                    r["profile_weight_score"] = compute_detailed_compatibility_pct(
+                        r["course_name"], r["knowledge_area"], r["modality"], target_inst
+                    )
+                    r["is_vacancy"] = bool(target_inst.get("_is_vacancy", False))
+                locked_keys.add(sk)
+                reaccommodations.append({
+                    "tipo": "CAMBIO_MANUAL_FIJADO",
+                    "momento": sk[0],
+                    "programa": sk[2],
+                    "asignatura": s_rows[0]["course_name"],
+                    "docente_anterior": old_name,
+                    "docente_nuevo": target_inst["name"],
+                    "compatibilidad_pct": s_rows[0]["profile_weight_score"],
+                    "motivo": "Asignación manual fijada por coordinación",
+                })
+
+    # 2) Reacomodo automático en cascada hasta 0 cruces horarios y 0 sobrecargas
+    vac_seq = 90
+    for _iter in range(25):
+        # Construir estado actual de intervalos y horas por (docente_name, momento)
+        inst_iv: dict[tuple[int, str, int], list[tuple[int, int, tuple]]] = {}
+        inst_h: dict[tuple[str, int], float] = {}
+        for sk, s_rows in secs.items():
+            mom = sk[0]
+            iname = s_rows[0]["instructor_name"]
+            iobj = inst_by_name.get(_norm_ascii(iname))
+            fix_h = _inst_cap_fixed(iobj)[0] if iobj else 1.0
+            inst_h[(iname, mom)] = inst_h.get((iname, mom), fix_h) + _sec_hours(s_rows[0])
+            for r in s_rows:
+                sm, em = _hhmm_to_min(r["slot_start"]), _hhmm_to_min(r["slot_end"])
+                inst_iv.setdefault((mom, iname, int(r["day_of_week"])), []).append((sm, em, sk))
+
+        # Detectar secciones no bloqueadas en conflicto horario o en docente sobrecargado
+        displaced: list[tuple[tuple, str]] = []
+        for sk, s_rows in secs.items():
+            if sk in locked_keys:
+                continue
+            mom = sk[0]
+            iname = s_rows[0]["instructor_name"]
+            # Check time clash
+            clashed = False
+            for r in s_rows:
+                sm, em = _hhmm_to_min(r["slot_start"]), _hhmm_to_min(r["slot_end"])
+                for os_, oe_, osk in inst_iv.get((mom, iname, int(r["day_of_week"])), []):
+                    if osk != sk and _intervals_overlap(sm, em, os_, oe_):
+                        clashed = True
+                        break
+                if clashed:
+                    break
+            if clashed:
+                displaced.append((sk, "Cruce de horario generado por cambio manual"))
+                continue
+            # Check contractual overload
+            iobj = inst_by_name.get(_norm_ascii(iname))
+            if iobj:
+                _f, cap = _inst_cap_fixed(iobj)
+                if inst_h.get((iname, mom), 0.0) > cap + 0.05:
+                    displaced.append((sk, f"Sobrecarga contractual >{int(cap)}h/sem en Momento {mom}"))
+
+        if not displaced:
+            break
+
+        # Reacomodar la primera sección desplazada al SIGUIENTE docente con mayor % de compatibilidad libre
+        sk, reason = displaced[0]
+        s_rows = secs[sk]
+        rep = s_rows[0]
+        mom = sk[0]
+        old_name = rep["instructor_name"]
+        sec_h = _sec_hours(rep)
+        c_dom, req_prof = classify_course_domain(rep["course_name"], rep["knowledge_area"])
+
+        cands: list[tuple[int, float, dict[str, Any]]] = []
+        for cand in working_insts:
+            if cand["name"] == old_name:
+                continue
+            pct = compute_detailed_compatibility_pct(rep["course_name"], rep["knowledge_area"], rep["modality"], cand)
+            if pct < 80:
+                continue
+            fix_c, cap_c = _inst_cap_fixed(cand)
+            cur_h = inst_h.get((cand["name"], mom), fix_c)
+            if cur_h + sec_h > cap_c + 1e-6:
+                continue
+            # Verificar 0 cruces en TODAS las sesiones de la sección
+            free = True
+            for r in s_rows:
+                sm, em = _hhmm_to_min(r["slot_start"]), _hhmm_to_min(r["slot_end"])
+                for os_, oe_, _osk in inst_iv.get((mom, cand["name"], int(r["day_of_week"])), []):
+                    if _intervals_overlap(sm, em, os_, oe_):
+                        free = False
+                        break
+                if not free:
+                    break
+            if free:
+                cands.append((-pct, cur_h, cand))
+
+        cands.sort(key=lambda x: (x[0], x[1], x[2]["name"]))
+        if cands:
+            best_pct = -cands[0][0]
+            new_inst = cands[0][2]
+        else:
+            vac_seq += 1
+            new_inst = {
+                "instructor_id": f"VACANTE-REAC-{vac_seq:02d}",
+                "name": f"PERFIL POR CONTRATAR #{vac_seq:02d} · {req_prof}",
+                "dedication": "TC",
+                "modality_scope": "Virtual/ Presencial",
+                "pregrado": f"Perfil requerido: {req_prof}",
+                "posgrado": "Especialización / Maestría en el área",
+                "experiencia": "Mín. 3 años sector real + 2 años docencia",
+                "allowed_domains": {c_dom},
+                "primary_domains": {c_dom},
+                "secondary_domains": set(),
+                "_is_vacancy": True,
+            }
+            working_insts.append(new_inst)
+            inst_by_name[_norm_ascii(new_inst["name"])] = new_inst
+            best_pct = 100
+
+        for r in s_rows:
+            r["instructor_id"] = new_inst["instructor_id"]
+            r["instructor_name"] = new_inst["name"]
+            r["instructor_dedication"] = new_inst["dedication"]
+            r["instructor_modality_scope"] = str(new_inst.get("modality_scope") or "Virtual/ Presencial")
+            r["instructor_pregrado"] = str(new_inst.get("pregrado") or "")
+            r["instructor_posgrado"] = str(new_inst.get("posgrado") or "")
+            r["instructor_experience"] = str(new_inst.get("experiencia") or "")
+            r["profile_weight_score"] = best_pct
+            r["is_vacancy"] = bool(new_inst.get("_is_vacancy", False))
+
+        reaccommodations.append({
+            "tipo": "REACOMODO_AUTOMATICO",
+            "momento": mom,
+            "programa": sk[2],
+            "asignatura": rep["course_name"],
+            "docente_anterior": old_name,
+            "docente_nuevo": new_inst["name"],
+            "compatibilidad_pct": best_pct,
+            "motivo": reason,
+        })
+
+    return {
+        "status": "reacomodado",
+        "total_reaccommodations": len(reaccommodations),
+        "reaccommodations": reaccommodations,
+        "assignments": rows,
     }

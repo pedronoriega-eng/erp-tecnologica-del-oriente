@@ -1019,6 +1019,26 @@ def project_all_programs_2027(
     )
 
 
+@app.post("/api/v1/timetable/reaccommodate")
+def reaccommodate_offer_endpoint(
+    payload: dict[str, Any],
+    user: dict[str, Any] = Depends(
+        require_roles("admin", "vicerrectoria_academica", "coordinacion_programa", "planeacion_pdi")
+    ),
+):
+    """Reacomoda automáticamente en cascada las asignaturas afectadas tras un cambio manual de docente."""
+    from scheduler.ortools_solver import reaccommodate_manual_overrides
+
+    local_fac = _load_local_faculty_with_names()
+    instructors = local_fac if local_fac else payload.get("instructors", [])
+    return reaccommodate_manual_overrides(
+        assignments=payload.get("assignments", []),
+        instructors=instructors,
+        overrides=payload.get("overrides", []),
+        academic_only_mode=bool(payload.get("academic_only_mode", False)),
+    )
+
+
 @app.post("/api/v1/timetable/project")
 def project_offer_endpoint(
     payload: OfferProjectionRequest,
@@ -1265,6 +1285,26 @@ def project_all_programs_2027(
         instructors=instructors,
         max_group_size=max_group_size,
         academic_only_mode=academic_only_mode,
+    )
+
+
+@app.post("/api/v1/timetable/reaccommodate")
+def reaccommodate_offer_endpoint(
+    payload: dict[str, Any],
+    user: dict[str, Any] = Depends(
+        require_roles("admin", "vicerrectoria_academica", "coordinacion_programa", "planeacion_pdi")
+    ),
+):
+    """Reacomoda automáticamente en cascada las asignaturas afectadas tras un cambio manual de docente."""
+    from scheduler.ortools_solver import reaccommodate_manual_overrides
+
+    local_fac = _load_local_faculty_with_names()
+    instructors = local_fac if local_fac else payload.get("instructors", [])
+    return reaccommodate_manual_overrides(
+        assignments=payload.get("assignments", []),
+        instructors=instructors,
+        overrides=payload.get("overrides", []),
+        academic_only_mode=bool(payload.get("academic_only_mode", False)),
     )
 
 
