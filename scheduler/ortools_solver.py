@@ -1383,14 +1383,16 @@ def compute_detailed_compatibility_pct(
 
     if c_domain in prim:
         # Reglas duras de sub-especialidad clínica/química/psicosocial/matemática:
-        # 1) Toxicología / Peligros Químicos / Química Básica: prohibido para Psicólogos/Abogados/Pedagogos; 100% prioritario para Químico
+        # 1) Toxicología / Peligros Químicos / Riesgo Químico / Química Básica:
+        # 100% prioritario exclusivo para Químico (Sergio Jaimes); 85% respaldo SST/Ambiental; 0% para Psicólogos/Economistas/Abogados/Matemáticos puros
         if any(k in c_n for k in ("toxicolog", "peligros quimicos", "riesgo quimico", "quimica")):
-            if "psicolog" in pre_n and "quimic" not in pre_n:
-                return 0
-            if "abogad" in pre_n and "quimic" not in pre_n and "fisioterap" not in pre_n:
-                return 0
             if "quimic" in pre_n:
                 return 100
+            if any(k in pre_n for k in ("psicolog", "abogad", "econom", "matematic", "administrad", "contador", "filosof", "sistemas")):
+                return 0
+            if any(k in (pre_n + " " + pos_n) for k in ("ambiental", "sst", "salud ocupacional", "riesgos laborales", "higiene")):
+                return 85
+            return 0
         # 2) Riesgo Psicosocial / Manejo del Estrés: 100% prioritario para Psicólogos
         if any(k in c_n for k in ("psicosocial", "estres", "habitos de vida")):
             if "psicolog" in pre_n:
