@@ -328,6 +328,9 @@ export function OfertaOrToolsPage() {
           instructor_id: string
           instructor_name: string
           instructor_title?: string
+          instructor_pregrado?: string
+          instructor_posgrado?: string
+          instructor_experience?: string
           instructor_modality_scope?: string
           profile_weight_score?: number
           required_profile?: string
@@ -338,6 +341,10 @@ export function OfertaOrToolsPage() {
         instructor_summary: Array<{
           instructor_id: string
           name: string
+          pregrado?: string
+          posgrado?: string
+          experiencia?: string
+          modality_scope?: string
           dedication: string
           academic_level: string
           specialty_area: string
@@ -411,9 +418,11 @@ export function OfertaOrToolsPage() {
             Ocupacion_Pct: a.room_occupancy_pct,
             Docente_Asignado: a.instructor_name,
             Modalidad_Autorizada_Docente: a.instructor_modality_scope ?? 'Virtual/ Presencial',
+            Pregrado_Docente: a.instructor_pregrado ?? '',
+            Posgrado_Docente: a.instructor_posgrado ?? '',
+            Experiencia_Laboral_Docente: a.instructor_experience ?? '',
+            Perfil_Requerido_Asignatura: a.required_profile ?? '',
             Compatibilidad_Perfil_Pct: a.profile_weight_score ?? 100,
-            Titulo_Docente: a.instructor_title ?? '',
-            Perfil_Requerido_Syllabus: a.required_profile ?? '',
             Vinculacion:
               a.instructor_dedication === 'TC'
                 ? 'Tiempo Completo'
@@ -470,6 +479,10 @@ export function OfertaOrToolsPage() {
           consolidated.instructor_summary.map((ins) => ({
             Codigo: ins.instructor_id,
             Docente_Asignado: ins.name,
+            Modalidad_Autorizada: ins.modality_scope ?? 'Virtual/ Presencial',
+            Pregrado_Docente: ins.pregrado ?? '',
+            Posgrado_Docente: ins.posgrado ?? '',
+            Experiencia_Laboral_Docente: ins.experiencia ?? '',
             Estado: ins.is_vacancy ? 'Por Contratar' : 'Planta Actual 2027-1',
             Vinculacion:
               ins.dedication === 'TC'

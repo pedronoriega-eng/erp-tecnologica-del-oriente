@@ -1880,7 +1880,8 @@ def project_consolidated_offer_2027(
             if not faculty_allows_modality(inst, sec_mod):
                 continue
             compat_pct = compute_detailed_compatibility_pct(sec["course_name"], sec["knowledge_area"], sec_mod, inst)
-            if compat_pct <= 0:
+            # Regla DURA de calidad académica: jamás asignar docentes con compatibilidad < 80% (evita cruces absurdos de perfil)
+            if compat_pct < 80:
                 continue
             iid = inst["instructor_id"]
             fixed_h, hard_cap_h, max_st_mom, max_st_sem = inst_fixed_and_cap(inst)
@@ -2098,8 +2099,10 @@ def project_consolidated_offer_2027(
                 "instructor_id": iid,
                 "instructor_name": chosen_inst["name"],
                 "instructor_title": str(chosen_inst.get("academic_title") or chosen_inst.get("specialty_area") or ""),
+                "instructor_pregrado": str(chosen_inst.get("pregrado") or ("Perfil requerido: " + sec["required_profile"] if chosen_inst.get("_is_vacancy") else "")),
+                "instructor_posgrado": str(chosen_inst.get("posgrado") or ("Especialización / Maestría en el área" if chosen_inst.get("_is_vacancy") else "")),
                 "instructor_modality_scope": str(chosen_inst.get("modality_scope") or "Virtual/ Presencial"),
-                "instructor_experience": str(chosen_inst.get("experiencia") or ""),
+                "instructor_experience": str(chosen_inst.get("experiencia") or ("Mín. 3 años sector real + 2 años docencia" if chosen_inst.get("_is_vacancy") else "")),
                 "profile_weight_score": compute_detailed_compatibility_pct(sec["course_name"], sec["knowledge_area"], sec_mod, chosen_inst),
                 "profile_fit_tier": "Titular Área Principal (Pregrado/Posgrado)" if req_domain in chosen_inst.get("primary_domains", chosen_inst.get("allowed_domains", set())) else "Perfil Afín / Posgrado Complementario",
                 "required_profile": sec["required_profile"],
@@ -2191,6 +2194,9 @@ def project_consolidated_offer_2027(
                 for dst in dst_cands:
                     if not faculty_allows_modality(dst, rec["modality"]):
                         continue
+                    dst_compat = compute_detailed_compatibility_pct(rec["course_name"], rec["rows"][0]["knowledge_area"], rec["modality"], dst)
+                    if dst_compat < 80:
+                        continue
                     did = dst["instructor_id"]
                     d_fix, d_cap, d_ms1, d_ms2 = inst_fixed_and_cap(dst)
                     d_st_sem = inst_students_used.get((did, 1), 0) + inst_students_used.get((did, 2), 0)
@@ -2216,6 +2222,9 @@ def project_consolidated_offer_2027(
                             a_row["instructor_id"] = did
                             a_row["instructor_name"] = dst["name"]
                             a_row["instructor_title"] = str(dst.get("academic_title") or dst.get("specialty_area") or "")
+                            a_row["instructor_pregrado"] = str(dst.get("pregrado") or ("Perfil requerido: " + a_row.get("required_profile", "") if dst.get("_is_vacancy") else ""))
+                            a_row["instructor_posgrado"] = str(dst.get("posgrado") or ("Especialización / Maestría en el área" if dst.get("_is_vacancy") else ""))
+                            a_row["instructor_experience"] = str(dst.get("experiencia") or ("Mín. 3 años sector real + 2 años docencia" if dst.get("_is_vacancy") else ""))
                             a_row["instructor_modality_scope"] = str(dst.get("modality_scope") or "Virtual/ Presencial")
                             a_row["profile_weight_score"] = compute_detailed_compatibility_pct(a_row["course_name"], a_row["knowledge_area"], a_row["modality"], dst)
                             a_row["instructor_dedication"] = dst["dedication"]
@@ -2291,6 +2300,9 @@ def project_consolidated_offer_2027(
                                 a_row["instructor_id"] = did
                                 a_row["instructor_name"] = dst["name"]
                                 a_row["instructor_title"] = str(dst.get("academic_title") or dst.get("specialty_area") or "")
+                                a_row["instructor_pregrado"] = str(dst.get("pregrado") or ("Perfil requerido: " + a_row.get("required_profile", "") if dst.get("_is_vacancy") else ""))
+                                a_row["instructor_posgrado"] = str(dst.get("posgrado") or ("Especialización / Maestría en el área" if dst.get("_is_vacancy") else ""))
+                                a_row["instructor_experience"] = str(dst.get("experiencia") or ("Mín. 3 años sector real + 2 años docencia" if dst.get("_is_vacancy") else ""))
                                 a_row["instructor_modality_scope"] = str(dst.get("modality_scope") or "Virtual/ Presencial")
                                 a_row["profile_weight_score"] = compute_detailed_compatibility_pct(a_row["course_name"], a_row["knowledge_area"], a_row["modality"], dst)
                                 a_row["instructor_dedication"] = dst["dedication"]
@@ -2374,6 +2386,9 @@ def project_consolidated_offer_2027(
             inst_acc[iid] = {
                 "instructor_id": iid,
                 "name": meta["name"],
+                "pregrado": str(meta.get("pregrado") or ""),
+                "posgrado": str(meta.get("posgrado") or ""),
+                "experiencia": str(meta.get("experiencia") or ""),
                 "dedication": ded,
                 "modality_scope": str(meta.get("modality_scope") or "Virtual/ Presencial"),
                 "academic_level": meta.get("academic_level", "Magister"),
