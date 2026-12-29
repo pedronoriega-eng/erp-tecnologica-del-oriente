@@ -1323,9 +1323,41 @@ def project_consolidated_offer_2027(
     virt_rooms = [r for r in all_rooms if str(r.get("room_type", "")).lower() == "sala_virtual"]
     max_phys_cap = min(max_group_size, max((int(r["capacity"]) for r in phys_rooms), default=40))
 
-    # Construir lista global de secciones activas dividiendo cada semestre en 2 Momentos de 8 semanas:
-    # Mitad de asignaturas -> Momento 1 (Semanas 1-8), resto -> Momento 2 (Semanas 9-16)
-    all_sections: list[dict[str, Any]] = []
+    # Fusión inteligente de asignaturas transversales comunes entre programas de la misma modalidad y jornada
+    # (ej. Inglés I, Cátedra de la Paz, Expresión Oral, Matemáticas Básicas, Estadística) respetando aforo (<=40 Presencial / <=70 Virtual)
+    TRANSVERSAL_KEYS = (
+        ("ingles i", "Inglés I"),
+        ("ingles ii", "Inglés II"),
+        ("ingles iii", "Inglés III"),
+        ("ingles iv", "Inglés IV"),
+        ("ingles v", "Inglés V"),
+        ("ingles vi", "Inglés VI"),
+        ("catedra de la paz", "Cátedra de la Paz y Resolución de Conflictos"),
+        ("constitucion y democracia", "Constitución y Democracia"),
+        ("expresion oral", "Comunicación y Expresión Oral y Escrita"),
+        ("comunicacion oral", "Comunicación y Expresión Oral y Escrita"),
+        ("metodologia de la investigacion", "Metodología de la Investigación"),
+        ("competencias investigativas", "Competencias Investigativas"),
+        ("matematicas basicas", "Matemáticas Básicas"),
+        ("calculo diferencial", "Cálculo Diferencial"),
+        ("algebra lineal", "Álgebra Lineal"),
+        ("estadistica descriptiva", "Estadística Descriptiva"),
+        ("estadistica inferencial", "Estadística Inferencial"),
+        ("etica profesional", "Ética Profesional y Deontología"),
+    )
+
+    def _transversal_canonical(name: str) -> str | None:
+        import re as _re
+        import unicodedata
+        n = unicodedata.normalize("NFKD", name or "").encode("ascii", "ignore").decode("ascii").lower()
+        n = _re.sub(r"[^a-z0-9]+", " ", n).strip()
+        for key, label in TRANSVERSAL_KEYS:
+            if n == key or n.startswith(key + " "):
+                return label
+        return None
+
+    # Construir lista global de secciones activas (fusionando transversales comunes dentro de la misma modalidad+jornada+momento)
+    raw_sections: list[dict[str, Any]] = []
     for ps in programs_spec:
         p_code = ps["program_code"]
         p_name = ps["program_name"]
@@ -1335,7 +1367,6 @@ def project_consolidated_offer_2027(
             forced_jornada = "Nocturna"
         cap_lim = max_group_size if mod == "virtual" else max_phys_cap
 
-        # Agrupar asignaturas por semestre para partir exactamente en mitades (M1 / M2)
         courses_by_sem: dict[str, list[dict[str, Any]]] = {}
         for c in ps.get("courses", []):
             if int(c.get("projected_students", 0)) <= 0:
@@ -1344,7 +1375,6 @@ def project_consolidated_offer_2027(
             courses_by_sem.setdefault(sem_key, []).append(c)
 
         for sem_key, sem_courses in courses_by_sem.items():
-            # Balancear créditos entre Momento 1 y Momento 2 para que ningún Momento supere 5 noches (975 min L-V)
             m1_mins, m2_mins = 0, 0
             for c_idx, c in enumerate(sem_courses):
                 demand = int(c.get("projected_students", 0))
@@ -1360,41 +1390,100 @@ def project_consolidated_offer_2027(
                 if c.get("momento") in (1, 2):
                     momento = int(c["momento"])
                 else:
-                    # Asignar al Momento con menos minutos acumulados en este semestre (equilibrio perfecto M1/M2)
                     momento = 1 if m1_mins <= m2_mins else 2
                 if momento == 1:
                     m1_mins += class_mins
                 else:
                     m2_mins += class_mins
                 momento_label = "Momento 1 (Sem 1–8)" if momento == 1 else "Momento 2 (Sem 9–16)"
-                num_groups = math.ceil(demand / cap_lim)
-                base_sz = demand // num_groups
-                rem = demand % num_groups
-                for g in range(num_groups):
-                    grp_sz = base_sz + (1 if g < rem else 0)
-                    c_domain, req_profile = classify_course_domain(c["course_name"], str(c.get("knowledge_area", "")))
-                    all_sections.append({
-                        "section_id": f"{c['course_code']}-G{g + 1}",
-                        "program_code": p_code,
-                        "program_name": p_name,
-                        "modality": mod,
-                        "forced_jornada": forced_jornada,
-                        "semester": sem_key,
-                        "momento": momento,
-                        "momento_label": momento_label,
-                        "cohort_key": f"M{momento}-{forced_jornada}-{p_code}-{sem_key}-G{g + 1}",
-                        "course_code": c["course_code"],
-                        "course_name": c["course_name"],
-                        "knowledge_area": str(c.get("knowledge_area", "General")),
-                        "course_domain": c_domain,
-                        "required_profile": req_profile,
-                        "credits": credits,
-                        "class_minutes_week": class_mins,
-                        "session_durations": session_durs,
-                        "session_minutes": max(session_durs),
-                        "weekly_blocks": weekly_blocks,
-                        "expected_enrollment": grp_sz,
-                    })
+                c_domain, req_profile = classify_course_domain(c["course_name"], str(c.get("knowledge_area", "")))
+                raw_sections.append({
+                    "program_code": p_code,
+                    "program_name": p_name,
+                    "modality": mod,
+                    "forced_jornada": forced_jornada,
+                    "semester": sem_key,
+                    "momento": momento,
+                    "momento_label": momento_label,
+                    "course_code": c["course_code"],
+                    "course_name": c["course_name"],
+                    "transversal_key": _transversal_canonical(c["course_name"]),
+                    "knowledge_area": str(c.get("knowledge_area", "General")),
+                    "course_domain": c_domain,
+                    "required_profile": req_profile,
+                    "credits": credits,
+                    "class_minutes_week": class_mins,
+                    "session_durations": session_durs,
+                    "session_minutes": max(session_durs),
+                    "weekly_blocks": weekly_blocks,
+                    "demand": demand,
+                    "cap_lim": cap_lim,
+                })
+
+    # Agrupar transversales comunes de baja/media demanda (misma modalidad + jornada + momento + créditos) hasta el tope del salón
+    all_sections: list[dict[str, Any]] = []
+    trans_buckets: dict[tuple, list[dict[str, Any]]] = {}
+    for rs in raw_sections:
+        tk = rs["transversal_key"]
+        if tk and rs["demand"] < rs["cap_lim"]:
+            bkey = (rs["modality"], rs["forced_jornada"], rs["momento"], tk, rs["credits"])
+            trans_buckets.setdefault(bkey, []).append(rs)
+        else:
+            num_groups = math.ceil(rs["demand"] / rs["cap_lim"])
+            base_sz = rs["demand"] // num_groups
+            rem = rs["demand"] % num_groups
+            for g in range(num_groups):
+                grp_sz = base_sz + (1 if g < rem else 0)
+                ck = f"M{rs['momento']}-{rs['forced_jornada']}-{rs['program_code']}-{rs['semester']}-G{g + 1}"
+                all_sections.append({
+                    **rs,
+                    "section_id": f"{rs['course_code']}-G{g + 1}",
+                    "cohort_key": ck,
+                    "cohort_keys": [ck],
+                    "expected_enrollment": grp_sz,
+                })
+
+    # Empacar cada cubeta transversal en el mínimo número de grupos compartidos (ahorro directo de docentes y salones)
+    for (mod, jor, mom, tk_label, cr), items in trans_buckets.items():
+        items.sort(key=lambda x: -x["demand"])
+        cap_lim = items[0]["cap_lim"]
+        bins: list[list[dict[str, Any]]] = []
+        for it in items:
+            placed_bin = False
+            for bn in bins:
+                if sum(x["demand"] for x in bn) + it["demand"] <= cap_lim:
+                    bn.append(it)
+                    placed_bin = True
+                    break
+            if not placed_bin:
+                bins.append([it])
+        for b_idx, bn in enumerate(bins, 1):
+            rep = bn[0]
+            tot_est = sum(x["demand"] for x in bn)
+            if len(bn) == 1:
+                ck = f"M{mom}-{jor}-{rep['program_code']}-{rep['semester']}-G1"
+                all_sections.append({
+                    **rep,
+                    "section_id": f"{rep['course_code']}-G1",
+                    "cohort_key": ck,
+                    "cohort_keys": [ck],
+                    "expected_enrollment": tot_est,
+                })
+            else:
+                progs_joined = " + ".join(sorted({x["program_code"] for x in bn}))
+                sems_joined = "/".join(sorted({x["semester"] for x in bn}))
+                cks = [f"M{mom}-{jor}-{x['program_code']}-{x['semester']}-G1" for x in bn]
+                all_sections.append({
+                    **rep,
+                    "program_code": f"TRANSV ({progs_joined})",
+                    "program_name": f"Transversal Compartida · {progs_joined}",
+                    "semester": sems_joined,
+                    "section_id": f"TRV-{rep['course_code']}-G{b_idx}",
+                    "course_name": f"{tk_label} [Integrado: {progs_joined}]",
+                    "cohort_key": cks[0],
+                    "cohort_keys": cks,
+                    "expected_enrollment": tot_est,
+                })
 
     # Ordenar secciones: Momento 1 y luego Momento 2; presenciales primero (salones físicos finitos), luego mayor duración y demanda
     all_sections.sort(
@@ -1555,7 +1644,8 @@ def project_consolidated_offer_2027(
                     continue
                 if has_overlap(inst_intervals, (mom, iid, day), s_m, e_m):
                     continue
-                if has_overlap(cohort_intervals, (mom, sec["cohort_key"], day), s_m, e_m):
+                sec_cks = sec.get("cohort_keys") or [sec["cohort_key"]]
+                if any(has_overlap(cohort_intervals, (mom, ck_i, day), s_m, e_m) for ck_i in sec_cks):
                     continue
                 chosen_rm = None
                 for rm in elig_rooms:
@@ -1604,8 +1694,11 @@ def project_consolidated_offer_2027(
                 continue
             m_scope = str(inst.get("modality_scope", "Virtual/Presencial")).lower()
             mod_pen = 0 if (sec_mod in m_scope or "virtual/presencial" in m_scope or "presencial/ virtual" in m_scope) else 1
-            vac_pen = 2 if inst.get("_is_vacancy") else 0
-            eligible_insts.append((vac_pen + mod_pen, cur_h, inst))
+            # Maximizar aprovechamiento de planta actual primero (vac_pen=0), luego Best-Fit (-cur_h) para llenar cada vacante al 95% antes de abrir otra
+            if inst.get("_is_vacancy"):
+                eligible_insts.append((10 + mod_pen, -cur_h, inst))
+            else:
+                eligible_insts.append((mod_pen, -cur_h, inst))
         eligible_insts.sort(key=lambda x: (x[0], x[1], x[2]["instructor_id"]))
 
         chosen_inst: dict[str, Any] | None = None
@@ -1631,6 +1724,7 @@ def project_consolidated_offer_2027(
                 "momento": alt_mom,
                 "momento_label": "Momento 1 (Sem 1–8)" if alt_mom == 1 else "Momento 2 (Sem 9–16)",
                 "cohort_key": f"M{alt_mom}-{sec['forced_jornada']}-{sec['program_code']}-{sec['semester']}-{sec['section_id'].rsplit('-', 1)[-1]}",
+                "cohort_keys": [ck.replace(f"M{mom}-", f"M{alt_mom}-", 1) for ck in (sec.get("cohort_keys") or [sec["cohort_key"]])],
             }
             for jor in jornadas_to_try:
                 for _pen, _h, cand_inst in eligible_insts:
@@ -1660,6 +1754,7 @@ def project_consolidated_offer_2027(
                     "momento": try_m,
                     "momento_label": "Momento 1 (Sem 1–8)" if try_m == 1 else "Momento 2 (Sem 9–16)",
                     "cohort_key": f"M{try_m}-{sec['forced_jornada']}-{sec['program_code']}-{sec['semester']}-{sec['section_id'].rsplit('-', 1)[-1]}",
+                    "cohort_keys": [ck.replace(f"M{mom}-", f"M{try_m}-", 1) for ck in (sec.get("cohort_keys") or [sec["cohort_key"]])],
                     "session_durations": [90, 90],
                     "weekly_blocks": 2,
                 }
@@ -1700,8 +1795,8 @@ def project_consolidated_offer_2027(
                 "modality_scope": "Virtual/Presencial",
                 "real_sector_years": 5,
                 "academic_years": 3,
-                "with_substantive_function": True,
-                "hourly_cost_cop": 68000,
+                "with_substantive_function": False,  # Vacantes de apoyo optimizadas para docencia directa (hasta 30h directas / 40h totales)
+                "hourly_cost_cop": 58000,
                 "_is_vacancy": True,
             }
             working_insts.append(new_vac)
@@ -1719,6 +1814,7 @@ def project_consolidated_offer_2027(
                     "momento": alt_mom,
                     "momento_label": "Momento 1 (Sem 1–8)" if alt_mom == 1 else "Momento 2 (Sem 9–16)",
                     "cohort_key": f"M{alt_mom}-{sec['forced_jornada']}-{sec['program_code']}-{sec['semester']}-{sec['section_id'].rsplit('-', 1)[-1]}",
+                "cohort_keys": [ck.replace(f"M{mom}-", f"M{alt_mom}-", 1) for ck in (sec.get("cohort_keys") or [sec["cohort_key"]])],
                 }
                 for jor in jornadas_to_try:
                     plan = try_place_section_with_instructor(alt_sec, new_vac, jor, elig_rooms)
@@ -1746,7 +1842,8 @@ def project_consolidated_offer_2027(
             dur_min = e_m - s_m
             room_intervals.setdefault((mom, chosen_rm["room_id"], day), []).append((s_m, e_m))
             inst_intervals.setdefault((mom, iid, day), []).append((s_m, e_m))
-            cohort_intervals.setdefault((mom, sec["cohort_key"], day), []).append((s_m, e_m))
+            for ck_i in (sec.get("cohort_keys") or [sec["cohort_key"]]):
+                cohort_intervals.setdefault((mom, ck_i, day), []).append((s_m, e_m))
             assignments.append({
                 "program_code": sec["program_code"],
                 "program_name": sec["program_name"],
