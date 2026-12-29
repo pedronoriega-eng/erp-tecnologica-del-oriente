@@ -104,9 +104,15 @@ def classify_course_domain(course_name: str, fallback_area: str = "") -> tuple[s
     # 1) Idiomas (estricto: solo Licenciado en Idiomas / Inglés)
     if any(k in n for k in ("inglés", "ingles", "english", "lengua extranjera", "bilingü")):
         d = "idiomas_ingles"
+    # 1b) Métodos cualitativos/cuantitativos de investigación -> Investigación (no matemáticas puras)
+    elif "cualitativ" in n:
+        d = "investigacion_humanidades"
+    # 1c) Estadística / presupuesto / administración APLICADAS a SST -> dominio SST (profesional con licencia SST)
+    elif any(k in n for k in ("en sst", "seguridad y salud", "salud en el trabajo")) and any(k in n for k in ("estadístic", "estadistic", "presupuesto", "administración", "administracion", "indicadores")):
+        d = "sst_salud_riesgos"
     # 2) Ciencias Básicas / Matemáticas / Cálculo / Estadística / Física / Química
     elif any(k in n for k in (
-        "cálculo", "calculo", "matemática", "matematica", "álgebra", "algebra",
+        "cálculo", "calculo", "matemática", "matematica", "matemático", "matematico", "álgebra", "algebra",
         "estadística", "estadistica", "física", "fisica", "lógica matemática",
         "logica matematica", "geometría", "geometria", "probabilidad", "química", "quimica",
         "ecuaciones", "métodos cuantitativos", "metodos cuantitativos", "estocástico", "estocastico",
@@ -159,6 +165,7 @@ def classify_course_domain(course_name: str, fallback_area: str = "") -> tuple[s
         "medicina preventiva", "anatomía", "anatomia", "fisiología", "fisiologia",
         "brigada", "emergencia", "accidente", "enfermedad laboral", "toxicolog", "seguridad industrial",
         "alturas", "hseq", "ambiental", "bioseguridad", "epidemiolog", "saneamiento",
+        "primeros auxilios", "nutrici", "seguridad vial", "radiacion", "radiación", "medicina del trabajo", "vigilancia",
     )):
         d = "sst_salud_riesgos"
     # 10) Investigación / Humanidades / Comunicación / Ética / Cátedra
@@ -174,7 +181,7 @@ def classify_course_domain(course_name: str, fallback_area: str = "") -> tuple[s
     elif any(k in n for k in (
         "infantil", "pedagog", "didáctic", "didactic", "educación", "educacion",
         "psicolog", "desarrollo infantil", "lúdic", "ludic", "currícul", "curricul",
-        "práctica pedagógica", "practica pedagogica", "inclusión", "inclusion", "niñez", "primera infancia",
+        "práctica pedagógica", "practica pedagogica", "inclusión", "inclusion", "niñez", "primera infancia", "escolar",
     )):
         d = "educacion_pedagogia"
     # 12) Administración y Gerencia
@@ -1349,6 +1356,62 @@ def faculty_allows_modality(inst: dict[str, Any], course_modality: str) -> bool:
     return "presencial" in scope
 
 
+# Pares (asignatura, docente) RECHAZADOS por coordinación tras revisión manual (filas amarillas): compatibilidad 0% permanente.
+_REJECTED_PAIRS: tuple[tuple[str, str], ...] = (
+    ("legislacion laboral", "diaz amaya"),
+    ("metodos cuantitativos y cualitativos", "calvete"),
+    ("pensamiento estrategico y prospectivo", "martinez sanchez"),
+    ("pensamiento estrategico y prospectivo", "lopez carreno"),
+    ("pensamiento estrategico y prospectivo", "polo amador"),
+    ("electiva profesional ii", "martinez sanchez"),
+    ("primeros auxilios e infancia", "castillo"),
+    ("pensamiento logico y matematico", "calderon"),
+    ("pensamiento matematico", "torres laverde"),
+    ("psicologia del trabajo y riesgo psicosocial", "diaz amaya"),
+    ("psicologia del trabajo y riesgo psicosocial", "franco rueda"),
+    ("medicina del trabajo", "arroyave"),
+    ("anatomia y fisiologia", "arroyave"),
+    ("anatomia y fisiologia", "franco rueda"),
+    ("estadisticas e indicadores en seguridad y salud", "porras"),
+    ("estadisticas e indicadores en seguridad y salud", "calvete"),
+    ("seguridad vial", "diaz amaya"),
+    ("toxicologia ocupacional", "orduz"),
+    ("ergonomia", "orduz"),
+    ("nutricion y salud infantil", "herrera"),
+    ("familia y educacion", "orduz"),
+    ("familia y educacion", "rojas molina"),
+    ("higiene y seguridad en el trabajo con infantes", "jaimes becerra"),
+    ("higiene y seguridad en el trabajo con infantes", "franco rueda"),
+    ("gestion y administracion escolar", "martinez sanchez"),
+    ("gestion y administracion escolar", "garzon"),
+    ("gestion y administracion escolar", "tobon"),
+    ("gestion y administracion escolar", "caro arias"),
+    ("derecho constitucional y laboral", "diaz amaya"),
+    ("analisis y procesos industriales", "hernandez buitrago"),
+    ("analisis y procesos industriales", "osma"),
+    ("electrico", "alvarez anaya"),
+    ("radiaciones", "rojas molina"),
+    ("administracion y presupuesto en sst", "jaimes mesa"),
+    ("vigilancia epidemiologica", "franco rueda"),
+)
+
+_SST_LICENSE_KEYS = ("seguridad y salud", "salud ocupacional", " sst", "sst ", "riesgos laborales", "hseq", "higiene y seguridad", "gerencia integral del riesgo")
+
+
+def is_sst_licensed(inst: dict[str, Any]) -> bool:
+    """Docente con título profesional o posgrado en SST / Salud Ocupacional (licencia SST)."""
+    if inst.get("_is_vacancy"):
+        return False
+    txt = " " + _norm_ascii(f"{inst.get('pregrado','')} {inst.get('posgrado','')}") + " "
+    return any(k in txt for k in _SST_LICENSE_KEYS)
+
+
+def is_rejected_pair(course_name: str, inst_name: str) -> bool:
+    cn = _norm_ascii(course_name)
+    nn = _norm_ascii(inst_name)
+    return any(ck in cn and ik in nn for ck, ik in _REJECTED_PAIRS)
+
+
 def compute_detailed_compatibility_pct(
     course_name: str,
     course_area: str,
@@ -1360,6 +1423,8 @@ def compute_detailed_compatibility_pct(
         return 0
     if inst.get("_is_vacancy"):
         return 100
+    if is_rejected_pair(course_name, str(inst.get("name") or "")):
+        return 0
     c_domain, _ = classify_course_domain(course_name, course_area)
     prim = set(inst.get("primary_domains") or inst.get("allowed_domains") or [])
     sec = set(inst.get("secondary_domains") or [])
@@ -1381,11 +1446,23 @@ def compute_detailed_compatibility_pct(
         for c_keys, cv_keys in _SUBTOPIC_BOOSTS
     )
 
+    # Reglas ESTRICTAS clínicas y psicosociales (aplican a cualquier dominio del docente)
+    if any(k in c_n for k in ("anatomia", "fisiologia", "medicina del trabajo", "primeros auxilios", "nutricion")):
+        return 100 if any(k in pre_n for k in ("fisioterap", "fonoaudiolog", "medic", "enfermer")) else 0
+    if "ergonomia" in c_n:
+        if any(k in pre_n for k in ("fisioterap",)):
+            return 100
+        if "industrial" in pre_n and is_sst_licensed(inst):
+            return 90
+        return 0
+    if any(k in c_n for k in ("psicosocial", "estres", "habitos de vida")):
+        return 100 if "psicolog" in pre_n else 0
+
     if c_domain in prim:
         # Reglas duras de sub-especialidad clínica/química/psicosocial/matemática:
         # 1) Toxicología / Peligros Químicos / Riesgo Químico / Química Básica:
         # 100% prioritario exclusivo para Químico (Sergio Jaimes); 85% respaldo SST/Ambiental; 0% para Psicólogos/Economistas/Abogados/Matemáticos puros
-        if any(k in c_n for k in ("toxicolog", "peligros quimicos", "riesgo quimico", "quimica")):
+        if any(k in c_n for k in ("toxicolog", "peligros quimicos", "riesgo quimico", "quimica", "radiacion")):
             if "quimic" in pre_n:
                 return 100
             if any(k in pre_n for k in ("psicolog", "abogad", "econom", "matematic", "administrad", "contador", "filosof", "sistemas")):
@@ -1692,6 +1769,7 @@ def project_consolidated_offer_2027(
         else:
             copy_i["primary_domains"] = set(copy_i["allowed_domains"])
             copy_i["secondary_domains"] = set()
+        copy_i["_sst_licensed"] = is_sst_licensed(i)
         working_insts.append(copy_i)
     inst_total_real_h: dict[tuple[str, int], float] = {}  # Horas REALES (60 min) totales en el momento (fijas + clase + prep + eval)
     inst_students_used: dict[tuple[str, int], int] = {}
@@ -1802,6 +1880,14 @@ def project_consolidated_offer_2027(
         "educacion_pedagogia": 11,
     }
 
+    def _sst_adj(inst: dict[str, Any], sec: dict[str, Any]) -> int:
+        """Prioridad SST: licenciados SST primero en programas SST; fuera de SST quedan de último (antes de abrir vacante)."""
+        in_sst = "SST" in str(sec["program_code"]).upper()
+        lic = bool(inst.get("_sst_licensed"))
+        if in_sst:
+            return -1 if lic else 6
+        return 8 if lic else 0
+
     def _subspecialty_priority(sec: dict[str, Any]) -> int:
         cn = _norm_ascii(sec["course_name"])
         if any(k in cn for k in ("toxicolog", "peligros quimicos", "riesgo quimico", "quimica")):
@@ -1815,6 +1901,7 @@ def project_consolidated_offer_2027(
     # luego dominios escasos (especialistas puros primero) e intercalando M1/M2.
     all_sections.sort(
         key=lambda s: (
+            0 if "SST" in str(s["program_code"]).upper() else 1,  # Programas SST primero: los profesionales con licencia SST se llenan allí por prioridad
             0 if s["modality"] == "presencial" else 1,
             _subspecialty_priority(s),
             DOMAIN_SCARCITY_RANK.get(s["course_domain"], 9),
@@ -1938,12 +2025,13 @@ def project_consolidated_offer_2027(
                 continue
             is_primary = req_domain in inst.get("primary_domains", inst.get("allowed_domains", set()))
             specificity = len(inst.get("primary_domains", inst.get("allowed_domains", set())))
+            sst_adj = _sst_adj(inst, sec)
             if inst.get("_is_vacancy"):
                 eligible_insts.append((20, -100, specificity, -cur_h, inst))
             elif is_primary:
-                eligible_insts.append((0, -compat_pct, specificity, -cur_h, inst))
+                eligible_insts.append((0 + sst_adj, -compat_pct, specificity, -cur_h, inst))
             else:
-                eligible_insts.append((10, -compat_pct, specificity, -cur_h, inst))
+                eligible_insts.append((10 + sst_adj, -compat_pct, specificity, -cur_h, inst))
         eligible_insts.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]["instructor_id"]))
 
         chosen_inst: dict[str, Any] | None = None
@@ -1994,12 +2082,13 @@ def project_consolidated_offer_2027(
                     continue
                 is_primary = req_domain in inst.get("primary_domains", inst.get("allowed_domains", set()))
                 specificity = len(inst.get("primary_domains", inst.get("allowed_domains", set())))
+                sst_adj = _sst_adj(inst, sec)
                 if inst.get("_is_vacancy"):
                     alt_eligible.append((20, -100, specificity, -c_h_alt, inst))
                 elif is_primary:
-                    alt_eligible.append((0, -compat_pct, specificity, -c_h_alt, inst))
+                    alt_eligible.append((0 + sst_adj, -compat_pct, specificity, -c_h_alt, inst))
                 else:
-                    alt_eligible.append((10, -compat_pct, specificity, -c_h_alt, inst))
+                    alt_eligible.append((10 + sst_adj, -compat_pct, specificity, -c_h_alt, inst))
             alt_eligible.sort(key=lambda x: (x[0], x[1], x[2], x[3], x[4]["instructor_id"]))
             for jor in jornadas_to_try:
                 for _tier, _neg_pct, _spec, _h, cand_inst in alt_eligible:
