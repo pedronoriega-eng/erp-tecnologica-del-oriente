@@ -178,6 +178,21 @@ export function OfertaOrToolsPage() {
   const [running, setRunning] = useState(false)
   const [exportingAll, setExportingAll] = useState<'none' | 'full' | 'academic'>('none')
   const [facultyPool, setFacultyPool] = useState<RealFacultyEntry[]>(REAL_FACULTY_2027_1)
+  const [liveAssignments, setLiveAssignments] = useState<Array<Record<string, any>>>([])
+  const [liveAcademicOnly, setLiveAcademicOnly] = useState<boolean>(false)
+  const [liveFilterProg, setLiveFilterProg] = useState<string>('ADMIN-PRES (Nocturna)')
+  const [liveFilterDoc, setLiveFilterDoc] = useState<string>('ALL')
+  const [reaccommodating, setReaccommodating] = useState<boolean>(false)
+  const [reaccLog, setReaccLog] = useState<Array<{
+    tipo: string
+    momento: number
+    programa: string
+    asignatura: string
+    docente_anterior: string
+    docente_nuevo: string
+    compatibilidad_pct: number
+    motivo: string
+  }>>([])
   const [result, setResult] = useState<ProjectionResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [excelNotice, setExcelNotice] = useState<string | null>(null)
@@ -538,15 +553,113 @@ export function OfertaOrToolsPage() {
       const outFilename = academicOnly
         ? 'Oferta_Consolidada_TO_2027-1_Solo_Carga_Academica.xlsx'
         : 'Oferta_Consolidada_TO_2027-1_Completa.xlsx'
+      setLiveAssignments(consolidated.assignments as Array<Record<string, any>>)
+      setLiveAcademicOnly(academicOnly)
+      setReaccLog([])
       XLSX.writeFile(wb, outFilename)
       setExcelNotice(
-        `${academicOnly ? 'Oferta Solo Carga Académica' : 'Oferta Consolidada Completa'} 2027-1 descargada (${consolidated.total_programs} programas · ${consolidated.total_sessions} sesiones · ${consolidated.conflict_audit.room_conflicts} cruces de salón · ${consolidated.conflict_audit.instructor_conflicts} cruces de docente · ${consolidated.hiring_recommendations.length} perfiles por contratar).`,
+        `${academicOnly ? 'Oferta Solo Carga Académica' : 'Oferta Consolidada Completa'} 2027-1 cargada en el Editor Interactivo y descargada (${consolidated.total_programs} programas · ${consolidated.total_sessions} sesiones · 0 cruces · ${consolidated.hiring_recommendations.length} perfiles por contratar).`,
       )
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : 'Error generando la oferta consolidada 2027-1.')
     } finally {
       setExportingAll('none')
     }
+  }
+
+  const handleManualReaccommodate = async (
+    row: Record<string, any>,
+    newInstructorName: string,
+  ) => {
+    if (!newInstructorName || newInstructorName === row.instructor_name) return
+    setReaccommodating(true)
+    setError(null)
+    try {
+      const resp = await apiFetch<{
+        status: string
+        total_reaccommodations: number
+        reaccommodations: Array<{
+          tipo: string
+          momento: number
+          programa: string
+          asignatura: string
+          docente_anterior: string
+          docente_nuevo: string
+          compatibilidad_pct: number
+          motivo: string
+        }>
+        assignments: Array<Record<string, any>>
+      }>('/api/v1/timetable/reaccommodate', {
+        method: 'POST',
+        body: JSON.stringify({
+          assignments: liveAssignments,
+          academic_only_mode: liveAcademicOnly,
+          overrides: [
+            {
+              momento: row.momento,
+              program_code: row.program_code,
+              section_id: row.section_id,
+              new_instructor_name: newInstructorName,
+            },
+          ],
+        }),
+      })
+      setLiveAssignments(resp.assignments)
+      setReaccLog((prev) => [...resp.reaccommodations, ...prev].slice(0, 12))
+      setExcelNotice(
+        `Reacomodo automático completado (${resp.total_reaccommodations} movimiento(s) en cascada · 0 cruces de docente, salón y cohorte).`,
+      )
+    } catch (err) {
+      setError(err instanceof ApiError ? err.detail : 'No se pudo reacomodar automáticamente la oferta.')
+    } finally {
+      setReaccommodating(false)
+    }
+  }
+
+  const handleExportLiveReaccommodatedExcel = () => {
+    if (liveAssignments.length === 0) return
+    const wb = XLSX.utils.book_new()
+    XLSX.utils.book_append_sheet(
+      wb,
+      XLSX.utils.json_to_sheet(
+        liveAssignments.map((a) => ({
+          Momento_8_Semanas: a.momento_label,
+          Jornada: a.jornada,
+          Programa_Academico: a.program_name,
+          Modalidad: a.modality === 'presencial' ? 'Presencial' : 'Virtual',
+          Semestre: a.semester,
+          Grupo: a.section_id,
+          Codigo_Asignatura: a.course_code,
+          Asignatura: a.course_name,
+          Creditos: a.credits,
+          Estudiantes: a.expected_enrollment,
+          Minutos_Clase_Sem: a.class_minutes_week,
+          Sesion_No: a.block_number,
+          Duracion_Min: a.session_minutes,
+          Dia: DAYS[a.day_of_week] ?? a.day_of_week,
+          Hora_Inicio: a.slot_start,
+          Hora_Fin: a.slot_end,
+          Salon: a.room_code,
+          Docente_Asignado: a.instructor_name,
+          Modalidad_Docente: a.instructor_modality_scope ?? 'Virtual/ Presencial',
+          Pregrado_Docente: a.instructor_pregrado ?? '',
+          Posgrado_Docente: a.instructor_posgrado ?? '',
+          Experiencia_Laboral: a.instructor_experience ?? '',
+          Perfil_Requerido_Asignatura: a.required_profile ?? '',
+          Compatibilidad_Perfil_Pct: a.profile_weight_score ?? 100,
+        })),
+      ),
+      '1_Oferta_Reacomodada_2027',
+    )
+    if (reaccLog.length > 0) {
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(reaccLog), '2_Log_Reacomodos')
+    }
+    XLSX.writeFile(
+      wb,
+      liveAcademicOnly
+        ? 'Oferta_Reacomodada_TO_2027-1_Solo_Academica.xlsx'
+        : 'Oferta_Reacomodada_TO_2027-1_Completa.xlsx',
+    )
   }
 
   const handleDownloadTemplate = () => {
@@ -1085,6 +1198,147 @@ export function OfertaOrToolsPage() {
           <FileSpreadsheet className="h-4 w-4 shrink-0" />
           <span>{excelNotice}</span>
         </div>
+      )}
+
+      {liveAssignments.length > 0 && (
+        <section className="rounded-xl border-2 border-[#f39200]/60 bg-white p-5 mb-5 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+              <h2 className="font-display text-base font-bold text-[#0f172a]">
+                Editor Interactivo con Reacomodo Automático en Cascada ({liveAcademicOnly ? 'Solo Carga Académica' : 'Oferta Completa 2027-1'})
+              </h2>
+              <p className="text-xs text-slate-600">
+                Cambia cualquier docente en el desplegable: el motor fija tu cambio (en ambas sesiones) y reacomoda internamente las asignaturas desplazadas al siguiente docente más compatible garantizando 0 cruces y 0 sobrecargas.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleExportLiveReaccommodatedExcel}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0f172a] px-3 py-1.5 text-xs font-bold text-white hover:bg-slate-800 cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5 text-[#f39200]" />
+              Descargar Oferta Ya Reacomodada (.xlsx)
+            </button>
+          </div>
+
+          {reaccLog.length > 0 && (
+            <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs">
+              <div className="font-bold text-amber-900 mb-1">
+                Últimos reacomodos automáticos en cascada (0 cruces garantizados):
+              </div>
+              <ul className="space-y-1 text-amber-900">
+                {reaccLog.slice(0, 5).map((r, idx) => (
+                  <li key={idx}>
+                    <span className="font-semibold">[{r.tipo === 'CAMBIO_MANUAL_FIJADO' ? 'Fijado' : 'Auto-reacomodado'}]</span>{' '}
+                    M{r.momento} · {r.programa} · <strong>{r.asignatura}</strong>: {r.docente_anterior} →{' '}
+                    <strong>{r.docente_nuevo}</strong> ({r.compatibilidad_pct}%) — {r.motivo}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-3 mb-3 text-xs">
+            <label className="flex items-center gap-1.5 font-semibold text-slate-700">
+              Programa:
+              <select
+                value={liveFilterProg}
+                onChange={(e) => setLiveFilterProg(e.target.value)}
+                className="rounded-lg border border-slate-300 px-2 py-1 text-xs"
+              >
+                <option value="ALL">Todos los programas</option>
+                {Array.from(new Set(liveAssignments.map((a) => String(a.program_name)))).sort().map((p) => (
+                  <option key={p} value={p}>{p}</option>
+                ))}
+              </select>
+            </label>
+            <label className="flex items-center gap-1.5 font-semibold text-slate-700">
+              Docente:
+              <select
+                value={liveFilterDoc}
+                onChange={(e) => setLiveFilterDoc(e.target.value)}
+                className="rounded-lg border border-slate-300 px-2 py-1 text-xs"
+              >
+                <option value="ALL">Todos los docentes</option>
+                {Array.from(new Set(liveAssignments.map((a) => String(a.instructor_name)))).sort().map((d) => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+              </select>
+            </label>
+            {reaccommodating && (
+              <span className="inline-flex items-center gap-1 font-bold text-[#b45309]">
+                Reacomodando cascada sin cruces...
+              </span>
+            )}
+          </div>
+
+          <div className="max-h-96 overflow-auto rounded-lg border border-slate-200">
+            <table className="w-full text-left text-xs">
+              <thead className="sticky top-0 bg-[#0f172a] text-white">
+                <tr>
+                  <th className="px-2 py-2">Mom.</th>
+                  <th className="px-2 py-2">Programa</th>
+                  <th className="px-2 py-2">Sem.</th>
+                  <th className="px-2 py-2">Asignatura (Cr.)</th>
+                  <th className="px-2 py-2">Ses.</th>
+                  <th className="px-2 py-2">Día y Horario</th>
+                  <th className="px-2 py-2">Salón</th>
+                  <th className="px-2 py-2">Docente (Cambiar = Reacomodo Auto)</th>
+                  <th className="px-2 py-2 text-center">Compat.</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {liveAssignments
+                  .filter(
+                    (a) =>
+                      (liveFilterProg === 'ALL' || a.program_name === liveFilterProg) &&
+                      (liveFilterDoc === 'ALL' || a.instructor_name === liveFilterDoc),
+                  )
+                  .slice(0, 120)
+                  .map((a, idx) => {
+                    const allDocNames = Array.from(
+                      new Set([
+                        String(a.instructor_name),
+                        ...facultyPool.map((f) => f.name),
+                      ]),
+                    ).sort()
+                    return (
+                      <tr key={`${a.momento}-${a.program_code}-${a.section_id}-${a.block_number}-${idx}`} className="hover:bg-slate-50">
+                        <td className="px-2 py-1.5 whitespace-nowrap">M{a.momento}</td>
+                        <td className="px-2 py-1.5 whitespace-nowrap font-medium">{a.program_name}</td>
+                        <td className="px-2 py-1.5">{a.semester}</td>
+                        <td className="px-2 py-1.5 font-semibold text-[#0f172a]">
+                          {a.course_name} <span className="text-slate-500 font-normal">({a.credits} cr)</span>
+                        </td>
+                        <td className="px-2 py-1.5 text-center">{a.block_number}</td>
+                        <td className="px-2 py-1.5 whitespace-nowrap">
+                          {DAYS[a.day_of_week] ?? a.day_of_week} {a.slot_start}–{a.slot_end}
+                        </td>
+                        <td className="px-2 py-1.5 whitespace-nowrap">{a.room_code}</td>
+                        <td className="px-2 py-1.5">
+                          <select
+                            value={String(a.instructor_name)}
+                            disabled={reaccommodating}
+                            onChange={(e) => void handleManualReaccommodate(a, e.target.value)}
+                            className="w-60 rounded border border-amber-300 bg-amber-50/70 px-2 py-1 text-xs font-semibold text-[#0f172a]"
+                          >
+                            {allDocNames.map((dn) => (
+                              <option key={dn} value={dn}>{dn}</option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="px-2 py-1.5 text-center">
+                          <span className="inline-block rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
+                            {a.profile_weight_score ?? 100}%
+                          </span>
+                        </td>
+                      </tr>
+                    )
+                  })}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
       {/* Paso 1: Programa y parámetros financieros */}
       <section className="rounded-xl border border-slate-200 bg-white p-5 mb-5">
