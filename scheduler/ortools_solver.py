@@ -110,7 +110,7 @@ def classify_course_domain(course_name: str, fallback_area: str = "") -> tuple[s
         "estadística", "estadistica", "física", "fisica", "lógica matemática",
         "logica matematica", "geometría", "geometria", "probabilidad", "química", "quimica",
         "ecuaciones", "métodos cuantitativos", "metodos cuantitativos", "estocástico", "estocastico",
-    )) and "financiera" not in n:
+    )) and "financiera" not in n and "distribución física" not in n and "distribucion fisica" not in n:
         d = "ciencias_basicas_matematicas"
     # 3) Derecho y Legislación (estricto: solo Abogados)
     elif any(k in n for k in (
@@ -1544,6 +1544,14 @@ def project_consolidated_offer_2027(
                 str(i.get("assigned_program") or ""),
                 str(i.get("specialty_area") or ""),
             )
+        prim_doms = i.get("primary_domains")
+        sec_doms = i.get("secondary_domains")
+        if prim_doms and isinstance(prim_doms, (list, set, tuple)):
+            copy_i["primary_domains"] = set(prim_doms)
+            copy_i["secondary_domains"] = set(sec_doms or [])
+        else:
+            copy_i["primary_domains"] = set(copy_i["allowed_domains"])
+            copy_i["secondary_domains"] = set()
         working_insts.append(copy_i)
     inst_total_real_h: dict[tuple[str, int], float] = {}  # Horas REALES (60 min) totales en el momento (fijas + clase + prep + eval)
     inst_students_used: dict[tuple[str, int], int] = {}
@@ -1635,12 +1643,31 @@ def project_consolidated_offer_2027(
     courses_per_inst: dict[str, list[str]] = {}
     programs_per_inst: dict[str, set[str]] = {}
 
+    # Prioridad disciplinar por escasez de especialistas en planta:
+    # Asignar primero Economía, Matemáticas, Inglés, Contaduría, Mercadeo, Sistemas y Derecho
+    # para que los especialistas puros (ej. Lic. Matemáticas, Economista UIS, Data Scientist) queden en su núcleo.
+    DOMAIN_SCARCITY_RANK: dict[str, int] = {
+        "economia": 0,
+        "ciencias_basicas_matematicas": 1,
+        "idiomas_ingles": 2,
+        "contabilidad_finanzas": 3,
+        "mercadeo": 4,
+        "sistemas_software_datos": 5,
+        "derecho_legislacion": 6,
+        "ingenieria_industrial": 7,
+        "investigacion_humanidades": 8,
+        "administracion_gerencia": 9,
+        "sst_salud_riesgos": 10,
+        "educacion_pedagogia": 11,
+    }
+
     # Empaque óptimo con BLOQUEO ESTRICTO DE MISMA JORNADA POR COHORTE y BALANCE SIMÉTRICO M1/M2:
-    # No ordenar por `momento` primero: intercalar M1 y M2 garantiza que la planta actual y cada vacante
-    # se llenen de forma pareja en ambos momentos (evitando vacantes llenas en M2 y vacías en M1).
+    # Presenciales primero (salones físicos finitos), luego dominios escasos (especialistas puros primero)
+    # e intercalando M1/M2 para llenado simétrico.
     all_sections.sort(
         key=lambda s: (
             0 if s["modality"] == "presencial" else 1,
+            DOMAIN_SCARCITY_RANK.get(s["course_domain"], 9),
             -s["weekly_blocks"],
             -s["expected_enrollment"],
             s["program_code"],
@@ -1736,8 +1763,9 @@ def project_consolidated_offer_2027(
         locked_jor = sec.get("forced_jornada") or cohort_jornada.get(sec["cohort_key"])
         jornadas_to_try = [locked_jor] if locked_jor else ["Nocturna", "Diurna"]
 
-        # Construir lista ordenada de docentes elegibles por perfil disciplinar y tope 20h MT / 40h TC
-        eligible_insts: list[tuple[int, float, dict[str, Any]]] = []
+        # Construir lista ordenada de docentes elegibles por PESO DE PERFIL (Pregrado/Posgrado núcleo + Experiencia)
+        # Tier 0: Planta actual + Área Principal (especialistas más enfocados primero) -> Tier 1: Planta actual + Área Secundaria -> Tier 2: Vacantes
+        eligible_insts: list[tuple[int, int, float, dict[str, Any]]] = []
         for inst in working_insts:
             if req_domain not in inst.get("allowed_domains", set()):
                 continue
@@ -1754,19 +1782,22 @@ def project_consolidated_offer_2027(
                 continue
             m_scope = str(inst.get("modality_scope", "Virtual/Presencial")).lower()
             mod_pen = 0 if (sec_mod in m_scope or "virtual/presencial" in m_scope or "presencial/ virtual" in m_scope) else 1
-            # Maximizar aprovechamiento de planta actual primero (vac_pen=0), luego Best-Fit (-cur_h) para llenar cada vacante al 95% antes de abrir otra
+            is_primary = req_domain in inst.get("primary_domains", inst.get("allowed_domains", set()))
+            specificity = len(inst.get("primary_domains", inst.get("allowed_domains", set())))
             if inst.get("_is_vacancy"):
-                eligible_insts.append((10 + mod_pen, -cur_h, inst))
+                eligible_insts.append((20 + mod_pen, specificity, -cur_h, inst))
+            elif is_primary:
+                eligible_insts.append((mod_pen, specificity, -cur_h, inst))
             else:
-                eligible_insts.append((mod_pen, -cur_h, inst))
-        eligible_insts.sort(key=lambda x: (x[0], x[1], x[2]["instructor_id"]))
+                eligible_insts.append((10 + mod_pen, specificity, -cur_h, inst))
+        eligible_insts.sort(key=lambda x: (x[0], x[1], x[2], x[3]["instructor_id"]))
 
         chosen_inst: dict[str, Any] | None = None
         chosen_plan: list[tuple[int, int, str, str, str, dict[str, Any]]] | None = None
         chosen_jor: str | None = None
 
         for jor in jornadas_to_try:
-            for _pen, _h, cand_inst in eligible_insts:
+            for _pen, _spec, _h, cand_inst in eligible_insts:
                 plan = try_place_section_with_instructor(sec, cand_inst, jor, elig_rooms)
                 if plan is not None:
                     chosen_inst = cand_inst
@@ -1787,8 +1818,8 @@ def project_consolidated_offer_2027(
                 "cohort_key": f"M{alt_mom}-{sec['forced_jornada']}-{sec['program_code']}-{sec['semester']}-{sec['section_id'].rsplit('-', 1)[-1]}",
                 "cohort_keys": [ck.replace(f"M{mom}-", f"M{alt_mom}-", 1) for ck in (sec.get("cohort_keys") or [sec["cohort_key"]])],
             }
-            # Construir candidatos elegibles en `alt_mom` (incluye docentes/vacantes que estaban llenos en `mom` pero libres en `alt_mom`)
-            alt_eligible: list[tuple[int, float, dict[str, Any]]] = []
+            # Construir candidatos elegibles en `alt_mom` respetando el mismo peso de perfil (Principal > Secundaria > Vacante)
+            alt_eligible: list[tuple[int, int, float, dict[str, Any]]] = []
             for inst in working_insts:
                 if req_domain not in inst.get("allowed_domains", set()):
                     continue
@@ -1805,13 +1836,17 @@ def project_consolidated_offer_2027(
                     continue
                 m_scope = str(inst.get("modality_scope", "Virtual/Presencial")).lower()
                 mod_pen = 0 if (sec_mod in m_scope or "virtual/presencial" in m_scope or "presencial/ virtual" in m_scope) else 1
+                is_primary = req_domain in inst.get("primary_domains", inst.get("allowed_domains", set()))
+                specificity = len(inst.get("primary_domains", inst.get("allowed_domains", set())))
                 if inst.get("_is_vacancy"):
-                    alt_eligible.append((10 + mod_pen, -c_h_alt, inst))
+                    alt_eligible.append((20 + mod_pen, specificity, -c_h_alt, inst))
+                elif is_primary:
+                    alt_eligible.append((mod_pen, specificity, -c_h_alt, inst))
                 else:
-                    alt_eligible.append((mod_pen, -c_h_alt, inst))
-            alt_eligible.sort(key=lambda x: (x[0], x[1], x[2]["instructor_id"]))
+                    alt_eligible.append((10 + mod_pen, specificity, -c_h_alt, inst))
+            alt_eligible.sort(key=lambda x: (x[0], x[1], x[2], x[3]["instructor_id"]))
             for jor in jornadas_to_try:
-                for _pen, _h, cand_inst in alt_eligible:
+                for _pen, _spec, _h, cand_inst in alt_eligible:
                     plan = try_place_section_with_instructor(alt_sec, cand_inst, jor, elig_rooms)
                     if plan is not None:
                         sec = alt_sec
@@ -1837,7 +1872,7 @@ def project_consolidated_offer_2027(
                     "weekly_blocks": 2,
                 }
                 for jor in jornadas_to_try:
-                    for _pen, _h, cand_inst in eligible_insts:
+                    for _pen, _spec, _h, cand_inst in eligible_insts:
                         c_iid = cand_inst["instructor_id"]
                         c_fix, c_cap, c_ms1, _c_ms2 = inst_fixed_and_cap(cand_inst)
                         if inst_total_real_h.get((c_iid, try_m), c_fix) + sec_tot_h > c_cap + 1e-6:
@@ -1949,6 +1984,9 @@ def project_consolidated_offer_2027(
                 "instructor_id": iid,
                 "instructor_name": chosen_inst["name"],
                 "instructor_title": str(chosen_inst.get("academic_title") or chosen_inst.get("specialty_area") or ""),
+                "instructor_experience": str(chosen_inst.get("experiencia") or ""),
+                "profile_weight_score": 100 if req_domain in chosen_inst.get("primary_domains", chosen_inst.get("allowed_domains", set())) else 75,
+                "profile_fit_tier": "Titular Área Principal (Pregrado/Posgrado)" if req_domain in chosen_inst.get("primary_domains", chosen_inst.get("allowed_domains", set())) else "Perfil Afín / Posgrado Complementario",
                 "required_profile": sec["required_profile"],
                 "instructor_dedication": chosen_inst["dedication"],
                 "academic_level": chosen_inst.get("academic_level", "Magister"),
