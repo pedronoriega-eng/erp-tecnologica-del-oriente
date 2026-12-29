@@ -842,6 +842,14 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
         return []
     wb = openpyxl.load_workbook(xlsx_path, data_only=True)
     ws = wb[wb.sheetnames[0]]
+    # Cargar perfiles enriquecidos de las 40 hojas de vida reales (archivo local protegido en .gitignore)
+    cv_profiles: dict[str, dict[str, Any]] = {}
+    cv_prof_path = Path(".local_faculty_profiles.json")
+    if cv_prof_path.exists():
+        try:
+            cv_profiles = json.loads(cv_prof_path.read_text(encoding="utf-8"))
+        except Exception:
+            cv_profiles = {}
     result: list[dict[str, Any]] = []
     seq = 0
     for r in ws.iter_rows(values_only=True):
@@ -891,10 +899,13 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
         except (ValueError, TypeError):
             hourly_cop = 68000 if ded == "TC" else 62000
 
+        iid = f"DOC-2027-{seq:02d}"
+        cv_meta = cv_profiles.get(iid, {})
         result.append({
-            "instructor_id": f"DOC-2027-{seq:02d}",
+            "instructor_id": iid,
             "name": clean_name or f"Docente {seq:02d}",
-            "academic_title": titulo_raw or area,
+            "academic_title": str(cv_meta.get("enriched_title") or titulo_raw or area),
+            "allowed_domains": cv_meta.get("allowed_domains") or None,
             "dedication": ded,
             "academic_level": lvl,
             "specialty_area": area,
@@ -1070,6 +1081,14 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
         return []
     wb = openpyxl.load_workbook(xlsx_path, data_only=True)
     ws = wb[wb.sheetnames[0]]
+    # Cargar perfiles enriquecidos de las 40 hojas de vida reales (archivo local protegido en .gitignore)
+    cv_profiles: dict[str, dict[str, Any]] = {}
+    cv_prof_path = Path(".local_faculty_profiles.json")
+    if cv_prof_path.exists():
+        try:
+            cv_profiles = json.loads(cv_prof_path.read_text(encoding="utf-8"))
+        except Exception:
+            cv_profiles = {}
     result: list[dict[str, Any]] = []
     seq = 0
     for r in ws.iter_rows(values_only=True):
@@ -1119,10 +1138,13 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
         except (ValueError, TypeError):
             hourly_cop = 68000 if ded == "TC" else 62000
 
+        iid = f"DOC-2027-{seq:02d}"
+        cv_meta = cv_profiles.get(iid, {})
         result.append({
-            "instructor_id": f"DOC-2027-{seq:02d}",
+            "instructor_id": iid,
             "name": clean_name or f"Docente {seq:02d}",
-            "academic_title": titulo_raw or area,
+            "academic_title": str(cv_meta.get("enriched_title") or titulo_raw or area),
+            "allowed_domains": cv_meta.get("allowed_domains") or None,
             "dedication": ded,
             "academic_level": lvl,
             "specialty_area": area,

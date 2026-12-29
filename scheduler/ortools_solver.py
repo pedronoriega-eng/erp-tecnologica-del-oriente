@@ -1401,11 +1401,15 @@ def project_consolidated_offer_2027(
     working_insts = []
     for i in instructors:
         copy_i = dict(i, _is_vacancy=False)
-        copy_i["allowed_domains"] = classify_faculty_domains(
-            str(i.get("academic_title") or i.get("name") or ""),
-            str(i.get("assigned_program") or ""),
-            str(i.get("specialty_area") or ""),
-        )
+        precomputed_doms = i.get("allowed_domains")
+        if precomputed_doms and isinstance(precomputed_doms, (list, set, tuple)):
+            copy_i["allowed_domains"] = set(precomputed_doms)
+        else:
+            copy_i["allowed_domains"] = classify_faculty_domains(
+                str(i.get("academic_title") or i.get("name") or ""),
+                str(i.get("assigned_program") or ""),
+                str(i.get("specialty_area") or ""),
+            )
         working_insts.append(copy_i)
     inst_total_real_h: dict[tuple[str, int], float] = {}  # Horas REALES (60 min) totales en el momento (fijas + clase + prep + eval)
     inst_students_used: dict[tuple[str, int], int] = {}
@@ -1626,6 +1630,12 @@ def project_consolidated_offer_2027(
             }
             for jor in jornadas_to_try:
                 for _pen, _h, cand_inst in eligible_insts:
+                    c_iid = cand_inst["instructor_id"]
+                    c_fix, c_cap, c_ms1, _c_ms2 = inst_fixed_and_cap(cand_inst)
+                    if inst_total_real_h.get((c_iid, alt_mom), c_fix) + sec_tot_h > c_cap + 1e-6:
+                        continue
+                    if inst_students_used.get((c_iid, alt_mom), 0) + sec["expected_enrollment"] > c_ms1:
+                        continue
                     plan = try_place_section_with_instructor(alt_sec, cand_inst, jor, elig_rooms)
                     if plan is not None:
                         sec = alt_sec
@@ -1651,6 +1661,12 @@ def project_consolidated_offer_2027(
                 }
                 for jor in jornadas_to_try:
                     for _pen, _h, cand_inst in eligible_insts:
+                        c_iid = cand_inst["instructor_id"]
+                        c_fix, c_cap, c_ms1, _c_ms2 = inst_fixed_and_cap(cand_inst)
+                        if inst_total_real_h.get((c_iid, try_m), c_fix) + sec_tot_h > c_cap + 1e-6:
+                            continue
+                        if inst_students_used.get((c_iid, try_m), 0) + sec["expected_enrollment"] > c_ms1:
+                            continue
                         plan = try_place_section_with_instructor(split_sec, cand_inst, jor, elig_rooms)
                         if plan is not None:
                             sec = split_sec
