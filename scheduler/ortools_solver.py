@@ -1630,7 +1630,7 @@ def project_consolidated_offer_2027(
                 **sec,
                 "momento": alt_mom,
                 "momento_label": "Momento 1 (Sem 1–8)" if alt_mom == 1 else "Momento 2 (Sem 9–16)",
-                "cohort_key": f"M{alt_mom}-{sec['program_code']}-{sec['semester']}-{sec['section_id'].rsplit('-', 1)[-1]}",
+                "cohort_key": f"M{alt_mom}-{sec['forced_jornada']}-{sec['program_code']}-{sec['semester']}-{sec['section_id'].rsplit('-', 1)[-1]}",
             }
             for jor in jornadas_to_try:
                 for _pen, _h, cand_inst in eligible_insts:
@@ -1659,7 +1659,7 @@ def project_consolidated_offer_2027(
                     **sec,
                     "momento": try_m,
                     "momento_label": "Momento 1 (Sem 1–8)" if try_m == 1 else "Momento 2 (Sem 9–16)",
-                    "cohort_key": f"M{try_m}-{sec['program_code']}-{sec['semester']}-{sec['section_id'].rsplit('-', 1)[-1]}",
+                    "cohort_key": f"M{try_m}-{sec['forced_jornada']}-{sec['program_code']}-{sec['semester']}-{sec['section_id'].rsplit('-', 1)[-1]}",
                     "session_durations": [90, 90],
                     "weekly_blocks": 2,
                 }
@@ -1718,7 +1718,7 @@ def project_consolidated_offer_2027(
                     **sec,
                     "momento": alt_mom,
                     "momento_label": "Momento 1 (Sem 1–8)" if alt_mom == 1 else "Momento 2 (Sem 9–16)",
-                    "cohort_key": f"M{alt_mom}-{sec['program_code']}-{sec['semester']}-{sec['section_id'].rsplit('-', 1)[-1]}",
+                    "cohort_key": f"M{alt_mom}-{sec['forced_jornada']}-{sec['program_code']}-{sec['semester']}-{sec['section_id'].rsplit('-', 1)[-1]}",
                 }
                 for jor in jornadas_to_try:
                     plan = try_place_section_with_instructor(alt_sec, new_vac, jor, elig_rooms)
