@@ -901,6 +901,9 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
 
         iid = f"DOC-2027-{seq:02d}"
         cv_meta = cv_profiles.get(iid, {})
+        # Regla institucional estricta: proyectar ÚNICAMENTE con los 40 docentes que tienen hoja de vida en HOJAS DE VIDA DOCENTE _ 2027/
+        if cv_profiles and not cv_meta.get("cv_matched"):
+            continue
         result.append({
             "instructor_id": iid,
             "name": clean_name or f"Docente {seq:02d}",
@@ -1140,6 +1143,9 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
 
         iid = f"DOC-2027-{seq:02d}"
         cv_meta = cv_profiles.get(iid, {})
+        # Regla institucional estricta: proyectar ÚNICAMENTE con los 40 docentes que tienen hoja de vida en HOJAS DE VIDA DOCENTE _ 2027/
+        if cv_profiles and not cv_meta.get("cv_matched"):
+            continue
         result.append({
             "instructor_id": iid,
             "name": clean_name or f"Docente {seq:02d}",
