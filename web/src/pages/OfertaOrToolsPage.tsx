@@ -176,7 +176,7 @@ export function OfertaOrToolsPage() {
   const [instructors, setInstructors] = useState<InstructorInputRow[]>(INITIAL_INSTRUCTORS)
 
   const [running, setRunning] = useState(false)
-  const [exportingAll, setExportingAll] = useState(false)
+  const [exportingAll, setExportingAll] = useState<'none' | 'full' | 'academic'>('none')
   const [facultyPool, setFacultyPool] = useState<RealFacultyEntry[]>(REAL_FACULTY_2027_1)
   const [result, setResult] = useState<ProjectionResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -260,8 +260,8 @@ export function OfertaOrToolsPage() {
     }
   }
 
-  const handleExportAllPrograms2027 = async () => {
-    setExportingAll(true)
+  const handleExportAllPrograms2027 = async (academicOnly = false) => {
+    setExportingAll(academicOnly ? 'academic' : 'full')
     setError(null)
     try {
       const programsSpec = ENROLLMENT_PROJECTION.map((proj) => {
@@ -328,6 +328,8 @@ export function OfertaOrToolsPage() {
           instructor_id: string
           instructor_name: string
           instructor_title?: string
+          instructor_modality_scope?: string
+          profile_weight_score?: number
           required_profile?: string
           instructor_dedication: string
           academic_level: string
@@ -378,6 +380,7 @@ export function OfertaOrToolsPage() {
           rooms: REAL_INSTITUTIONAL_ROOMS,
           instructors: facultyPool,
           max_group_size: maxGroupSize,
+          academic_only_mode: academicOnly,
         }),
       })
 
@@ -407,6 +410,8 @@ export function OfertaOrToolsPage() {
             Capacidad_Salon: a.room_capacity,
             Ocupacion_Pct: a.room_occupancy_pct,
             Docente_Asignado: a.instructor_name,
+            Modalidad_Autorizada_Docente: a.instructor_modality_scope ?? 'Virtual/ Presencial',
+            Compatibilidad_Perfil_Pct: a.profile_weight_score ?? 100,
             Titulo_Docente: a.instructor_title ?? '',
             Perfil_Requerido_Syllabus: a.required_profile ?? '',
             Vinculacion:
@@ -517,14 +522,17 @@ export function OfertaOrToolsPage() {
         '4_Perfiles_Por_Contratar',
       )
 
-      XLSX.writeFile(wb, 'Oferta_Consolidada_TO_2027-1.xlsx')
+      const outFilename = academicOnly
+        ? 'Oferta_Consolidada_TO_2027-1_Solo_Carga_Academica.xlsx'
+        : 'Oferta_Consolidada_TO_2027-1_Completa.xlsx'
+      XLSX.writeFile(wb, outFilename)
       setExcelNotice(
-        `Oferta Consolidada 2027-1 descargada (${consolidated.total_programs} programas · ${consolidated.total_sessions} sesiones · ${consolidated.conflict_audit.room_conflicts} cruces de salón · ${consolidated.conflict_audit.instructor_conflicts} cruces de docente · ${consolidated.hiring_recommendations.length} perfiles por contratar).`,
+        `${academicOnly ? 'Oferta Solo Carga Académica' : 'Oferta Consolidada Completa'} 2027-1 descargada (${consolidated.total_programs} programas · ${consolidated.total_sessions} sesiones · ${consolidated.conflict_audit.room_conflicts} cruces de salón · ${consolidated.conflict_audit.instructor_conflicts} cruces de docente · ${consolidated.hiring_recommendations.length} perfiles por contratar).`,
       )
     } catch (err) {
       setError(err instanceof ApiError ? err.detail : 'Error generando la oferta consolidada 2027-1.')
     } finally {
-      setExportingAll(false)
+      setExportingAll('none')
     }
   }
 
@@ -1035,12 +1043,22 @@ export function OfertaOrToolsPage() {
           </button>
           <button
             type="button"
-            onClick={() => void handleExportAllPrograms2027()}
-            disabled={!canProject || exportingAll}
+            onClick={() => void handleExportAllPrograms2027(false)}
+            disabled={!canProject || exportingAll !== 'none'}
             className="inline-flex items-center gap-1.5 rounded-lg bg-[#f39200] px-3 py-1.5 text-xs font-bold text-[#0f172a] hover:bg-[#e08600] disabled:opacity-50 cursor-pointer"
           >
             <Download className="h-3.5 w-3.5" />
-            {exportingAll ? 'Generando Todo 2027-1...' : 'Descargar TODO 2027-1 (Cero Cruces .xlsx)'}
+            {exportingAll === 'full' ? 'Generando Completa...' : 'Descargar Completa 2027-1 (.xlsx)'}
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleExportAllPrograms2027(true)}
+            disabled={!canProject || exportingAll !== 'none'}
+            title="Descarga la oferta sin tiempos de investigación, proyección social ni calificación/retroalimentación (conserva clase directa, preparación y viernes)"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-50 cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            {exportingAll === 'academic' ? 'Generando Solo Académica...' : 'Descargar Solo Carga Académica (.xlsx)'}
           </button>
         </div>
       }
