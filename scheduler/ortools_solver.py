@@ -1382,6 +1382,30 @@ def compute_detailed_compatibility_pct(
     )
 
     if c_domain in prim:
+        # Reglas duras de sub-especialidad clínica/química/psicosocial/matemática:
+        # 1) Toxicología / Peligros Químicos / Química Básica: prohibido para Psicólogos/Abogados/Pedagogos; 100% prioritario para Químico
+        if any(k in c_n for k in ("toxicolog", "peligros quimicos", "riesgo quimico", "quimica")):
+            if "psicolog" in pre_n and "quimic" not in pre_n:
+                return 0
+            if "abogad" in pre_n and "quimic" not in pre_n and "fisioterap" not in pre_n:
+                return 0
+            if "quimic" in pre_n:
+                return 100
+        # 2) Riesgo Psicosocial / Manejo del Estrés: 100% prioritario para Psicólogos
+        if any(k in c_n for k in ("psicosocial", "estres", "habitos de vida")):
+            if "psicolog" in pre_n:
+                return 100
+        # 3) Anatomía / Fisiología / Ergonomía / Medicina del Trabajo: 100% prioritario para Salud (Fisioterapeuta / Fonoaudiólogo)
+        if any(k in c_n for k in ("anatomia", "fisiologia", "ergonomia", "medicina del trabajo", "primeros auxilios")):
+            if any(k in pre_n for k in ("fisioterap", "fonoaudiolog", "medic", "enfermer")):
+                return 100
+        # 4) Cálculo / Matemáticas / Álgebra / Estadística: 100% prioritario para Lic. Matemáticas / Matemática / Física; Químico baja a 80% para reservarlo a Química/Toxicología
+        if any(k in c_n for k in ("calculo", "matematica", "algebra", "estadistica")):
+            if any(k in pre_n for k in ("matematic", "fisica")):
+                return 100
+            if "quimic" in pre_n:
+                return 80
+
         score = 40 if pre_hit else 28
         if pos_hit:
             score += 35
@@ -1769,12 +1793,21 @@ def project_consolidated_offer_2027(
         "educacion_pedagogia": 11,
     }
 
+    def _subspecialty_priority(sec: dict[str, Any]) -> int:
+        cn = _norm_ascii(sec["course_name"])
+        if any(k in cn for k in ("toxicolog", "peligros quimicos", "riesgo quimico", "quimica")):
+            return 0  # Químico (Sergio Jaimes) reclama primero Química / Toxicología / Riesgo Químico
+        if any(k in cn for k in ("psicosocial", "estres", "anatomia", "fisiologia", "ergonomia", "medicina del trabajo")):
+            return 1  # Psicóloga (Luisa Cadena) y Fisioterapeutas/Fonoaudiólogos reclaman primero su núcleo
+        return 2
+
     # Empaque óptimo con BLOQUEO ESTRICTO DE MISMA JORNADA POR COHORTE y BALANCE SIMÉTRICO M1/M2:
-    # Presenciales primero (salones físicos finitos), luego dominios escasos (especialistas puros primero)
-    # e intercalando M1/M2 para llenado simétrico.
+    # Presenciales primero (salones físicos finitos), luego sub-especialidades críticas (Química/Toxicología/Psicosocial/Anatomía),
+    # luego dominios escasos (especialistas puros primero) e intercalando M1/M2.
     all_sections.sort(
         key=lambda s: (
             0 if s["modality"] == "presencial" else 1,
+            _subspecialty_priority(s),
             DOMAIN_SCARCITY_RANK.get(s["course_domain"], 9),
             -s["weekly_blocks"],
             -s["expected_enrollment"],
