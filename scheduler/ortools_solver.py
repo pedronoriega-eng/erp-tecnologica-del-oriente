@@ -1401,6 +1401,13 @@ def compute_detailed_compatibility_pct(
         if any(k in c_n for k in ("anatomia", "fisiologia", "ergonomia", "medicina del trabajo", "primeros auxilios")):
             if any(k in pre_n for k in ("fisioterap", "fonoaudiolog", "medic", "enfermer")):
                 return 100
+        # 3b) Riesgo Eléctrico - RETIE / Mecánico / Alturas / Minero: prohibido para Fonoaudiólogos, Psicólogos, Abogados y Fisioterapeutas sin ingeniería/higiene industrial
+        if any(k in c_n for k in ("electrico", "retie", "riesgo mecanico", "peligros mecanicos", "sector minero")):
+            if any(k in pre_n for k in ("fonoaudiolog", "psicolog", "abogad", "fisioterap", "filosof", "licenciad", "contador", "econom")):
+                return 0
+            if any(k in (pre_n + " " + pos_n) for k in ("ingenier", "higiene y seguridad industrial", "seguridad industrial", "profesional en sst", "riesgos laborales")):
+                return 95
+            return 0
         # 4) Cálculo / Matemáticas / Álgebra / Estadística: 100% prioritario para Lic. Matemáticas / Matemática / Física; Químico baja a 80% para reservarlo a Química/Toxicología
         if any(k in c_n for k in ("calculo", "matematica", "algebra", "estadistica")):
             if any(k in pre_n for k in ("matematic", "fisica")):
@@ -1972,7 +1979,7 @@ def project_consolidated_offer_2027(
                 if not faculty_allows_modality(inst, sec_mod):
                     continue
                 compat_pct = compute_detailed_compatibility_pct(sec["course_name"], sec["knowledge_area"], sec_mod, inst)
-                if compat_pct <= 0:
+                if compat_pct < 80:
                     continue
                 c_iid = inst["instructor_id"]
                 c_fix, c_cap, c_ms1, c_ms2 = inst_fixed_and_cap(inst)
