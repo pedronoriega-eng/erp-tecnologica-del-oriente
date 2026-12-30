@@ -62,3 +62,15 @@ Solo se agregan nuevas entradas; no editar decisiones cerradas.
 
 
 
+
+---
+
+## 2026-12-30 — Revisión Vicerrectoría Académica (Rondas 1 y 2 / Opción 2) y Reglas Estructurales 2027-1
+- **Contexto:** Revisión exhaustiva con Vicerrectoría sobre `Oferta_Interactiva_TO_2027-1_Completa.xlsx` (68 amarillos + 5 comentarios) y `Oferta_Interactiva_TO_2027-1_Completa_Ajustada opcion 2.xlsx` (17 amarillos + 5 comentarios + matriz ajustada de abogados `5_Matriz_Compatibilidad (2)`).
+- **Decisiones tomadas:**
+  1. **Reglas estructurales nuevas:** Prácticas LEI a 1 encuentro semanal de 180 min; 19 Proyectos/Proyecto de Grado a 16 semanas (`M1+M2`) sin doblar horas, preparación ni calificación; fusión de grupos de Inglés por nivel y de Matemáticas Básicas/Fundamentos.
+  2. **Directrices docentes aplicadas (nombres reales protegidos solo en `.local_review_constraints.json` local, 0 PII en Git):** exclusión de posgrado SST en perfil Ing. Industrial/MBA (100% `ADMIN-PRES` Presencial); paso a `MT` en perfil Químico SST; incorporación de Magíster en Finanzas (`MT Virtual/Presencial`); líneas exclusivas de Inglés, Prácticas, Software/Investigación e Investigación; bloqueos disciplinares SST y matriz de abogados (`5_Matriz_Compatibilidad (2)`).
+  3. **Optimización contractual, nombres completos y documentación de calidad:** Contratos TC/MT solo si `>= 75%` en M1 y M2; resto por Obra o Labor. Todos los nombres cortados/OCR restaurados. Generado Manual Oficial `SIG-PE-MA-02` (`docs/Manual_Procesos_Procedimientos_y_Guias_Coordinadores_ERP_TO_2027.docx`) y los 9 paquetes entregables por coordinación (`docs/Paquete_Coordinadores_2027/`, 51 archivos `.docx`).
+  4. **Resultado verificado (`0` cruces docente, `0` cruces salón, `0` errores modalidad, `0` sobrecargas):**
+     - Completa: `27` vacantes activas (`9 TC` + `18 Obra o Labor`, `2` eliminadas), compatibilidad promedio `94,9%`.
+     - Solo Carga Académica: `20` vacantes activas (`2 MT` + `18 Obra o Labor`, `9` eliminadas).

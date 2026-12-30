@@ -1,11 +1,37 @@
-# Memory Handoff — Cierre Seguro de Sesión (2026-12-28 · ERP Tecnológica del Oriente)
+# Memory Handoff — Cierre Seguro de Sesión (2026-12-30 · ERP Tecnológica del Oriente)
 
 ## 1. Estado guardado (listo para cerrar carpeta y apagar equipo)
-- **Repositorio GitHub:** `https://github.com/pedronoriega-eng/erp-tecnologica-del-oriente` (rama `main`, privado, sincronizado al commit de código `807a21f` + este checkpoint).
-- **Base de datos local:** volumen Docker persistente `erp_to_pgdata` (PostgreSQL 15 en `127.0.0.1:54322` con 41 tablas, 20 programas, 48 KPIs, proyección 2027 de 2.042 estudiantes, cuentas Argon2id y cuenta administradora `planeacion@tecnologicadeloriente.edu.co`).
-- **Cómo volver a abrir el ERP mañana en 1 clic:** doble clic en `ABRIR_ERP_TO.bat` (o `powershell -ExecutionPolicy Bypass -File scripts\start_local.ps1`).
+- **Última actualización:** 2026-12-30 14:44 (-05:00) — Revisión completa con Vicerrectoría Académica (Rondas 1 y 2 / Opción 2) integrada y auditada en ambos escenarios.
+- **Archivos finales vigentes (0 cruces docente, 0 cruces salón, 0 errores modalidad, 0 sobrecargas, nombres completos de asignaturas):**
+  - **Escenario 1 — Oferta Completa (25% Inv + 10% Ext + Calificación):** `Oferta_Consolidada_TO_2027-1_Completa.xlsx` y `Oferta_Interactiva_TO_2027-1_Completa_Ajustada.xlsx` (`628` sesiones, compatibilidad promedio `94,9%`, `27` vacantes activas: `9 TC` + `18 Obra o Labor`, `2` eliminadas).
+  - **Escenario 2 — Solo Carga Académica (0% Inv, 0% Ext):** `Oferta_Consolidada_TO_2027-1_Solo_Carga_Academica.xlsx` y `Oferta_Interactiva_TO_2027-1_Solo_Carga_Academica.xlsx` (`20` vacantes activas: `2 MT` + `18 Obra o Labor`, `9` eliminadas).
+- **Restricciones persistidas en código:** `.local_review_constraints.json` y `scheduler/ortools_solver.py` (soporta `rejected_exact`, `only_courses`, `boost_courses`, `dedication_override`, `blocked_course_keywords`, `only_domains`).
+- **Repositorio GitHub:** `https://github.com/pedronoriega-eng/erp-tecnologica-del-oriente` (rama `main`, privado).
+- **Cómo volver a abrir el ERP en 1 clic:** doble clic en `ABRIR_ERP_TO.bat` (o `powershell -ExecutionPolicy Bypass -File scripts\start_local.ps1`).
   - Frontend: `http://127.0.0.1:5173` (Login: `planeacion@tecnologicadeloriente.edu.co`)
   - API / Swagger: `http://127.0.0.1:8000/docs`
+
+---
+
+## 1B. ACUERDOS Y REGLAS NUEVAS DE VICERRECTORÍA ACADÉMICA (2026-12-30)
+1. **Reglas estructurales nuevas (ya aplicadas en ambos escenarios):**
+   - **Prácticas en Licenciatura (`LEI-PRES` / `LEI-VIRT`):** independiente de los créditos, solo **1 encuentro semanal** de jornada completa (`180 min`, `18:30–21:30` nocturna / `07:00–10:00` diurna). No aplica 2 sesiones para 3 cr.
+   - **Proyectos y Proyectos de Grado (19 grupos):** se dictan durante las **16 semanas completas (`M1 + M2`)**, 1 encuentro semanal, **sin doblar horas a 8 semanas** (`135 min/sem` 3 cr. pres., `90 min/sem` 2 cr. pres., `30 min/sem` virtual; preparación `0,5 h/sem` y calificación ponderada a 16 semanas en `3_Carga_Consolidada_Docentes`).
+   - **Inglés mismo nivel:** unificar grupos del mismo nivel en misma modalidad/jornada/momento respetando aforo (`<= 40` Pres. / `<= 70` Virt.) y alinear por día.
+   - **Matemáticas equivalentes:** unificar *Fundamentos de Matemáticas*, *Matemáticas* y *Matemáticas Básicas* en grupos compartidos respetando aforo.
+2. **Directrices específicas por perfil docente (todas persistidas con nombres reales únicamente en `.local_review_constraints.json` local, ignorado en Git por Ley 1581/2012):**
+   - **Docente Ing. Industrial + MBA (`MT · Presencial`, 20 h):** excluir posgrado SST; asignar 100% en **Administración de Empresas Presencial** (`ADMP-502`, `ADMP-603`, `ADMP-704`, `ADMP-907`) respetando contrato exclusivamente presencial.
+   - **Docente Químico SST:** cambio de contratación de `TC` a **`MT (20 h)`**, 100% núcleo Química y Toxicología (`SSTP-401`, `SSTV-503`, `SSTP-102`, `SSTP-202`).
+   - **Líneas exclusivas aprobadas por Vicerrectoría:** 1 docente `TC Presencial` exclusiva en línea de **Inglés presencial**; 2 docentes `TC` exclusivas en **Prácticas Pedagógicas** (día/noche y virtual); 1 docente `TC Virtual` exclusiva en **Software e Investigación**; 1 docente `MT Virtual/Presencial` exclusiva en **Investigación**; 1 docente `MT Presencial` con **0 asignaturas de Inglés**.
+   - **Ajustes disciplinares SST y Finanzas:** perfil Defensa Civil priorizado en Brigadas/Simulacros/Emergencias/SCI (sin RETIE ni Minero); bloqueo de Peligros Químicos y Alto Riesgo I/II en perfil Fonoaudiología SST; incorporación de docente **Magíster en Finanzas (`MT · Virtual/Presencial`)** en `IIND-504` y cursos financieros descargando vacante `#65`; activación de docente Ing. Industrial/MBA en M1 (`SSTP-601`) y M2; docente Física/Matemática UIS al `97,2%` en M1 (`ADMP-401` *Estadística Inferencial* + `LEIP-201`) y M2 (`ADMP-101`).
+   - **Matriz de abogados (`5_Matriz_Compatibilidad (2)`):** los 9 ajustes aplicados en `5_Matriz_Compatibilidad` (Introducción al Derecho, Ética Jurídica, Cátedra de la Paz, Fundamentación Jurídica y bloqueos de Derecho Laboral).
+3. **Regla contractual de optimización de costos en vacantes (`4_Perfiles_Por_Contratar`):**
+   - Contratar **TC (40 h)** o **MT (20 h)** únicamente cuando se garantice **>= 75%** de carga en **ambos momentos (M1 y M2)** sin asignar fuera de perfil.
+   - Si agotada toda consolidación no se alcanza el 75% en ambos momentos, recomendar **Contrato por Obra o Labor**.
+4. **Calidad de nombres:** TODOS los nombres de asignaturas deben ir completos (sin cortes como `Naturales y Sociales)`, `(Pensamiento Matemático)`, `Empresariales y Sistema Comando de Incidentes`, `lV`, `Vl`, `lI`, `lonizantes`).
+5. **Pendientes menores opcionales al retomar:**
+   - Evaluar con Vicerrectoría si se habilita modalidad virtual para el perfil jurídico de *Seguridad Vial* (`SSTV-801`) y logística virtual para el docente `MT Virtual` sin posgrado registrado (hoy en `0 h`).
+   - Evaluar si desean fusionar las micro-cargas administrativas/financieras (`#29`, `#33`, `#64`, `#65`) en perfiles híbridos MBA/Finanzas para reducir aún más el conteo de vacantes.
 
 ---
 

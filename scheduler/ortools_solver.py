@@ -1398,6 +1398,36 @@ _REJECTED_PAIRS: tuple[tuple[str, str], ...] = (
 _SST_LICENSE_KEYS = ("seguridad y salud", "salud ocupacional", " sst", "sst ", "riesgos laborales", "hseq", "higiene y seguridad", "gerencia integral del riesgo")
 
 
+def _load_review_constraints() -> dict[str, Any]:
+    """Restricciones locales de la revisión de Vicerrectoría (archivo ignorado en Git: contiene nombres de docentes)."""
+    import json as _json
+    from pathlib import Path as _Path
+
+    p = _Path(__file__).resolve().parent.parent / ".local_review_constraints.json"
+    base: dict[str, Any] = {
+        "rejected_exact": [],
+        "only_courses": {},
+        "boost_courses": {},
+        "dedication_override": {},
+        "blocked_course_keywords": {},
+        "only_domains": {},
+        "english_exempt": [],
+    }
+    if p.exists():
+        try:
+            base.update(_json.loads(p.read_text(encoding="utf-8")))
+        except Exception:
+            pass
+    return base
+
+
+_REVIEW = _load_review_constraints()
+
+
+def _course_key(name: str) -> str:
+    return _norm_ascii(str(name).split("[")[0])
+
+
 def is_sst_licensed(inst: dict[str, Any]) -> bool:
     """Docente con título profesional o posgrado en SST / Salud Ocupacional (licencia SST)."""
     if inst.get("_is_vacancy"):
@@ -1409,7 +1439,10 @@ def is_sst_licensed(inst: dict[str, Any]) -> bool:
 def is_rejected_pair(course_name: str, inst_name: str) -> bool:
     cn = _norm_ascii(course_name)
     nn = _norm_ascii(inst_name)
-    return any(ck in cn and ik in nn for ck, ik in _REJECTED_PAIRS)
+    if any(ck in cn and ik in nn for ck, ik in _REJECTED_PAIRS):
+        return True
+    ck_exact = _course_key(course_name)
+    return any(ck_exact == ck and ik in nn for ck, ik in _REVIEW["rejected_exact"])
 
 
 def compute_detailed_compatibility_pct(
@@ -1425,7 +1458,26 @@ def compute_detailed_compatibility_pct(
         return 100
     if is_rejected_pair(course_name, str(inst.get("name") or "")):
         return 0
+    # Carga exclusiva por línea (comentarios Vicerrectoría): solo inglés / solo prácticas
+    _nn = _norm_ascii(str(inst.get("name") or ""))
+    _cn0 = _norm_ascii(course_name)
+    for _ik, _cfg in _REVIEW.get("blocked_course_keywords", {}).items():
+        if _ik in _nn and any(k in _cn0 for k in _cfg.get("keys", [])):
+            return 0
+    for _ik, _cfg in _REVIEW["only_courses"].items():
+        if _ik in _nn:
+            return int(_cfg.get("score", 90)) if any(k in _cn0 for k in _cfg.get("keys", [])) else 0
     c_domain, _ = classify_course_domain(course_name, course_area)
+    for _ik, _cfg in _REVIEW.get("only_domains", {}).items():
+        if _ik in _nn:
+            _allowed_d = set(_cfg.get("domains", []))
+            _allowed_k = _cfg.get("course_keys", [])
+            if c_domain not in _allowed_d and not any(k in _cn0 for k in _allowed_k):
+                return 0
+    for _ik, _cfg in _REVIEW["boost_courses"].items():
+        if _ik in _nn and any(k in _cn0 for k in _cfg.get("keys", [])):
+            if c_domain in set(inst.get("primary_domains") or []) | set(inst.get("secondary_domains") or []) | set(inst.get("allowed_domains") or []):
+                return 100
     prim = set(inst.get("primary_domains") or inst.get("allowed_domains") or [])
     sec = set(inst.get("secondary_domains") or [])
     if c_domain not in prim and c_domain not in sec:

@@ -27,17 +27,25 @@ Este manual define **qué debe cargar cada responsable, cuándo hacerlo y cómo 
   3. Haz clic en **Cargar lote de matrículas** y verifica el consolidado en el panel derecho.
 
 ### Paso 2 — Proyección de Oferta Académica, Horarios y Distribución de Carga Docente
-- **Ruta ERP:** `/oferta` (coordinación define requerimientos y valida; Vicerrectoría Académica / Admin ejecutan la corrida oficial OR-Tools CP-SAT).
-- **Cuándo:** 4 semanas antes del inicio de cada periodo académico (semestre de 16 semanas = 2 momentos de 8 semanas).
-- **Reglas obligatorias que valida el ERP:**
-  - **Tamaño máximo de grupo:** `<= 70` estudiantes (bloqueo duro si se supera).
-  - **Créditos académicos:** 1 crédito = 48 h totales (Presencial relación `1:2`; Virtual relación `1:3` con mínimo `1 h` sincrónica semanal).
-  - **Balance obligatorio de funciones sustantivas por perfil docente:**
-    - **Tiempo Completo (`TC` · 40 h/sem):** máximo `30 h` de docencia directa (baja a **`22 h` directas** cuando el docente asume investigación/extensión); distribución de referencia: `16 h` docencia + `8 h` preparación + `10 h` investigación (`PM02`) + `4 h` extensión/proyección social (`PM03`) + `2 h` gestión. Topes: `480 h/semestre`, `400 est./bloque`, `800 est./semestre`, `10 grupos`, `6 asignaturas`.
-    - **Medio Tiempo (`MT` · 20 h/sem):** máximo `14 h` directas (`12 h` con función sustantiva); topes: `250 h/semestre`, `225 est./bloque`, `450 est./semestre`, `5 grupos`, `4 asignaturas`.
+- **Ruta ERP:** `/oferta` (coordinación define requerimientos, proyecta estudiantes y valida perfiles; Planeación administra salones; Vicerrectoría Académica / Admin aprueban la corrida oficial OR-Tools CP-SAT).
+- **Cuándo:** 4 semanas antes del inicio de cada periodo académico (semestre de 16 semanas dividido en **Momento 1: Semanas 1–8** y **Momento 2: Semanas 9–16**).
+- **Reglas obligatorias aprobadas con Vicerrectoría Académica (vigentes 2027-1):**
+  - **Días y jornadas:** estrictamente **Lunes a Viernes** (`0` sábados ni domingos). Jornada Diurna `07:00–10:30` y Nocturna `18:30–21:45` (sin mezclar jornadas en una misma cohorte).
+  - **Tamaño máximo de grupo:** `<= 40` estudiantes en Presencial (según aforo físico del salón) y `<= 70` estudiantes en Virtual.
+  - **Tiempos presenciales en 8 semanas:** 1 cr. = `1 × 90 min`; 2 cr. = `1 × 180 min`; 3 cr. = **`2 × 135 min` exactos** en 2 días distintos (`270 min/sem`); 4 cr. = `2 × 180 min`.
+  - **Excepciones estructurales aprobadas:**
+    1. **Prácticas Pedagógicas de Licenciatura:** independiente de los créditos, solo **1 encuentro semanal** de jornada completa (`180 min`, desde las `18:30` nocturna o `07:00` diurna).
+    2. **Proyectos y Proyectos de Grado:** se dictan durante las **16 semanas completas (`M1 + M2`)**, 1 encuentro semanal, **sin doblar horas a 8 semanas** (`135 min/sem` 3 cr. pres., `90 min/sem` 2 cr. pres., `30 min/sem` virtual; preparación `0,5 h/sem` y calificación distribuida en 16 semanas).
+    3. **Unificación de transversales equivalentes:** se integran grupos del mismo nivel de **Inglés** (mismo día) y de **Fundamentos de Matemáticas / Matemáticas / Matemáticas Básicas** respetando aforo.
+  - **Tope duro contractual en horas reales de 60 minutos (tanto en M1 como en M2):**
+    - **Tiempo Completo (`TC`):** máximo estricto **`40,0 h/sem`** (sumando clase + preparación + calificación + 1 h viernes + 25 % investigación + 10 % proyección social en escenario completo, o solo carga académica en escenario sin funciones sustantivas).
+    - **Medio Tiempo (`MT`):** máximo estricto **`20,0 h/sem`** con los mismos componentes.
+  - **Compatibilidad de perfil y optimización contractual de vacantes:**
+    - Compatibilidad mínima del **`>= 80 %`** con la matriz de perfiles docentes (`0` cruces de docente, `0` cruces de salón, `0` errores de modalidad).
+    - Las vacantes en `4_Perfiles_Por_Contratar` solo se recomiendan a **TC/MT** cuando garantizan **`>= 75 %`** de carga en ambos momentos; de lo contrario se recomienda **Contrato por Obra o Labor**.
 - **Entregables que debe cargar el Coordinador en `/carga` tras aprobar la oferta:**
-  - Plan de oferta académica y horarios generados (PDF exportado de la corrida OR-Tools).
-  - Cuadro de distribución de carga docente por programa evidenciando las horas asignadas a **docencia, investigación y proyección social** (XLSX/PDF con firma de Vicerrectoría).
+  - Plan de oferta académica y horarios generados con nombres completos de asignaturas (Excel/PDF exportado de `/oferta`).
+  - Cuadro de distribución de carga docente por programa evidenciando horas de **docencia, investigación y proyección social** con firma de Vicerrectoría.
 
 ### Paso 3 — Seguimiento a Estrategias del Programa y Funciones Sustantivas
 - **Ruta ERP:** `/carga` y `/siac-sgi`

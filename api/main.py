@@ -830,6 +830,16 @@ def run_timetable_solver(
     return {"run_id": run_id, **result}
 
 
+def _review_dedication_overrides() -> dict[str, str]:
+    p = Path(".local_review_constraints.json")
+    if not p.exists():
+        return {}
+    try:
+        return dict(json.loads(p.read_text(encoding="utf-8")).get("dedication_override") or {})
+    except Exception:
+        return {}
+
+
 def _load_local_faculty_with_names() -> list[dict[str, Any]]:
     """Lee la planta docente real 2027-1 desde el archivo local (nunca versionado en Git) mostrando nombres reales en entorno local cerrado."""
     import re
@@ -870,6 +880,10 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
         ded = "TC" if "completo" in vinc_raw.lower() or "40" in vinc_raw else (
             "MT" if "medio" in vinc_raw.lower() or "20" in vinc_raw or "22" in vinc_raw else "catedra"
         )
+        _name_n = re.sub(r"[^a-z0-9]+", " ", clean_name.lower().replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u").replace("ñ", "n")).strip()
+        for _k, _v in _review_dedication_overrides().items():
+            if _k in _name_n:
+                ded = _v  # Cambio de forma de contratación solicitado por Vicerrectoría (p. ej. TC -> MT)
         lvl = "Doctor" if "doctor" in nivel_raw.lower() and "doctorante" not in titulo_raw.lower() else (
             "Especialista" if "especiali" in nivel_raw.lower() else "Magister"
         )
@@ -1099,6 +1113,16 @@ def project_offer_endpoint(
     return {"run_id": run_id, **result}
 
 
+def _review_dedication_overrides() -> dict[str, str]:
+    p = Path(".local_review_constraints.json")
+    if not p.exists():
+        return {}
+    try:
+        return dict(json.loads(p.read_text(encoding="utf-8")).get("dedication_override") or {})
+    except Exception:
+        return {}
+
+
 def _load_local_faculty_with_names() -> list[dict[str, Any]]:
     """Lee la planta docente real 2027-1 desde el archivo local (nunca versionado en Git) mostrando nombres reales en entorno local cerrado."""
     import re
@@ -1139,6 +1163,10 @@ def _load_local_faculty_with_names() -> list[dict[str, Any]]:
         ded = "TC" if "completo" in vinc_raw.lower() or "40" in vinc_raw else (
             "MT" if "medio" in vinc_raw.lower() or "20" in vinc_raw or "22" in vinc_raw else "catedra"
         )
+        _name_n = re.sub(r"[^a-z0-9]+", " ", clean_name.lower().replace("á", "a").replace("é", "e").replace("í", "i").replace("ó", "o").replace("ú", "u").replace("ñ", "n")).strip()
+        for _k, _v in _review_dedication_overrides().items():
+            if _k in _name_n:
+                ded = _v  # Cambio de forma de contratación solicitado por Vicerrectoría (p. ej. TC -> MT)
         lvl = "Doctor" if "doctor" in nivel_raw.lower() and "doctorante" not in titulo_raw.lower() else (
             "Especialista" if "especiali" in nivel_raw.lower() else "Magister"
         )
