@@ -1,5 +1,5 @@
 import React from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { AuditoriaHabeasPage } from './pages/AuditoriaHabeasPage'
 import { ChangePasswordPage } from './pages/ChangePasswordPage'
@@ -38,9 +38,12 @@ function PasswordChangeRoute() {
 }
 
 export function App() {
+  const isGithubPages = typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')
+  const Router = isGithubPages ? HashRouter : BrowserRouter
+  const defaultRoute = isGithubPages ? '/procedimientos' : '/dashboard'
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <Router>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/cambiar-clave" element={<PasswordChangeRoute />} />
@@ -108,9 +111,9 @@ export function App() {
               </ProtectedRoute>
             }
           />
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<Navigate to={defaultRoute} replace />} />
         </Routes>
-      </BrowserRouter>
+      </Router>
     </AuthProvider>
   )
 }

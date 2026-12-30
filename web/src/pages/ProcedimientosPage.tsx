@@ -1,8 +1,17 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookMarked, CheckSquare, ClipboardList, Layers } from 'lucide-react'
+import {
+  ArrowRight,
+  BookMarked,
+  CheckSquare,
+  ClipboardList,
+  Download,
+  FileText,
+  Layers,
+} from 'lucide-react'
 import { AppShell } from '../components/AppShell'
 import { useAuth } from '../context/AuthContext'
+import { COORDINATOR_PACKS, MASTER_MANUAL_DOC } from '../data/qualityDocs'
 
 interface ProcessGuide {
   code: string
@@ -279,6 +288,97 @@ export function ProcedimientosPage() {
       title="Mapa de Procesos, Entregables y Procedimientos de Carga ERP"
       subtitle="Guía oficial por proceso (SIPOC + paso a paso de carga) alineada al PDI 2025–2030, SIAC y SGI"
     >
+      {/* Centro Oficial de Descargas: Manual Maestro + 9 Paquetes de Coordinadores + 29 Procedimientos SIG */}
+      <section className="mb-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#0f172a] p-5 text-white">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center rounded-md bg-[#f39200]/20 px-2.5 py-0.5 font-mono text-xs font-bold text-[#f39200]">
+              {MASTER_MANUAL_DOC.code}
+            </span>
+            <h2 className="mt-2 font-display text-lg font-bold text-white">
+              {MASTER_MANUAL_DOC.title}
+            </h2>
+            <p className="mt-1 text-xs text-slate-300">
+              Documento maestro institucional que consolida organigrama, matriz RACI, procesos SIPOC,
+              guías por coordinación, cronograma de cumplimiento SIAC/SGI y formatos de entrega.
+            </p>
+          </div>
+          <a
+            href={MASTER_MANUAL_DOC.href}
+            download
+            className="inline-flex items-center gap-2 rounded-xl bg-[#f39200] px-4 py-2.5 text-xs font-bold text-[#0f172a] shadow-xs transition hover:bg-[#e08600]"
+          >
+            <Download className="h-4 w-4" />
+            Descargar Manual Maestro (.docx)
+          </a>
+        </div>
+
+        <div className="mt-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-base font-bold text-[#0f172a]">
+                Paquetes Oficiales por Coordinación y Procedimientos SIG ({COORDINATOR_PACKS.length} dependencias)
+              </h3>
+              <p className="text-xs text-[#475569]">
+                Descarga la guía individual con acta de entrega y los procedimientos SIG controlados aplicables a cada coordinación.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {COORDINATOR_PACKS.map((pack) => (
+              <div
+                key={pack.id}
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50/70 p-4 transition hover:border-amber-300 hover:bg-white"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="rounded-md bg-[#0f172a] px-2 py-0.5 font-mono text-[11px] font-bold text-[#f39200]">
+                      {pack.process}
+                    </span>
+                    <span className="text-[11px] text-[#475569]">
+                      Reporta a: <strong className="text-[#0f172a]">{pack.reportsTo}</strong>
+                    </span>
+                  </div>
+                  <h4 className="mt-2 font-display text-sm font-bold text-[#0f172a]">
+                    {pack.title}
+                  </h4>
+
+                  <a
+                    href={pack.guiaHref}
+                    download
+                    className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#0f172a] px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800"
+                  >
+                    <Download className="h-3.5 w-3.5 text-[#f39200]" />
+                    Guía Individual + Acta (.docx)
+                  </a>
+                </div>
+
+                <div className="mt-3 border-t border-slate-200/80 pt-3">
+                  <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-[#475569]">
+                    Procedimientos SIG ({pack.sigDocs.length})
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {pack.sigDocs.map((doc) => (
+                      <a
+                        key={`${pack.id}-${doc.code}`}
+                        href={doc.href}
+                        download
+                        title={doc.label}
+                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2 py-1 font-mono text-[11px] font-medium text-[#0f172a] transition hover:border-[#f39200] hover:bg-amber-50"
+                      >
+                        <FileText className="h-3 w-3 text-[#8a5100]" />
+                        {doc.code}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <div className="flex items-center gap-2.5 text-xs text-[#475569]">
           <BookMarked className="h-4 w-4 text-[#8a5100]" />

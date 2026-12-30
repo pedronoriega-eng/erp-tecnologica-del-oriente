@@ -12,11 +12,30 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
+const STATIC_WEB_USER: UserProfile = {
+  id: '00000000-0000-0000-0000-000000000001',
+  email: 'vicerrectoria@tecnologicadeloriente.edu.co',
+  full_name: 'Vicerrectoría Académica · Consulta Web',
+  role_code: 'vicerrectoria_academica',
+  process_code: 'PM01',
+  program_scopes: [],
+  must_change_password: false,
+}
+
+function isStaticGithubPages(): boolean {
+  return typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState<boolean>(true)
 
   const refreshProfile = useCallback(async () => {
+    if (isStaticGithubPages()) {
+      setUser(STATIC_WEB_USER)
+      setLoading(false)
+      return
+    }
     const token = getStoredAccessToken()
     if (!token) {
       setUser(null)
