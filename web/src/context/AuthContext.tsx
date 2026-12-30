@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { apiFetch, clearTokens, getStoredAccessToken, storeTokens } from '../lib/api'
+import { ApiError, apiFetch, clearTokens, getStoredAccessToken, storeTokens } from '../lib/api'
 import type { AuthTokensResponse, UserProfile } from '../types/erp'
 
 interface AuthContextValue {
@@ -12,18 +12,65 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
-const STATIC_WEB_USER: UserProfile = {
-  id: '00000000-0000-0000-0000-000000000001',
-  email: 'vicerrectoria@tecnologicadeloriente.edu.co',
-  full_name: 'Vicerrectoría Académica · Consulta Web',
-  role_code: 'vicerrectoria_academica',
-  process_code: 'PM01',
-  program_scopes: [],
-  must_change_password: false,
-}
+const STATIC_USER_KEY = 'erp_to_static_web_user'
+const STATIC_ACCESS_SHA256 = 'f0386023900c801f94f3b6c67bcb27a8419d26acb8270333c5af471b677dcaa2'
 
 function isStaticGithubPages(): boolean {
   return typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const bytes = new TextEncoder().encode(value)
+  const digest = await window.crypto.subtle.digest('SHA-256', bytes)
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+}
+
+function buildStaticProfile(email: string): UserProfile {
+  const normalized = email.trim().toLowerCase()
+  if (normalized.includes('vicerrector')) {
+    return {
+      id: '00000000-0000-0000-0000-000000000001',
+      email: normalized,
+      full_name: 'Vicerrectoría Académica',
+      role_code: 'vicerrectoria_academica',
+      process_code: 'PM01',
+      program_scopes: [],
+      must_change_password: false,
+    }
+  }
+  if (normalized.includes('rector')) {
+    return {
+      id: '00000000-0000-0000-0000-000000000002',
+      email: normalized,
+      full_name: 'Rectoría General',
+      role_code: 'rectoria',
+      process_code: 'PE01',
+      program_scopes: [],
+      must_change_password: false,
+    }
+  }
+  if (normalized.includes('planeacion') || normalized.includes('calidad')) {
+    return {
+      id: '00000000-0000-0000-0000-000000000003',
+      email: normalized,
+      full_name: 'Dirección de Planeación y Calidad',
+      role_code: 'calidad_siac_sgi',
+      process_code: 'PE02',
+      program_scopes: [],
+      must_change_password: false,
+    }
+  }
+  return {
+    id: '00000000-0000-0000-0000-000000000010',
+    email: normalized || 'vicerrectoria@tecnologicadeloriente.edu.co',
+    full_name: 'Dirección Académica · Consulta Web',
+    role_code: 'vicerrectoria_academica',
+    process_code: 'PM01',
+    program_scopes: [],
+    must_change_password: false,
+  }
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -32,7 +79,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const refreshProfile = useCallback(async () => {
     if (isStaticGithubPages()) {
-      setUser(STATIC_WEB_USER)
+      const saved = sessionStorage.getItem(STATIC_USER_KEY)
+      if (saved) {
+        try {
+          setUser(JSON.parse(saved) as UserProfile)
+        } catch {
+          sessionStorage.removeItem(STATIC_USER_KEY)
+          setUser(null)
+        }
+      } else {
+        setUser(null)
+      }
       setLoading(false)
       return
     }
@@ -58,6 +115,22 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [refreshProfile])
 
   const login = useCallback(async (email: string, password: string) => {
+    if (isStaticGithubPages()) {
+      const enteredHash = await sha256Hex(password)
+      if (enteredHash !== STATIC_ACCESS_SHA256) {
+        throw new ApiError(401, 'Credenciales inválidas. Verifica tu correo y contraseña institucional.')
+      }
+      const profile = buildStaticProfile(email)
+      sessionStorage.setItem(STATIC_USER_KEY, JSON.stringify(profile))
+      setUser(profile)
+      return {
+        access_token: 'static-web-session',
+        refresh_token: 'static-web-session',
+        token_type: 'bearer',
+        expires_in: 3600,
+        must_change_password: false,
+      }
+    }
     const tokens = await apiFetch<AuthTokensResponse>(
       '/api/v1/auth/login',
       {
@@ -73,6 +146,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const logout = useCallback(async () => {
+    if (isStaticGithubPages()) {
+      sessionStorage.removeItem(STATIC_USER_KEY)
+      setUser(null)
+      return
+    }
     try {
       await apiFetch<void>('/api/v1/auth/logout', { method: 'POST' }, false)
     } catch {

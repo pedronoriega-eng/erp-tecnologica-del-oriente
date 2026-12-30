@@ -21,7 +21,9 @@ export function LoginPage() {
       if (res.must_change_password) {
         navigate('/cambiar-clave')
       } else {
-        navigate('/dashboard')
+        const isGithubPages =
+          typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')
+        navigate(isGithubPages ? '/procedimientos' : '/dashboard')
       }
     } catch (err) {
       if (err instanceof ApiError) {
@@ -42,7 +44,7 @@ export function LoginPage() {
           <div className="inline-flex flex-col gap-2">
             <div className="inline-flex items-center rounded-xl bg-white px-4 py-2.5 shadow-sm">
               <img
-                src="/logo-to.png"
+                src="./logo-to.png"
                 alt="Tecnológica del Oriente — Institución de Educación Superior"
                 className="h-11 w-auto object-contain"
               />
