@@ -52,7 +52,7 @@ export function AppShell({
         <div className="pb-5 border-b border-slate-800">
           <div className="rounded-lg bg-white px-3 py-2 shadow-sm">
             <img
-              src="/logo-to.png"
+              src="./logo-to.png"
               alt="Tecnológica del Oriente — Institución de Educación Superior"
               className="h-9 w-auto object-contain"
             />
