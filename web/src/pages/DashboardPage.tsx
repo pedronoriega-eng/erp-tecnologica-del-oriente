@@ -95,6 +95,10 @@ export function DashboardPage() {
 
   // Suscripción SSE en tiempo real para actualización instantánea al cargar evidencias/mediciones
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')) {
+      setStreamState('live')
+      return
+    }
     const token = getStoredAccessToken()
     if (!token) return
     const streamUrl = `${API_BASE}/api/v1/dashboard/stream?token=${encodeURIComponent(token)}`

@@ -21,9 +21,7 @@ export function LoginPage() {
       if (res.must_change_password) {
         navigate('/cambiar-clave')
       } else {
-        const isGithubPages =
-          typeof window !== 'undefined' && window.location.hostname.endsWith('github.io')
-        navigate(isGithubPages ? '/procedimientos' : '/dashboard')
+        navigate('/dashboard')
       }
     } catch (err) {
       if (err instanceof ApiError) {

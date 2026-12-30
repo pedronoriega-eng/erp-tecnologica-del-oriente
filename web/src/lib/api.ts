@@ -1,3 +1,5 @@
+import { handleStaticApi, isStaticGithubPagesHost } from './staticApi'
+
 const TOKEN_KEY = 'erp_to_access_token'
 const REFRESH_KEY = 'erp_to_refresh_token'
 
@@ -69,6 +71,9 @@ export async function apiFetch<T>(
   options: RequestInit = {},
   retryOn401 = true,
 ): Promise<T> {
+  if (isStaticGithubPagesHost()) {
+    return handleStaticApi<T>(path, options)
+  }
   const token = getStoredAccessToken()
   const headers = new Headers(options.headers ?? {})
   if (token && !headers.has('Authorization')) {

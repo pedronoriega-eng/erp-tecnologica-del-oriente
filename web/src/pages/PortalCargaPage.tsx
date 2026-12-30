@@ -314,18 +314,22 @@ export function PortalCargaPage() {
             sha256_hex: fileHash,
           }),
         })
-        const token = getStoredAccessToken()
-        const uploadTarget = upReq.upload_url.replace(/^http:\/\/127\.0\.0\.1:8000/, API_BASE)
-        const putRes = await fetch(uploadTarget, {
-          method: 'PUT',
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-          body: file,
-        })
-        if (!putRes.ok) {
-          throw new Error('Error subiendo el archivo de evidencia al repositorio local.')
+        if (upReq.upload_url.startsWith('static://')) {
+          evidenceFileId = `web-file-${Date.now()}`
+        } else {
+          const token = getStoredAccessToken()
+          const uploadTarget = upReq.upload_url.replace(/^http:\/\/127\.0\.0\.1:8000/, API_BASE)
+          const putRes = await fetch(uploadTarget, {
+            method: 'PUT',
+            headers: token ? { Authorization: `Bearer ${token}` } : {},
+            body: file,
+          })
+          if (!putRes.ok) {
+            throw new Error('Error subiendo el archivo de evidencia al repositorio local.')
+          }
+          const uploaded = (await putRes.json()) as { id: string }
+          evidenceFileId = uploaded.id
         }
-        const uploaded = (await putRes.json()) as { id: string }
-        evidenceFileId = uploaded.id
       }
 
       const enrichedDesc = [
