@@ -1,19 +1,24 @@
 {
-  "fase_actual": "ERP_WEB_PUBLICADO_EN_GITHUB_PAGES_Y_VERIFICADO_EN_VIVO",
-  "estado": "DEPLOYED_LIVE_ZERO_PII_VERIFIED",
-  "actividad_completada": "Publicación completa y verificada en vivo del ERP Web en GitHub Pages (https://pedronoriega-eng.github.io/erp-tecnologica-del-oriente/) mediante GitHub Actions (.github/workflows/deploy-pages.yml, commit 4120fa9): (1) repositorio pasado a público con 0 PII (Ley 1581/2012); (2) pantalla de ingreso institucional #/login activa validando clave mediante hash SHA-256 en web/src/context/AuthContext.tsx sin exponer texto plano; (3) rutas relativas ./logo-to.png y ./favicon-to.webp corregidas y verificadas en HTTP 200; (4) Centro Oficial de Descargas integrado en web/src/pages/ProcedimientosPage.tsx con 39 archivos .docx (Manual Maestro SIG-PE-MA-02 V2.0 + 9 Guías Individuales con Acta + 29 Procedimientos SIG); (5) navegación verificada hacia Organigrama y Cargos (#/organigrama) y cierre de sesión limpio; (6) entorno local (127.0.0.1:5173) preservado intacto con backend FastAPI/PostgreSQL y escenarios 2027-1 auditados con 0 cruces.",
-  "siguiente_actividad_exacta": "Al retomar: (1) leer .project_memory/MEMORY_HANDOFF.md y este STATE_CHECKPOINT.json; (2) revisar retroalimentación de Vicerrectoría Académica sobre el portal web publicado (https://pedronoriega-eng.github.io/erp-tecnologica-del-oriente/) y los 9 paquetes de coordinadores; (3) si se desea habilitar Dashboard/SIAC/Oferta con datos en vivo en la web pública, conectar backend desplegado o modo snapshot estático sin PII; (4) recoger actas de compromiso ISO 9001 §5.3/§7.3 de las 9 dependencias.",
+  "fase_actual": "ERP_WEB_8_DE_8_MODULOS_EN_VIVO_GITHUB_PAGES_CERO_ERRORES",
+  "estado": "DEPLOYED_LIVE_FULL_8_MODULES_ZERO_PII_VERIFIED",
+  "actividad_completada": "Publicación completa y verificada extremo a extremo de los 8 módulos del ERP Web en GitHub Pages (https://pedronoriega-eng.github.io/erp-tecnologica-del-oriente/, Run #5, commit 9f8c1e3, 0 errores HTTP 404 y 0 errores de consola): (1) acceso por #/login validado mediante hash SHA-256 sin texto plano en Git; (2) logo institucional ./logo-to.png y favicon ./favicon-to.webp en HTTP 200; (3) adaptador web institucional web/src/lib/staticApi.ts + snapshot sin PII web/public/data/static_erp_snapshot.json con 48 KPIs, 20 programas, 2.318 matrículas 2027-1, SIAC/SGI/SG-SST/F-SIAC-03/Cascada PDI, Auditoría/ARCO y la Oferta Consolidada 2027-1 auditada (628 sesiones, 0 cruces, 94,9% compatibilidad, docentes de planta anonimizados bajo Ley 1581/2012); (4) Centro Oficial de Descargas con 39 .docx (Manual Maestro SIG-PE-MA-02 V2.0 + 9 Guías Individuales con Acta + 29 Procedimientos SIG); (5) entorno local (127.0.0.1:5173) preservado intacto con FastAPI/PostgreSQL.",
+  "siguiente_actividad_exacta": "Al retomar: (1) leer .project_memory/MEMORY_HANDOFF.md y este STATE_CHECKPOINT.json; (2) incorporar observaciones de Vicerrectoría Académica tras navegar el portal web publicado (https://pedronoriega-eng.github.io/erp-tecnologica-del-oriente/) y los 9 paquetes de coordinadores; (3) recoger actas de compromiso ISO 9001 §5.3/§7.3 de las 9 dependencias; (4) opcionalmente desplegar backend FastAPI/Supabase si se requiere persistencia multiusuario en tiempo real en la nube.",
   "url_publica_erp_web": "https://pedronoriega-eng.github.io/erp-tecnologica-del-oriente/",
   "repositorio_github": "https://github.com/pedronoriega-eng/erp-tecnologica-del-oriente (rama main, público, 0 PII)",
-  "ultimo_commit_verificado": "4120fa9",
+  "ultimo_commit_verificado": "9f8c1e3",
   "archivos_entregables_github_sin_pii": [
     ".github/workflows/deploy-pages.yml",
     "web/vite.config.ts",
     "web/index.html",
     "web/src/App.tsx",
     "web/src/context/AuthContext.tsx",
+    "web/src/lib/api.ts",
+    "web/src/lib/staticApi.ts",
+    "web/public/data/static_erp_snapshot.json",
     "web/src/components/AppShell.tsx",
     "web/src/pages/LoginPage.tsx",
+    "web/src/pages/DashboardPage.tsx",
+    "web/src/pages/PortalCargaPage.tsx",
     "web/src/pages/ProcedimientosPage.tsx",
     "web/src/data/qualityDocs.ts",
     "web/public/documentos/",
@@ -50,13 +55,15 @@
     },
     "paquete_coordinadores_calidad": "9 carpetas independientes, 51 archivos .docx locales en docs/Paquete_Coordinadores_2027/ y 39 .docx únicos descargables en web/public/documentos/",
     "github_pages_deploy": {
-      "workflow_run": "#3 (commit 4120fa9)",
+      "workflow_run": "#5 (commit 9f8c1e3)",
       "status": "SUCCESS",
+      "modules_verified": "8/8 (Dashboard, Portal de Carga, Oferta y Horarios, SIAC-SGI-PDI, Matrículas, Procesos y Guías, Organigrama, Auditoría y Habeas Data)",
       "login_gate": "#/login (SHA-256 sin texto plano en repo público)",
       "logo_favicon_http_status": 200,
+      "http_404_errors": 0,
       "console_errors": 0
     }
   },
   "porcentaje_avance": 100,
-  "updated_at": "2026-12-30T17:01:30-05:00"
+  "updated_at": "2026-12-30T17:38:00-05:00"
 }

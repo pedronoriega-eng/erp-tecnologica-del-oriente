@@ -1,16 +1,24 @@
 # Memory Handoff — Cierre Seguro de Sesión (2026-12-30 · ERP Tecnológica del Oriente)
 
 ## 1. Estado guardado (listo para cerrar carpeta y apagar equipo)
-- **Última actualización:** 2026-12-30 17:01 (-05:00) — ERP Web publicado y verificado en vivo en GitHub Pages (`https://pedronoriega-eng.github.io/erp-tecnologica-del-oriente/`) con pantalla de ingreso institucional, logo y favicon corregidos, y Centro Oficial de Descargas (39 `.docx`). Revisión completa con Vicerrectoría Académica (Rondas 1 y 2 / Opción 2) integrada y auditada en ambos escenarios.
+- **Última actualización:** 2026-12-30 17:38 (-05:00) — ERP Web 100% funcional (8/8 módulos verificados en vivo sin errores 404 ni errores de consola) en GitHub Pages (`https://pedronoriega-eng.github.io/erp-tecnologica-del-oriente/`), con ingreso institucional protegido, logo/favicon HTTP 200, Centro Oficial de Descargas (39 `.docx`) y adaptador estático sin PII con toda la Oferta Consolidada 2027-1 (628 sesiones, 0 cruces). Revisión completa con Vicerrectoría Académica (Rondas 1 y 2 / Opción 2) integrada y auditada en ambos escenarios.
 - **Archivos finales vigentes (0 cruces docente, 0 cruces salón, 0 errores modalidad, 0 sobrecargas, nombres completos de asignaturas):**
   - **Escenario 1 — Oferta Completa (25% Inv + 10% Ext + Calificación):** `Oferta_Consolidada_TO_2027-1_Completa.xlsx` y `Oferta_Interactiva_TO_2027-1_Completa_Ajustada.xlsx` (`628` sesiones, compatibilidad promedio `94,9%`, `27` vacantes activas: `9 TC` + `18 Obra o Labor`, `2` eliminadas).
   - **Escenario 2 — Solo Carga Académica (0% Inv, 0% Ext):** `Oferta_Consolidada_TO_2027-1_Solo_Carga_Academica.xlsx` y `Oferta_Interactiva_TO_2027-1_Solo_Carga_Academica.xlsx` (`20` vacantes activas: `2 MT` + `18 Obra o Labor`, `9` eliminadas).
 - **Restricciones persistidas en código:** `.local_review_constraints.json` y `scheduler/ortools_solver.py` (soporta `rejected_exact`, `only_courses`, `boost_courses`, `dedication_override`, `blocked_course_keywords`, `only_domains`).
 - **Repositorio GitHub:** `https://github.com/pedronoriega-eng/erp-tecnologica-del-oriente` (rama `main`, **público**, 0 PII / 0 `.xlsx` docentes, verificado bajo Ley 1581/2012).
 - **Portal Web en Vivo (GitHub Pages para Vicerrectoría y Coordinaciones):** `https://pedronoriega-eng.github.io/erp-tecnologica-del-oriente/`
-  - Despliegue automático vía `.github/workflows/deploy-pages.yml` (`Source: GitHub Actions`, último despliegue verificado en verde: commit `4120fa9`).
+  - Despliegue automático vía `.github/workflows/deploy-pages.yml` (`Source: GitHub Actions`, último despliegue verificado en verde: Run #5, commit `9f8c1e3`).
   - Abre en `#/login` (**Ingreso al ERP**) con logo institucional (`./logo-to.png`) y favicon (`./favicon-to.webp`) verificados en HTTP 200.
-  - En `github.io`, `web/src/context/AuthContext.tsx` valida la clave institucional por hash SHA-256 (sin texto plano en Git) y redirige a `#/procedimientos` con el **Centro Oficial de Descargas** (39 archivos `.docx` en `web/public/documentos/` + catálogo `web/src/data/qualityDocs.ts`: Manual Maestro `SIG-PE-MA-02 · V2.0`, 9 Guías Individuales con Acta y 29 Procedimientos SIG) y navegación activa a `#/organigrama`.
+  - En `github.io`, `web/src/context/AuthContext.tsx` valida la clave institucional por hash SHA-256 (sin texto plano en Git) y aterriza en `#/dashboard`.
+  - **8 de 8 módulos operativos sin errores 404** gracias a `web/src/lib/staticApi.ts` + `web/public/data/static_erp_snapshot.json` (0 PII, docentes de planta anonimizados bajo Ley 1581/2012):
+    - `#/dashboard` (48 KPIs, 20 programas, 2.318 matrículas proyectadas, `DISC-01..04`, badge `En vivo`).
+    - `#/carga` (flujo guiado 11 procesos -> cargo -> entregable -> KPI -> programa, evidencias SHA-256 y persistencia local en sesión).
+    - `#/oferta` (proyección 2027-1 por programa y consolidada de 628 sesiones con `0` cruces de salón/docente/sobrecarga, vacantes y descarga `.xlsx`).
+    - `#/siac-sgi` (4 pestañas completas: Acuerdo 01/2025, SG-SST Res. 0312, Planes F-SIAC-03 y Cascada PDI 2025–2030).
+    - `#/matriculas` (2.318 estudiantes por programa/modalidad + cargue CSV).
+    - `#/procedimientos` (Centro Oficial de Descargas con 39 `.docx`: Manual Maestro `SIG-PE-MA-02 · V2.0`, 9 Guías Individuales con Acta y 29 Procedimientos SIG + fichas SIPOC).
+    - `#/organigrama` (IDC = 100%, KGI-CO-01..05, 18 cargos) y `#/auditoria` (control RBAC + formulario ARCO Ley 1581).
   - El entorno local (`http://127.0.0.1:5173`) mantiene intacto `BrowserRouter` + autenticación real `/api/v1/auth/login` + backend FastAPI/PostgreSQL.
 - **Cómo volver a abrir el ERP en local (1 clic):** doble clic en `ABRIR_ERP_TO.bat` (o `powershell -ExecutionPolicy Bypass -File scripts\start_local.ps1`).
   - Frontend local: `http://127.0.0.1:5173` (Login: `planeacion@tecnologicadeloriente.edu.co`)
