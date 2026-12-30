@@ -74,3 +74,10 @@ Solo se agregan nuevas entradas; no editar decisiones cerradas.
   4. **Resultado verificado (`0` cruces docente, `0` cruces salón, `0` errores modalidad, `0` sobrecargas):**
      - Completa: `27` vacantes activas (`9 TC` + `18 Obra o Labor`, `2` eliminadas), compatibilidad promedio `94,9%`.
      - Solo Carga Académica: `20` vacantes activas (`2 MT` + `18 Obra o Labor`, `9` eliminadas).
+
+---
+
+## ADR-014: Publicación Web del ERP en GitHub Pages con Acceso Protegido y Centro de Descargas SIG (2026-12-30)
+- **Fecha:** 2026-12-30
+- **Decisión:** Publicar el frontend `web/` en GitHub Pages (`https://pedronoriega-eng.github.io/erp-tecnologica-del-oriente/`) vía GitHub Actions (`.github/workflows/deploy-pages.yml`), pasando el repositorio a **Público** (previamente auditado con 0 PII bajo Ley 1581/2012) e integrando el **Centro Oficial de Descargas** (39 `.docx` en `web/public/documentos/` + `web/src/data/qualityDocs.ts`) en `/procedimientos`.
+- **Control de acceso y compatibilidad dual:** En `github.io` se usa `HashRouter`, rutas relativas (`base: './'`, `./logo-to.png`, `./favicon-to.webp`) y pantalla obligatoria `#/login` validada por hash SHA-256 en `web/src/context/AuthContext.tsx` (sin almacenar contraseñas en texto plano en el repositorio público), aterrizando tras autenticarse en `#/procedimientos`. El modo local (`127.0.0.1:5173`) conserva intactos `BrowserRouter` y la autenticación real contra FastAPI/PostgreSQL.

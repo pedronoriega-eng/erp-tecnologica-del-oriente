@@ -1,9 +1,22 @@
 {
-  "fase_actual": "OFERTA_2027_1_Y_DOCUMENTACION_CALIDAD_LISTA_PARA_GITHUB",
-  "estado": "SYNCED_ZERO_PII_SAFE_FOR_GITHUB",
-  "actividad_completada": "Integración completa de Rondas 1 y 2 (Opción 2) de Vicerrectoría Académica en ambos escenarios (Completa y Solo Carga Académica), 4 reglas estructurales (Prácticas LEI 1 encuentro/sem 180 min; 19 Proyectos/Proyecto de Grado a 16 semanas sin doblar horas ni prep/calif; fusión de Inglés por nivel y Matemáticas equivalentes), optimización contractual (TC/MT >= 75% vs Obra o Labor), nombres completos restaurados, 0 cruces docente/salón/modalidad/sobrecarga, y generación del Manual Oficial SIG-PE-MA-02 + 9 Paquetes de Coordinadores en docs/Paquete_Coordinadores_2027/.",
-  "siguiente_actividad_exacta": "Al retomar: (1) leer .project_memory/MEMORY_HANDOFF.md y este STATE_CHECKPOINT.json; (2) distribuir docs/Paquete_Coordinadores_2027/ a cada coordinación y recoger actas de compromiso ISO 9001 §5.3/§7.3; (3) validar en local los archivos Excel vigentes (no versionados en Git por Ley 1581/2012).",
+  "fase_actual": "ERP_WEB_PUBLICADO_EN_GITHUB_PAGES_Y_VERIFICADO_EN_VIVO",
+  "estado": "DEPLOYED_LIVE_ZERO_PII_VERIFIED",
+  "actividad_completada": "Publicación completa y verificada en vivo del ERP Web en GitHub Pages (https://pedronoriega-eng.github.io/erp-tecnologica-del-oriente/) mediante GitHub Actions (.github/workflows/deploy-pages.yml, commit 4120fa9): (1) repositorio pasado a público con 0 PII (Ley 1581/2012); (2) pantalla de ingreso institucional #/login activa validando clave mediante hash SHA-256 en web/src/context/AuthContext.tsx sin exponer texto plano; (3) rutas relativas ./logo-to.png y ./favicon-to.webp corregidas y verificadas en HTTP 200; (4) Centro Oficial de Descargas integrado en web/src/pages/ProcedimientosPage.tsx con 39 archivos .docx (Manual Maestro SIG-PE-MA-02 V2.0 + 9 Guías Individuales con Acta + 29 Procedimientos SIG); (5) navegación verificada hacia Organigrama y Cargos (#/organigrama) y cierre de sesión limpio; (6) entorno local (127.0.0.1:5173) preservado intacto con backend FastAPI/PostgreSQL y escenarios 2027-1 auditados con 0 cruces.",
+  "siguiente_actividad_exacta": "Al retomar: (1) leer .project_memory/MEMORY_HANDOFF.md y este STATE_CHECKPOINT.json; (2) revisar retroalimentación de Vicerrectoría Académica sobre el portal web publicado (https://pedronoriega-eng.github.io/erp-tecnologica-del-oriente/) y los 9 paquetes de coordinadores; (3) si se desea habilitar Dashboard/SIAC/Oferta con datos en vivo en la web pública, conectar backend desplegado o modo snapshot estático sin PII; (4) recoger actas de compromiso ISO 9001 §5.3/§7.3 de las 9 dependencias.",
+  "url_publica_erp_web": "https://pedronoriega-eng.github.io/erp-tecnologica-del-oriente/",
+  "repositorio_github": "https://github.com/pedronoriega-eng/erp-tecnologica-del-oriente (rama main, público, 0 PII)",
+  "ultimo_commit_verificado": "4120fa9",
   "archivos_entregables_github_sin_pii": [
+    ".github/workflows/deploy-pages.yml",
+    "web/vite.config.ts",
+    "web/index.html",
+    "web/src/App.tsx",
+    "web/src/context/AuthContext.tsx",
+    "web/src/components/AppShell.tsx",
+    "web/src/pages/LoginPage.tsx",
+    "web/src/pages/ProcedimientosPage.tsx",
+    "web/src/data/qualityDocs.ts",
+    "web/public/documentos/",
     "docs/Manual_Procesos_Procedimientos_y_Guias_Coordinadores_ERP_TO_2027.docx",
     "docs/Paquete_Coordinadores_2027/",
     "docs/PROCEDIMIENTOS_CARGA_ERP_POR_PROCESO.md",
@@ -35,9 +48,15 @@
       "vacantes_obra_labor": 18,
       "vacantes_eliminadas": 9
     },
-    "paquete_coordinadores_calidad": "9 carpetas independientes, 51 archivos .docx (Guía individual + Manual SIG-PE-MA-02 + procedimientos SIG oficiales)"
+    "paquete_coordinadores_calidad": "9 carpetas independientes, 51 archivos .docx locales en docs/Paquete_Coordinadores_2027/ y 39 .docx únicos descargables en web/public/documentos/",
+    "github_pages_deploy": {
+      "workflow_run": "#3 (commit 4120fa9)",
+      "status": "SUCCESS",
+      "login_gate": "#/login (SHA-256 sin texto plano en repo público)",
+      "logo_favicon_http_status": 200,
+      "console_errors": 0
+    }
   },
-  "repositorio_github": "https://github.com/pedronoriega-eng/erp-tecnologica-del-oriente (rama main, privado)",
   "porcentaje_avance": 100,
-  "updated_at": "2026-12-30T16:34:00-05:00"
+  "updated_at": "2026-12-30T17:01:30-05:00"
 }
